@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:schuly_api/schuly_api.dart';
 
 import '../../domain/grade_math.dart';
+import '../../domain/grade_report.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/school_data_service.dart';
 import '../core/dates.dart';
@@ -20,7 +21,8 @@ class GradesPage extends StatefulWidget {
 }
 
 class _GradesPageState extends State<GradesPage> {
-  int? _period;
+  String? _groupKey;
+  String? _semesterKey;
 
   // This page is const in the dashboard, so its parent rebuilding does not reach it.
   @override
@@ -37,45 +39,74 @@ class _GradesPageState extends State<GradesPage> {
 
   void _onDataChanged() => setState(() {});
 
+  static const _all = 'all';
+  static const _noDate = 'none';
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final svc = SchoolDataService.instance;
-    final mine = svc.myGradesByExam;
-    final graded = [for (final e in svc.exams) if (e.id != null && mine.containsKey(e.id)) e];
+    final groups = gradeGroups(svc, unnamed: t.gradesSubjectFallback);
+    final group = groups.where((g) => g.key == _groupKey).firstOrNull ?? groups.firstOrNull;
 
-    // The web's options: semesters newest first, numbered from the first, then "Kein Datum" and "Alle Semester".
-    final keys = graded.map((e) => semesterKey(examDay(e))).toList();
-    final periods = semesterOptions(keys);
-    final firstYear = firstSchoolYear(keys);
-    final period = (_period != null && periods.contains(_period)) ? _period! : defaultSemesterOption(periods);
-    final subjects = subjectGrades(svc, include: (e) => period == kAllSemesters || semesterKey(examDay(e)) == period, unnamed: t.gradesSubjectFallback);
-    final averaged = [for (final s in subjects) if (s.average != null) s.average!];
-    final semAvg = semesterAverage(averaged);
-    final below = subjects.where((s) => s.average != null && s.average!.grade < 4).toList();
+    // The web's options: the class's semesters newest first, "Alle Semester", then "Kein Datum" when undated grades exist.
+    final semesters = group?.semesters.reversed.toList() ?? const <SemesterResult>[];
+    final options = <String, String>{
+      for (final s in semesters) s.key: t.semesterNumbered(s.number, '${s.yearStart}/${((s.yearStart + 1) % 100).toString().padLeft(2, '0')}'),
+      _all: t.gradesAllSemesters,
+      if (group?.undated.isNotEmpty ?? false) _noDate: t.gradesNoDate,
+    };
+    final key = options.containsKey(_semesterKey) ? _semesterKey! : (semesters.firstOrNull?.key ?? ((group?.undated.isNotEmpty ?? false) ? _noDate : _all));
+    final semester = semesters.where((s) => s.key == key).firstOrNull;
+    final subjects = [...(group == null ? const <SubjectResult>[] : key == _all ? allSemesterSubjects(group) : key == _noDate ? undatedSubjects(group) : semester!.subjects)];
+    subjects.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final headline = group == null || key == _noDate ? (value: null, lastReport: null) : headlineAverage(group, semester);
+    final below = [for (final s in subjects) if (s.counted && (s.grade ?? 6) < 4) s.name];
+    final label = key == _all
+        ? t.gradesAllSemesters
+        : key == _noDate
+            ? t.gradesNoDate
+            : headline.lastReport != null
+                ? t.gradesLastZeugnis(options[headline.lastReport!.key] ?? '')
+                : t.gradesSemesterAverage;
 
     final children = <Widget>[
       const SchoolHeader(),
       PageTitle(
         t.tabGrades,
-        trailing: periods.length > 1
+        trailing: options.length > 1
             ? SizedBox(
                 width: 190,
-                child: FSelect<int>(
+                child: FSelect<String>(
                   style: compactSelect(context),
-                  control: FSelectControl<int>.lifted(value: period, onChange: (k) => setState(() => _period = k ?? period)),
-                  items: {for (final k in periods) semesterOptionLabel(t, k, firstYear): k},
+                  control: FSelectControl<String>.lifted(value: key, onChange: (k) => setState(() => _semesterKey = k ?? key)),
+                  items: {for (final e in options.entries) e.value: e.key},
                 ),
               )
             : null,
       ),
+      if (groups.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: FSelect<String>(
+            style: compactSelect(context),
+            control: FSelectControl<String>.lifted(
+              value: group!.key,
+              onChange: (k) => setState(() {
+                _groupKey = k ?? group.key;
+                _semesterKey = null;
+              }),
+            ),
+            items: {for (final g in groups) '${t.gradesClass} ${g.key == kOtherGroup ? t.gradesOtherSubjects : g.className}': g.key},
+          ),
+        ),
     ];
 
-    if (graded.isEmpty) {
+    if (chooseGradeCase(group) == GradeCase.none) {
       children.add(EmptyNote(t.gradesEmpty));
     } else {
       children.addAll([
-        _Summary(average: semAvg, below: below.map((s) => s.name).toList(), label: isYearKey(period) ? t.gradesYearAverage : t.gradesSemesterAverage),
+        _Summary(average: headline.value, below: below, label: label),
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Wrap(
@@ -101,7 +132,7 @@ class _GradesPageState extends State<GradesPage> {
                 title: _SubjectHead(subject: s, t: t),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final e in s.exams.reversed) _examItem(context, t, e, mine[e.id])],
+                  children: [for (final r in [...s.rows]..sort((a, b) => (b.date ?? DateTime(0)).compareTo(a.date ?? DateTime(0)))) _examItem(context, t, r.exam, svc.myGradesByExam[r.exam.id])],
                 ),
               ),
           ],
@@ -174,7 +205,7 @@ class _Summary extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4, bottom: 14),
             child: Row(
               children: [
-                Text(avg == null ? '-' : avg.toStringAsFixed(1), style: typography.xl6.copyWith(fontWeight: FontWeight.w600, letterSpacing: -2)),
+                Text(avg == null ? '-' : oneDecimal(avg), style: typography.xl6.copyWith(fontWeight: FontWeight.w600, letterSpacing: -2)),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -248,18 +279,15 @@ class _Scale extends StatelessWidget {
 class _SubjectHead extends StatelessWidget {
   const _SubjectHead({required this.subject, required this.t});
 
-  final SubjectGrades subject;
+  final SubjectResult subject;
   final AppLocalizations t;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final avg = subject.average;
-    final scores = [
-      for (final e in subject.exams)
-        if (isGradedScore(SchoolDataService.instance.myGradesByExam[e.id]?.score)) SchoolDataService.instance.myGradesByExam[e.id]!.score!,
-    ];
+    final exact = subject.exact;
+    final scores = [for (final r in subject.rows) if (isGradedScore(r.score)) r.score];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -271,18 +299,18 @@ class _SubjectHead extends StatelessWidget {
                 children: [
                   Text(subject.name, style: typography.lg.copyWith(fontWeight: FontWeight.w500)),
                   Text(
-                    avg == null ? t.gradesCount(scores.length) : '${t.gradesCount(scores.length)} · ⌀ ${avg.raw.toStringAsFixed(2)}',
+                    exact == null ? t.gradesCount(scores.length) : '${t.gradesCount(scores.length)} · ⌀ ${exact.toStringAsFixed(2)}',
                     style: typography.xs.copyWith(color: colors.mutedForeground),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 12),
-            GradePill(avg?.grade),
+            GradePill(subject.grade),
           ],
         ),
         const SizedBox(height: 8),
-        GradeDotLine(scores: scores, average: avg?.raw),
+        GradeDotLine(scores: scores, average: exact),
       ],
     );
   }
