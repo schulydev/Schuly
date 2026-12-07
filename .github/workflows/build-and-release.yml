@@ -124,7 +124,7 @@ jobs:
           path: ./artifacts/
 
   build-ios:
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -182,7 +182,7 @@ jobs:
 
   # Signed App Store build, uploaded to App Store Connect (TestFlight). Runs once APPLE_TEAM_ID and the API key are set.
   appstore-ios:
-    runs-on: macos-latest
+    runs-on: xcode-27
     if: vars.APPLE_TEAM_ID != ''
     steps:
       - name: Checkout code
