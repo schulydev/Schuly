@@ -967,6 +967,16 @@
     }
   },
   "gradesAllSemesters": "All semesters",
+  "gradesOtherSubjects": "Other subjects",
+  "gradesClass": "Class",
+  "gradesLastZeugnis": "Last Zeugnis, {label}",
+  "@gradesLastZeugnis": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "gradesNoDate": "No date",
   "profileChangePicture": "Change profile picture",
   "profileUpload": "Upload a picture…",

@@ -1,7 +1,9 @@
 import 'package:schuly_api/schuly_api.dart';
 
-import '../../domain/grade_math.dart';
+import '../../domain/absence_rows.dart' show isBbbWebsite;
+import '../../domain/grade_report.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/active_account_service.dart';
 import '../../services/school_data_service.dart';
 
 /// Class (subject) names by class id: from the profile, then from the class list.
@@ -49,36 +51,20 @@ int defaultPeriod(List<int> periods) {
   return semesters.reduce((a, b) => a > b ? a : b);
 }
 
-/// A subject in a period: its graded exams, oldest first, and its average.
-class SubjectGrades {
-  const SubjectGrades({required this.classId, required this.name, required this.exams, required this.average});
-
-  final String classId;
-  final String name;
-  final List<ExamDto> exams;
-  final SubjectAverage? average;
-}
-
-/// The student's graded exams by subject, for the exams [include] accepts, sorted by subject name.
-List<SubjectGrades> subjectGrades(SchoolDataService svc, {bool Function(ExamDto exam)? include, String unnamed = ''}) {
+/// The student's graded exams grouped by class the way the web does it, with BBB's rules only for BBB schools.
+List<GradeGroup> gradeGroups(SchoolDataService svc, {String unnamed = ''}) {
   final mine = svc.myGradesByExam;
   final names = subjectNames(svc);
-  final byClass = <String, List<ExamDto>>{};
-  for (final e in svc.exams) {
-    if (e.id == null || !mine.containsKey(e.id)) continue;
-    if (include != null && !include(e)) continue;
-    byClass.putIfAbsent(e.classId ?? '-', () => []).add(e);
-  }
-  final out = [
-    for (final entry in byClass.entries)
-      SubjectGrades(
-        classId: entry.key,
-        name: names[entry.key] ?? unnamed,
-        exams: entry.value..sort((a, b) => (examDay(a) ?? DateTime(0)).compareTo(examDay(b) ?? DateTime(0))),
-        average: subjectAverage(entry.value.map((e) => mine[e.id])),
-      ),
-  ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-  return out;
+  final rows = [
+    for (final e in svc.exams)
+      if (e.id != null && mine[e.id] != null)
+        ExamGrade(exam: e, subject: names[e.classId] ?? unnamed, date: examDay(e), score: mine[e.id]!.score ?? 0, weighting: mine[e.id]!.weighting ?? 1, schoolId: e.schoolId),
+  ];
+  final schools = ActiveAccountService.instance.schools;
+  final bbb = {for (final s in schools) if (isBbbWebsite(s.website)) s.id};
+  // A report doesn't say which school it's from, so it only follows BBB's rules when that is the only school.
+  final onlyBbb = schools.isNotEmpty && bbb.length == schools.length;
+  return buildGradeGroups(rows, svc.reports, (id) => id != null ? bbb.contains(id) : onlyBbb);
 }
 
 /// "Semester 1 · 26/27", "School year 25/26" or "Undated".
@@ -88,33 +74,4 @@ String periodLabel(AppLocalizations t, int key) {
   final a = (year % 100).toString().padLeft(2, '0');
   final b = ((year + 1) % 100).toString().padLeft(2, '0');
   return half == 0 ? t.periodYear('$a/$b') : t.periodSemester(half, '$a/$b');
-}
-
-/// "All semesters" in the semester select.
-const kAllSemesters = -1;
-
-/// The web's semester options: the semesters newest first, then "No date" when undated grades exist, then "All
-/// semesters" when there is more than one choice.
-List<int> semesterOptions(Iterable<int> keys) {
-  final set = keys.toSet();
-  final semesters = set.where((k) => k > 0).toList()..sort((a, b) => b.compareTo(a));
-  final undated = set.contains(0);
-  return [...semesters, if (undated) 0, if (semesters.length > 1 || undated) kAllSemesters];
-}
-
-/// The newest semester, else "No date", else "All semesters", as the web opens the page.
-int defaultSemesterOption(List<int> options) => options.firstWhere((k) => k > 0, orElse: () => options.contains(0) ? 0 : kAllSemesters);
-
-/// The first school year of [keys], which semester numbers count from, as a Zeugnis does.
-int firstSchoolYear(Iterable<int> keys) {
-  final years = keys.where((k) => k > 0).map((k) => k ~/ 10);
-  return years.isEmpty ? DateTime.now().year : years.reduce((a, b) => a < b ? a : b);
-}
-
-/// "Semester 3 · 2026/27", "No date" or "All semesters", the web's wording.
-String semesterOptionLabel(AppLocalizations t, int key, int firstYear) {
-  if (key == 0) return t.gradesNoDate;
-  if (key == kAllSemesters) return t.gradesAllSemesters;
-  final year = key ~/ 10, half = key % 10;
-  return t.semesterNumbered((year - firstYear) * 2 + half, '$year/${((year + 1) % 100).toString().padLeft(2, '0')}');
 }
