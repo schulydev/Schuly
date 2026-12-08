@@ -67,27 +67,105 @@ def play_icon():
     print(out)
 
 
-def feature_graphic(lang):
-    w, h = 1024, 500
-    img = Image.new("RGB", (w, h), BACKGROUND)
-    # A soft blue glow behind the icon.
-    glow = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(glow).ellipse((-40, 20, 460, 520), fill=110)
-    glow = glow.filter(ImageFilter.GaussianBlur(120))
-    img = Image.composite(Image.new("RGB", (w, h), BLUE), img, glow)
+FEATURE = {
+    "en": dict(tagline="Grades, absences, timetable.", sub="For students in Switzerland.", subject="Maths", grade="5.5",
+               lessons=[("08:00", "German", "2.14", (0x60, 0xA5, 0xFA)), ("09:00", "English", "3.02", (0xF4, 0x72, 0xB6))], absence="Absence excused"),
+    "de": dict(tagline="Noten, Absenzen, Stundenplan.", sub="Für Lernende in der Schweiz.", subject="Mathematik", grade="5.5",
+               lessons=[("08:00", "Deutsch", "2.14", (0x60, 0xA5, 0xFA)), ("09:00", "Englisch", "3.02", (0xF4, 0x72, 0xB6))], absence="Absenz entschuldigt"),
+}
+GOOD = (0x16, 0xA3, 0x4A)
+INK = (0x17, 0x1B, 0x26)
+SOFT = (0x6B, 0x72, 0x80)
 
-    icon = Image.open(ICON).convert("RGBA").resize((220, 219), Image.LANCZOS)
-    img.paste(icon, (100, (h - icon.height) // 2), icon)
+
+def _card(w, h, s):
+    """A white rounded card, s times the final size."""
+    card = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle((0, 0, w * s - 1, h * s - 1), radius=22 * s, fill=(255, 255, 255, 255))
+    return card
+
+
+def _place(img, card, x, y, angle, s):
+    """Pastes a card rotated by angle with a soft shadow; x, y is its centre at final scale."""
+    card = card.rotate(angle, resample=Image.BICUBIC, expand=True)
+    pad = 60 * s  # room for the blur, so the shadow fades out instead of ending at the card's box
+    alpha = Image.new("L", (card.width + 2 * pad, card.height + 2 * pad), 0)
+    alpha.paste(card.getchannel("A").point(lambda a: int(a * 0.32)), (pad, pad))
+    shadow = Image.new("RGBA", alpha.size, (4, 24, 70, 0))
+    shadow.putalpha(alpha.filter(ImageFilter.GaussianBlur(16 * s)))
+    cx, cy = x * s - card.width // 2, y * s - card.height // 2
+    img.alpha_composite(shadow, (cx - pad, cy - pad + 12 * s))
+    img.alpha_composite(card, (cx, cy))
+
+
+def feature_graphic(lang):
+    """Play's feature graphic: bright brand blue (Play's own backgrounds are black and white), the name and a few words, and
+    three of the app's own cards as the teaser. Everything stays between x 80 and 944, since the store grid crops the sides."""
+    t = FEATURE[lang]
+    s = 2  # drawn at twice the size, then scaled down for clean edges
+    w, h = 1024, 500
+    # A diagonal gradient from the icon's light blue to a deep blue.
+    yy, xx = np.mgrid[0:h * s, 0:w * s].astype(np.float32)
+    k = np.clip((xx / (w * s)) * 0.6 + (yy / (h * s)) * 0.4, 0, 1)[..., None]
+    top, bottom = np.array([0x3B, 0xAE, 0xFF], np.float32), np.array([0x0A, 0x4F, 0xD0], np.float32)
+    img = Image.fromarray((top * (1 - k) + bottom * k).astype(np.uint8)).convert("RGBA")
+    # Soft light behind the cards and a faint dot grid, as on schuly.dev.
+    glow = Image.new("L", img.size, 0)
+    ImageDraw.Draw(glow).ellipse((560 * s, 40 * s, 1020 * s, 500 * s), fill=90)
+    img.alpha_composite(Image.merge("RGBA", (*[Image.new("L", img.size, 255)] * 3, glow.filter(ImageFilter.GaussianBlur(90 * s)))))
+    dots = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    dd = ImageDraw.Draw(dots)
+    # Off the outer columns and rows: the App Store header repeats those to its full width.
+    for gx in range(14 * s, (w - 14) * s, 28 * s):
+        for gy in range(14 * s, (h - 14) * s, 28 * s):
+            dd.ellipse((gx, gy, gx + 3 * s, gy + 3 * s), fill=(255, 255, 255, 26))
+    img.alpha_composite(dots)
 
     d = ImageDraw.Draw(img)
-    x = 370
-    d.text((x, 150), "Schuly", font=font("Bold", 110), fill=FOREGROUND)
-    line1, line2 = TAGLINE[lang]
-    d.text((x, 292), line1, font=font("Medium", 34), fill=FOREGROUND)
-    d.text((x, 338), line2, font=font("Regular", 30), fill=MUTED)
+    # Name with the icon, then the tagline.
+    icon = Image.open(ICON).convert("RGBA").resize((96 * s, 96 * s), Image.LANCZOS)
+    ring = Image.new("RGBA", (112 * s, 112 * s), (0, 0, 0, 0))
+    ImageDraw.Draw(ring).rounded_rectangle((0, 0, 112 * s - 1, 112 * s - 1), radius=30 * s, fill=(255, 255, 255, 60))
+    img.alpha_composite(ring, (88 * s, 112 * s))
+    img.alpha_composite(icon, (96 * s, 120 * s))
+    d.text((222 * s, 112 * s), "Schuly", font=font("Bold", 92 * s), fill=(255, 255, 255))
+    d.text((92 * s, 262 * s), t["tagline"], font=font("SemiBold", 33 * s), fill=(255, 255, 255))
+    d.text((92 * s, 310 * s), t["sub"], font=font("Medium", 26 * s), fill=(0xDB, 0xEC, 0xFF))
+
+    # Card 1, a grade: the subject, its grades on the 1 to 6 line, and the Zeugnis grade.
+    c = _card(236, 112, s)
+    cd = ImageDraw.Draw(c)
+    cd.text((22 * s, 22 * s), t["subject"], font=font("SemiBold", 21 * s), fill=INK)
+    cd.line((22 * s, 78 * s, 146 * s, 78 * s), fill=(0xE5, 0xE7, 0xEB), width=3 * s)
+    for g in [4.5, 5.25, 6.0]:
+        x = 22 + (g - 1) / 5 * 124
+        cd.ellipse(((x - 7) * s, 71 * s, (x + 7) * s, 85 * s), fill=GOOD if g >= 5 else (0xF5, 0x9E, 0x0B), outline=(255, 255, 255), width=2 * s)
+    cd.rounded_rectangle((160 * s, 28 * s, 216 * s, 84 * s), radius=14 * s, fill=(0xDC, 0xFC, 0xE7))
+    cd.text((188 * s, 56 * s), t["grade"], font=font("Bold", 26 * s), fill=GOOD, anchor="mm")
+
+    # Card 2, two lessons.
+    c2 = _card(236, 128, s)
+    cd2 = ImageDraw.Draw(c2)
+    for i, (time, subject, room, colour) in enumerate(t["lessons"]):
+        y = 20 + i * 54
+        cd2.rounded_rectangle((20 * s, y * s, 26 * s, (y + 40) * s), radius=3 * s, fill=colour)
+        cd2.text((38 * s, y * s), subject, font=font("SemiBold", 21 * s), fill=INK)
+        cd2.text((38 * s, (y + 24) * s), f"{time} · {room}", font=font("Medium", 16 * s), fill=SOFT)
+
+    # Card 3, an excused absence.
+    label = font("SemiBold", 19 * s)
+    c3 = _card(round(62 + label.getlength(t["absence"]) / s + 20), 60, s)
+    cd3 = ImageDraw.Draw(c3)
+    cd3.ellipse((18 * s, 14 * s, 50 * s, 46 * s), fill=GOOD)
+    cd3.line(((26 * s, 31 * s), (32 * s, 37 * s), (43 * s, 23 * s)), fill=(255, 255, 255), width=4 * s, joint="curve")
+    cd3.text((62 * s, 30 * s), t["absence"], font=label, fill=INK, anchor="lm")
+
+    _place(img, c2, 812, 132, -4, s)
+    _place(img, c, 776, 262, 4, s)
+    _place(img, c3, 806, 376, -3, s)
 
     out = OUT / "play" / f"feature-graphic-{lang}.png"
-    img.save(out, optimize=True)
+    img.convert("RGB").resize((w, h), Image.LANCZOS).save(out, optimize=True)
     print(out)
 
 
