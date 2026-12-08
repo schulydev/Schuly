@@ -39,7 +39,7 @@ HEADLINES = {
            "Absenzen melden\nund im Blick behalten", "Alle Schulen\nin einer App"],
 }
 
-PLAY_SIZE =(1200, 2400)  # Play allows at most 2:1, the raw 1080x2400 is 2.22:1
+PLAY_SIZE = (1350, 2400)  # 9:16, the phone ratio Play asks for
 APPLE_SIZE = (1320, 2868)  # iPhone 6.9"
 APPLE_63_SIZE = (1206, 2622)  # "iPhone mit Dynamic Island (mittleres Display)", the slot App Store Connect asks for first
 HEADER_SIZE = (3840, 1646)  # App Store product page header ("Kopfzeile")
