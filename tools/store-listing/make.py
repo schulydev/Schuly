@@ -31,7 +31,15 @@ TAGLINE = {
     "de": ("Noten, Absenzen und Stundenplan", "für Lernende in der Schweiz, in einer App."),
 }
 
-PLAY_SIZE = (1200, 2400)  # Play allows at most 2:1, the raw 1080x2400 is 2.22:1
+# One headline per page in PAGES, two lines each.
+HEADLINES = {
+    "en": ["Your school day\nat a glance", "Your timetable,\nrooms and teachers", "Every grade and\nevery average",
+           "Report and track\nyour absences", "All your schools\nin one app"],
+    "de": ["Dein Schultag\nauf einen Blick", "Dein Stundenplan\nmit allen Räumen", "Alle Noten und\njeder Schnitt",
+           "Absenzen melden\nund im Blick behalten", "Alle Schulen\nin einer App"],
+}
+
+PLAY_SIZE =(1200, 2400)  # Play allows at most 2:1, the raw 1080x2400 is 2.22:1
 APPLE_SIZE = (1320, 2868)  # iPhone 6.9"
 APPLE_63_SIZE = (1206, 2622)  # "iPhone mit Dynamic Island (mittleres Display)", the slot App Store Connect asks for first
 HEADER_SIZE = (3840, 1646)  # App Store product page header ("Kopfzeile")
@@ -98,29 +106,33 @@ def _place(img, card, x, y, angle, s):
     img.alpha_composite(card, (cx, cy))
 
 
+def _backdrop(w, h, s, glow_box, dot=28):
+    """The brand background, s times the final size: a diagonal gradient from the icon's light blue to a deep blue, a soft
+    light in glow_box and a faint dot grid as on schuly.dev."""
+    yy, xx = np.mgrid[0:h * s, 0:w * s].astype(np.float32)
+    k = np.clip((xx / (w * s)) * 0.6 + (yy / (h * s)) * 0.4, 0, 1)[..., None]
+    top, bottom = np.array([0x3B, 0xAE, 0xFF], np.float32), np.array([0x0A, 0x4F, 0xD0], np.float32)
+    img = Image.fromarray((top * (1 - k) + bottom * k).astype(np.uint8)).convert("RGBA")
+    glow = Image.new("L", img.size, 0)
+    ImageDraw.Draw(glow).ellipse([v * s for v in glow_box], fill=90)
+    img.alpha_composite(Image.merge("RGBA", (*[Image.new("L", img.size, 255)] * 3, glow.filter(ImageFilter.GaussianBlur(90 * s)))))
+    dots = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    dd = ImageDraw.Draw(dots)
+    # Off the outer columns and rows: the App Store header repeats those to its full width.
+    for gx in range(dot // 2 * s, (w - dot // 2) * s, dot * s):
+        for gy in range(dot // 2 * s, (h - dot // 2) * s, dot * s):
+            dd.ellipse((gx, gy, gx + dot * 3 // 28 * s, gy + dot * 3 // 28 * s), fill=(255, 255, 255, 26))
+    img.alpha_composite(dots)
+    return img
+
+
 def feature_graphic(lang):
     """Play's feature graphic: bright brand blue (Play's own backgrounds are black and white), the name and a few words, and
     three of the app's own cards as the teaser. Everything stays between x 150 and 874, since the store grid crops the sides."""
     t = FEATURE[lang]
     s = 2  # drawn at twice the size, then scaled down for clean edges
     w, h = 1024, 500
-    # A diagonal gradient from the icon's light blue to a deep blue.
-    yy, xx = np.mgrid[0:h * s, 0:w * s].astype(np.float32)
-    k = np.clip((xx / (w * s)) * 0.6 + (yy / (h * s)) * 0.4, 0, 1)[..., None]
-    top, bottom = np.array([0x3B, 0xAE, 0xFF], np.float32), np.array([0x0A, 0x4F, 0xD0], np.float32)
-    img = Image.fromarray((top * (1 - k) + bottom * k).astype(np.uint8)).convert("RGBA")
-    # Soft light behind the cards and a faint dot grid, as on schuly.dev.
-    glow = Image.new("L", img.size, 0)
-    ImageDraw.Draw(glow).ellipse((560 * s, 40 * s, 1020 * s, 500 * s), fill=90)
-    img.alpha_composite(Image.merge("RGBA", (*[Image.new("L", img.size, 255)] * 3, glow.filter(ImageFilter.GaussianBlur(90 * s)))))
-    dots = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    dd = ImageDraw.Draw(dots)
-    # Off the outer columns and rows: the App Store header repeats those to its full width.
-    for gx in range(14 * s, (w - 14) * s, 28 * s):
-        for gy in range(14 * s, (h - 14) * s, 28 * s):
-            dd.ellipse((gx, gy, gx + 3 * s, gy + 3 * s), fill=(255, 255, 255, 26))
-    img.alpha_composite(dots)
-
+    img = _backdrop(w, h, s, (560, 40, 1020, 500))
     d = ImageDraw.Draw(img)
     # Name with the icon, then the tagline.
     icon = Image.open(ICON).convert("RGBA").resize((96 * s, 96 * s), Image.LANCZOS)
@@ -196,18 +208,49 @@ def screenshots(lang, status_bar, nav_bar):
     apple_dir.mkdir(parents=True, exist_ok=True)
     for i, page in enumerate(PAGES, 1):
         shot = Image.open(src / f"{page}.png").convert("RGB")
+        # Without the Android status and navigation bars, so the same image fits both stores.
+        shot = shot.crop((0, status_bar, shot.width, shot.height - nav_bar))
         name = f"{i:02d}-{page.removesuffix('-dark')}.png"
-
-        # Play: the whole Android screen, widened to 2:1.
-        pad_edges(shot, PLAY_SIZE).save(play_dir / name, optimize=True)
-
-        # App Store: without the Android status and navigation bars, scaled to the iPhone width without distortion,
-        # the leftover height filled with the page's own top and bottom colours (more on top, where iOS has its status bar).
-        app = shot.crop((0, status_bar, shot.width, shot.height - nav_bar))
-        scale = min(APPLE_SIZE[0] / app.width, APPLE_SIZE[1] / app.height)
-        app = app.resize((round(app.width * scale), round(app.height * scale)), Image.LANCZOS)
-        pad_edges(app, APPLE_SIZE, top_share=0.6).save(apple_dir / name, optimize=True)
+        headline = HEADLINES[lang][i - 1]
+        promo(shot, headline, PLAY_SIZE).save(play_dir / name, optimize=True)
+        promo(shot, headline, APPLE_SIZE).save(apple_dir / name, optimize=True)
         print(play_dir / name, apple_dir / name)
+
+
+def promo(shot, headline, size):
+    """A store screenshot: the banner's blue, a two-line headline, and the app screen as a rounded card with a shadow."""
+    w, h = size
+    img = _backdrop(w, h, 1, (-w * 0.2, h * 0.25, w * 1.2, h * 1.1), dot=40)
+    # At most 80 % of the width, and room for the headline in the top fifth.
+    sw = round(min(w * 0.8, (h * 0.8 - w * 0.06) * shot.width / shot.height))
+    sh = round(shot.height * sw / shot.width)
+    top = h - sh - round(w * 0.06)
+    radius = round(sw * 0.07)
+    screen = shot.resize((sw, sh), Image.LANCZOS).convert("RGBA")
+    mask = Image.new("L", (sw * 2, sh * 2), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw * 2 - 1, sh * 2 - 1), radius * 2, fill=255)
+    screen.putalpha(mask.resize((sw, sh), Image.LANCZOS))
+    # A thin light rim, so the dark screen stands off the blue.
+    rim = Image.new("RGBA", (sw + 8, sh + 8), (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rounded_rectangle((0, 0, sw + 7, sh + 7), radius + 4, fill=(255, 255, 255, 70))
+    pad = 80
+    alpha = Image.new("L", (sw + 2 * pad, sh + 2 * pad), 0)
+    alpha.paste(screen.getchannel("A").point(lambda a: int(a * 0.45)), (pad, pad))
+    shadow = Image.new("RGBA", alpha.size, (4, 24, 70, 0))
+    shadow.putalpha(alpha.filter(ImageFilter.GaussianBlur(32)))
+    x = (w - sw) // 2
+    img.alpha_composite(shadow, (x - pad, top - pad + 24))
+    img.alpha_composite(rim, (x - 4, top - 4))
+    img.alpha_composite(screen, (x, top))
+    # The headline, centred in the space above the screen.
+    d = ImageDraw.Draw(img)
+    f = font("Bold", round(w * 0.07))
+    lines = headline.split("\n")
+    lh = round(w * 0.085)
+    y = (top - lh * len(lines)) // 2
+    for j, line in enumerate(lines):
+        d.text((w // 2, y + j * lh + lh // 2), line, font=f, fill=(255, 255, 255), anchor="mm")
+    return img.convert("RGB")
 
 
 def apple_63(lang):
