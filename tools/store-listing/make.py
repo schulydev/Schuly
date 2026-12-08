@@ -100,7 +100,7 @@ def _place(img, card, x, y, angle, s):
 
 def feature_graphic(lang):
     """Play's feature graphic: bright brand blue (Play's own backgrounds are black and white), the name and a few words, and
-    three of the app's own cards as the teaser. Everything stays between x 80 and 944, since the store grid crops the sides."""
+    three of the app's own cards as the teaser. Everything stays between x 150 and 874, since the store grid crops the sides."""
     t = FEATURE[lang]
     s = 2  # drawn at twice the size, then scaled down for clean edges
     w, h = 1024, 500
@@ -124,22 +124,24 @@ def feature_graphic(lang):
     d = ImageDraw.Draw(img)
     # Name with the icon, then the tagline.
     icon = Image.open(ICON).convert("RGBA").resize((96 * s, 96 * s), Image.LANCZOS)
-    ring = Image.new("RGBA", (112 * s, 112 * s), (0, 0, 0, 0))
-    ImageDraw.Draw(ring).rounded_rectangle((0, 0, 112 * s - 1, 112 * s - 1), radius=30 * s, fill=(255, 255, 255, 60))
-    img.alpha_composite(ring, (88 * s, 112 * s))
-    img.alpha_composite(icon, (96 * s, 120 * s))
-    d.text((222 * s, 112 * s), "Schuly", font=font("Bold", 92 * s), fill=(255, 255, 255))
-    d.text((92 * s, 262 * s), t["tagline"], font=font("SemiBold", 33 * s), fill=(255, 255, 255))
-    d.text((92 * s, 310 * s), t["sub"], font=font("Medium", 26 * s), fill=(0xDB, 0xEC, 0xFF))
+    img.alpha_composite(icon, (150 * s, 120 * s))
+    d.text((266 * s, 112 * s), "Schuly", font=font("Bold", 92 * s), fill=(255, 255, 255))
+    d.text((152 * s, 262 * s), t["tagline"], font=font("SemiBold", 28 * s), fill=(255, 255, 255))
+    d.text((152 * s, 306 * s), t["sub"], font=font("Medium", 24 * s), fill=(0xDB, 0xEC, 0xFF))
 
     # Card 1, a grade: the subject, its grades on the 1 to 6 line, and the Zeugnis grade.
     c = _card(236, 112, s)
     cd = ImageDraw.Draw(c)
     cd.text((22 * s, 22 * s), t["subject"], font=font("SemiBold", 21 * s), fill=INK)
+    # As the app's dot line: a faint mark at 4, a dot per grade and the average as a tick in the accent.
+    gx = lambda g: 22 + (g - 1) / 5 * 124
+    grades = [4.5, 6.0]  # average 5.25, the Zeugnis 5.5
     cd.line((22 * s, 78 * s, 146 * s, 78 * s), fill=(0xE5, 0xE7, 0xEB), width=3 * s)
-    for g in [4.5, 5.25, 6.0]:
-        x = 22 + (g - 1) / 5 * 124
-        cd.ellipse(((x - 7) * s, 71 * s, (x + 7) * s, 85 * s), fill=GOOD if g >= 5 else (0xF5, 0x9E, 0x0B), outline=(255, 255, 255), width=2 * s)
+    cd.line((gx(4) * s, 71 * s, gx(4) * s, 85 * s), fill=(0xC4, 0xC8, 0xCF), width=s)
+    for g in grades:
+        cd.ellipse(((gx(g) - 7) * s, 71 * s, (gx(g) + 7) * s, 85 * s), fill=GOOD if g >= 5 else (0xF5, 0x9E, 0x0B), outline=(255, 255, 255), width=2 * s)
+    a = gx(sum(grades) / len(grades))
+    cd.rounded_rectangle(((a - 3) * s, 67 * s, (a + 3) * s, 89 * s), radius=2 * s, fill=(0x1D, 0x6F, 0xF2), outline=(255, 255, 255), width=s)
     cd.rounded_rectangle((160 * s, 28 * s, 216 * s, 84 * s), radius=14 * s, fill=(0xDC, 0xFC, 0xE7))
     cd.text((188 * s, 56 * s), t["grade"], font=font("Bold", 26 * s), fill=GOOD, anchor="mm")
 
@@ -160,9 +162,9 @@ def feature_graphic(lang):
     cd3.line(((26 * s, 31 * s), (32 * s, 37 * s), (43 * s, 23 * s)), fill=(255, 255, 255), width=4 * s, joint="curve")
     cd3.text((62 * s, 30 * s), t["absence"], font=label, fill=INK, anchor="lm")
 
-    _place(img, c2, 812, 132, -4, s)
-    _place(img, c, 776, 262, 4, s)
-    _place(img, c3, 806, 376, -3, s)
+    _place(img, c2, 748, 132, -4, s)
+    _place(img, c, 750, 262, 4, s)
+    _place(img, c3, 742, 376, -3, s)
 
     out = OUT / "play" / f"feature-graphic-{lang}.png"
     img.convert("RGB").resize((w, h), Image.LANCZOS).save(out, optimize=True)
