@@ -8,6 +8,7 @@ import '../../domain/absence_status.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/absence_reporting_service.dart';
 import '../../services/api_client.dart';
+import '../../services/api_error.dart';
 import '../../services/api_time.dart';
 import '../../services/reported_absences.dart';
 import '../../services/school_data_service.dart';
@@ -298,7 +299,7 @@ class _AbsenceFormState extends State<_AbsenceForm> {
       if (mounted) Navigator.of(context).pop(true);
     } on DioException catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'HTTP ${e.response?.statusCode}: ${e.response?.data}');
+      setState(() => _error = ApiError.describe(e));
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
@@ -318,7 +319,7 @@ class _AbsenceFormState extends State<_AbsenceForm> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'HTTP ${e.response?.statusCode}: ${e.response?.data}';
+        _error = ApiError.describe(e);
       });
     }
   }

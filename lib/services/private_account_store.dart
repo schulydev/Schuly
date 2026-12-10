@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'secure_store.dart';
+import '../utils/device_strings.dart';
 
 class PrivateAccount {
   /// Stable identity of this connection; the store assigns one on the first save.
@@ -68,7 +69,7 @@ class PrivateAccount {
         systemKey: json['systemKey'] as String? ?? '',
         loginMethod: json['loginMethod'] as String? ?? 'oauth-webview',
         baseUrl: json['baseUrl'] as String? ?? '',
-        displayName: json['displayName'] as String? ?? 'School',
+        displayName: json['displayName'] as String? ?? deviceStrings().dataSchoolFallback,
         statelessBasePath: json['statelessBasePath'] as String? ?? '',
         accessToken: json['accessToken'] as String?,
         refreshToken: json['refreshToken'] as String?,

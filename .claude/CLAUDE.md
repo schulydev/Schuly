@@ -54,6 +54,12 @@ paths are **never hardcoded** in the client. Private mode links schools through 
 
 Account mode links accounts through the generic `/api/linking` flow (`LinkedAccountsController`, `LinkFlowScreen`): providers, steps and capabilities come from the server, and no provider is named in the app.
 
+Screens and non-backbone services never check the app mode: they ask `Backbone.current.can(BackboneCapability.x)` and show the same
+screen with the feature absent. Only `lib/main.dart`, `root_screen.dart` and `lib/services/backbone/` may import `app_mode_service.dart`
+(`test/guard/architecture_guard_test.dart` enforces it, and keeps Material imports from growing). Provider names always come from the
+catalog or the linking provider list (`LinkedAccountsController.providerName`), and every user-facing string is localized (de + en);
+code without a `BuildContext` uses `deviceStrings()`.
+
 See `docs/architecture-modes.md` for the full diagram.
 
 ## Tasks (preferred)

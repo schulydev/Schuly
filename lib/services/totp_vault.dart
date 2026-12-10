@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'secure_store.dart';
 
 import 'totp_service.dart';
+import '../utils/device_strings.dart';
 
 class TotpEntry {
   final String id;
@@ -17,7 +18,7 @@ class TotpEntry {
   String get title {
     if (issuer != null && issuer!.isNotEmpty) return issuer!;
     if (account != null && account!.isNotEmpty) return account!;
-    return 'Account';
+    return deviceStrings().tabAccount;
   }
 
   String? get subtitle => (issuer != null && issuer!.isNotEmpty && account != null && account!.isNotEmpty) ? account : null;

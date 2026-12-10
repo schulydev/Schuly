@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +24,7 @@ void main() {
   }
 
   test('the onboarding says requests pass through the server without being stored', () {
-    final source = File('lib/ui/onboarding/onboarding_screen.dart').readAsStringSync().replaceAll(RegExp(r"'\s*\n\s*'"), '');
-    expect(source, contains('requests pass through the Schuly server without being stored'));
+    final arb = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync()) as Map<String, dynamic>;
+    expect(arb['onbPrivateBody'], contains('requests pass through the Schuly server without being stored'));
   });
 }

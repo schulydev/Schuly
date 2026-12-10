@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:webview_cookie_manager_plus/webview_cookie_manager_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../../l10n/app_localizations.dart';
 
 /// What a capture redirect hands back: the callback URL that was intercepted and the cookies the
 /// browser held for the requested domains, ready to submit as the step's values.
@@ -24,12 +25,12 @@ bool isCaptureCallback(String url, String? callbackPrefix) => callbackPrefix != 
 /// on the provider's own page, so no password passes through Schuly. Pops a [CaptureResult], or null
 /// if they back out.
 class CaptureBrowserScreen extends StatefulWidget {
-  const CaptureBrowserScreen({required this.url, required this.callbackPrefix, this.cookieDomains = const [], this.title = 'Sign in', super.key});
+  const CaptureBrowserScreen({required this.url, required this.callbackPrefix, this.cookieDomains = const [], this.title, super.key});
 
   final String url;
   final String? callbackPrefix;
   final List<String> cookieDomains;
-  final String title;
+  final String? title;
 
   @override
   State<CaptureBrowserScreen> createState() => _CaptureBrowserScreenState();
@@ -107,7 +108,7 @@ class _CaptureBrowserScreenState extends State<CaptureBrowserScreen> {
       },
       child: FScaffold(
         header: FHeader.nested(
-          title: Text(widget.title),
+          title: Text(widget.title ?? AppLocalizations.of(context)!.signIn),
           prefixes: [FHeaderAction.back(onPress: () => _close(null))],
         ),
         childPad: false,

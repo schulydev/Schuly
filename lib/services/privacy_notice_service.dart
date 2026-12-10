@@ -4,7 +4,7 @@ import 'package:schuly_api/schuly_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
-import 'app_mode_service.dart';
+import 'backbone/school_backbone.dart';
 import 'backend_dio.dart';
 
 const kPrivacyPolicyUrl = 'https://schuly.dev/privacy';
@@ -80,7 +80,7 @@ class PrivacyNoticeService {
   /// What is still open, or null. A failed check asks nothing: the notice must never keep anyone from their data.
   Future<PrivacyNoticeInfo?> pending() async {
     try {
-      if (!AppModeService.instance.isPrivate) return await _backend.fetchForAccount();
+      if (Backbone.current.can(BackboneCapability.serverAccount)) return await _backend.fetchForAccount();
 
       final info = await _backend.fetchPublic();
       if (info == null) return null;
@@ -95,7 +95,7 @@ class PrivacyNoticeService {
   }
 
   Future<void> accept(PrivacyNoticeInfo info, {required bool swissSchoolConfirmed}) async {
-    if (!AppModeService.instance.isPrivate) {
+    if (Backbone.current.can(BackboneCapability.serverAccount)) {
       await _backend.acceptForAccount(info.version, swissSchoolConfirmed);
       return;
     }

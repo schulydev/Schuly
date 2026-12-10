@@ -2,8 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import 'api_client.dart';
-import 'app_mode_service.dart';
+import 'backbone/school_backbone.dart';
 import 'linked_accounts_controller.dart';
+import '../utils/device_strings.dart';
 
 /// The capability kind whose feed carries the linked Microsoft accounts' calendars.
 const calendarCapability = 'calendar';
@@ -97,8 +98,15 @@ class OutlookCalendar extends ChangeNotifier {
 
   OutlookAccount? account(String id) => _accounts[id];
 
+  /// What the calendar source is called: the display name of the provider whose linked account offers the calendar.
+  String get sourceName {
+    final controller = LinkedAccountsController.instance;
+    final accounts = controller.withCapability(calendarCapability);
+    return accounts.isEmpty ? deviceStrings().calendarFallbackName : controller.providerName(accounts.first);
+  }
+
   List<String> get _paths {
-    if (AppModeService.instance.isPrivate) return const [];
+    if (!Backbone.current.can(BackboneCapability.outlookCalendar)) return const [];
     final paths = <String>{};
     for (final a in LinkedAccountsController.instance.withCapability(calendarCapability)) {
       final base = a.capability(calendarCapability)?.basePath;

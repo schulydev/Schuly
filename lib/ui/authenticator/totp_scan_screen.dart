@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../services/totp_service.dart';
+import '../../l10n/app_localizations.dart';
 
 class TotpScanScreen extends StatefulWidget {
   const TotpScanScreen({super.key});
@@ -30,7 +31,7 @@ class _TotpScanScreenState extends State<TotpScanScreen> {
     final colors = context.theme.colors;
     return FScaffold(
       header: FHeader.nested(
-        title: const Text('Scan TOTP code'),
+        title: Text(AppLocalizations.of(context)!.authScanTitle),
         prefixes: [
           FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
         ],
@@ -57,8 +58,7 @@ class _TotpScanScreenState extends State<TotpScanScreen> {
             ),
           ),
           Text(
-            'Point the camera at the authenticator QR code shown when you set '
-            'up two-factor authentication.',
+            AppLocalizations.of(context)!.authScanHint,
             textAlign: TextAlign.center,
             style: TextStyle(color: colors.mutedForeground),
           ),

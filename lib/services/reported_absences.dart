@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'absence_reporting_service.dart';
 import 'active_account_service.dart';
-import 'app_mode_service.dart';
 import 'backbone/remote_target.dart';
+import 'backbone/school_backbone.dart';
 import 'linked_accounts_controller.dart';
 
 /// The school connection absence reports go to, and the reports still waiting for the school. Shared by Home (an
@@ -27,7 +27,7 @@ class ReportedAbsences extends ChangeNotifier {
     _started = true;
     ActiveAccountService.instance.addListener(load);
     LinkedAccountsController.instance.addListener(load);
-    AppModeService.instance.addListener(load);
+    Backbone.changes.addListener(load);
     load();
   }
 
@@ -36,7 +36,7 @@ class ReportedAbsences extends ChangeNotifier {
     RemoteTarget? target;
     var reported = const <ReportedAbsence>[];
     try {
-      target = await AbsenceReportingService.instance.resolveTarget(isPrivate: AppModeService.instance.isPrivate);
+      target = await AbsenceReportingService.instance.resolveTarget();
       if (target != null) reported = await AbsenceReportingService.instance.reported(target);
     } on AbsenceReportException catch (e) {
       // The plugin has no reporting endpoints: fall back to Schuly-only absences. Other failures keep the target so

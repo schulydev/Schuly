@@ -13,6 +13,7 @@ import '../../services/api_client.dart';
 import '../../services/api_error.dart';
 import '../../services/backbone/school_backbone.dart';
 import '../../services/school_data_service.dart';
+import '../../l10n/app_localizations.dart';
 
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({super.key});
@@ -24,31 +25,32 @@ class DocumentsScreen extends StatefulWidget {
 class _DocumentsScreenState extends State<DocumentsScreen> {
   String? _downloadingId;
 
-  static String _folderOf(StudentDocumentDto d) {
+  static String _folderOf(AppLocalizations t, StudentDocumentDto d) {
     final cat = (d.category ?? '').trim();
-    if (cat.toLowerCase().contains('zeugnis')) return 'Report cards';
-    return cat.isEmpty ? 'Other' : cat;
+    if (cat.toLowerCase().contains('zeugnis')) return t.docsReportCards;
+    return cat.isEmpty ? t.docsOther : cat;
   }
 
-  List<MapEntry<String, List<StudentDocumentDto>>> get _folders {
+  List<MapEntry<String, List<StudentDocumentDto>>> _folders(AppLocalizations t) {
     final docs = SchoolDataService.instance.documents;
     final map = <String, List<StudentDocumentDto>>{};
     for (final d in docs) {
-      (map[_folderOf(d)] ??= []).add(d);
+      (map[_folderOf(t, d)] ??= []).add(d);
     }
     for (final list in map.values) {
       list.sort((a, b) => (a.title).toLowerCase().compareTo((b.title).toLowerCase()));
     }
     final entries = map.entries.toList()
       ..sort((a, b) {
-        if (a.key == 'Report cards') return -1;
-        if (b.key == 'Report cards') return 1;
+        if (a.key == t.docsReportCards) return -1;
+        if (b.key == t.docsReportCards) return 1;
         return a.key.toLowerCase().compareTo(b.key.toLowerCase());
       });
     return entries;
   }
 
   Future<void> _refresh() async {
+    final t = AppLocalizations.of(context)!;
     final active = ActiveAccountService.instance.active;
     final accountId = active?.pluginAccountId;
     final base = active?.pluginBasePath;
@@ -60,7 +62,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         if (mounted) {
           showFToast(
             context: context,
-            title: Text('Sync failed (${e.response?.statusCode ?? 'network'})'),
+            title: Text(t.docsSyncFailed('${e.response?.statusCode ?? t.docsNetwork}')),
           );
         }
       } catch (_) {/* fall through to the cache reload */}
@@ -71,6 +73,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Future<void> _openDocument(StudentDocumentDto doc) async {
     final id = doc.id;
     if (id == null) return;
+    final t = AppLocalizations.of(context)!;
     setState(() => _downloadingId = id);
     try {
       final bytes = await Backbone.current.downloadDocument(id);
@@ -84,14 +87,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       if (result.type != ResultType.done && mounted) {
         showFToast(
           context: context,
-          title: Text('Could not open document: ${result.message}'),
+          title: Text(t.docsOpenFailed(result.message)),
         );
       }
     } catch (e) {
       if (mounted) {
         showFToast(
           context: context,
-          title: Text('Could not open document: ${ApiError.describe(e)}'),
+          title: Text(t.docsOpenFailed(ApiError.describe(e))),
         );
       }
     } finally {
@@ -102,11 +105,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final folders = _folders;
+    final t = AppLocalizations.of(context)!;
+    final folders = _folders(t);
 
     return FScaffold(
       header: FHeader.nested(
-        title: const Text('Documents'),
+        title: Text(t.accountDocuments),
         prefixes: [FHeaderAction.back(onPress: () => Navigator.of(context).pop())],
       ),
       child: RefreshIndicator(
@@ -119,7 +123,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 48),
                 child: Center(
-                  child: Text('No documents yet - pull down to refresh.',
+                  child: Text(t.docsEmpty,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: colors.mutedForeground)),
                 ),
@@ -156,7 +160,7 @@ class _FolderTile extends StatefulWidget {
 }
 
 class _FolderTileState extends State<_FolderTile> {
-  late bool _open = widget.name == 'Report cards';
+  bool? _open;
 
   static String _fmtSize(int bytes) {
     if (bytes < 1024) return '$bytes B';
@@ -167,19 +171,22 @@ class _FolderTileState extends State<_FolderTile> {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
+    final t = AppLocalizations.of(context)!;
+    // The report cards folder starts open.
+    final open = _open ??= widget.name == t.docsReportCards;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FTile(
-            prefix: Icon(_open ? FIcons.folderOpen : FIcons.folder),
+            prefix: Icon(open ? FIcons.folderOpen : FIcons.folder),
             title: Text(widget.name),
             details: Text('${widget.files.length}'),
-            suffix: Icon(_open ? FIcons.chevronDown : FIcons.chevronRight),
-            onPress: () => setState(() => _open = !_open),
+            suffix: Icon(open ? FIcons.chevronDown : FIcons.chevronRight),
+            onPress: () => setState(() => _open = !open),
           ),
-          if (_open)
+          if (open)
             Padding(
               padding: const EdgeInsets.only(left: 16, top: 8),
               child: Column(
@@ -192,7 +199,7 @@ class _FolderTileState extends State<_FolderTile> {
                         prefix: widget.downloadingId == doc.id
                             ? const FCircularProgress()
                             : const Icon(FIcons.fileText),
-                        title: Text(doc.title.isNotEmpty ? doc.title : (doc.fileName ?? 'Document')),
+                        title: Text(doc.title.isNotEmpty ? doc.title : (doc.fileName ?? t.docsFallbackTitle)),
                         subtitle: Text([
                           if (doc.enteredBy?.isNotEmpty ?? false) doc.enteredBy,
                           if (doc.fileSizeBytes != null) _fmtSize(doc.fileSizeBytes!),

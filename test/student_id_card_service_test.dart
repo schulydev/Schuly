@@ -103,11 +103,11 @@ void main() {
       final service = StudentIdCardService.withDeps(get: (_) async => null, cache: MemoryCardCache());
       const school = MySchool(id: 's1', name: 'BBB', provider: 'schulware', pluginBasePath: '/api/plugins/schulware', pluginAccountId: 'acc-1');
 
-      final target = await service.resolveTarget(isPrivate: false, active: school);
+      final target = await service.resolveTarget(active: school);
 
       expect(target!.idCardPath, '/api/plugins/schulware/accounts/acc-1/student-id-card');
       expect(target.cacheKey, 'account:acc-1');
-      expect(await service.resolveTarget(isPrivate: false, active: const MySchool(id: 's2', name: 'X', provider: '')), isNull);
+      expect(await service.resolveTarget(active: const MySchool(id: 's2', name: 'X', provider: '')), isNull);
 
       final private = RemoteTarget.private(const PrivateAccount(systemKey: 'schulnetz', loginMethod: 'oauth-webview', baseUrl: 'https://schulnetz.example.ch', displayName: 'X', statelessBasePath: '/api/plugins/schulware/stateless', accessToken: 'fake'));
       expect(private.idCardPath, '/api/plugins/schulware/stateless/student-id-card');

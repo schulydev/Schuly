@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import '../../domain/school_system.dart';
 import '../../services/totp_vault.dart';
 import 'add_totp_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 class TotpFieldPicker extends StatefulWidget {
   final TextEditingController controller;
@@ -54,7 +55,7 @@ class _TotpFieldPickerState extends State<TotpFieldPicker> {
           children: [
             FTile(
               prefix: const Icon(FIcons.ban),
-              title: const Text('None'),
+              title: Text(AppLocalizations.of(ctx)!.authPickerNone),
               suffix: _selected == null ? const Icon(FIcons.check) : null,
               onPress: () => Navigator.of(ctx).pop(const _PickerAction.none()),
             ),
@@ -68,13 +69,13 @@ class _TotpFieldPickerState extends State<TotpFieldPicker> {
               ),
             FTile(
               prefix: const Icon(FIcons.plus),
-              title: const Text('Add new authenticator'),
+              title: Text(AppLocalizations.of(ctx)!.authPickerAddNew),
               onPress: () => Navigator.of(ctx).pop(const _PickerAction.add()),
             ),
           ],
         ),
         actions: [
-          FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: const Text('Close')),
+          FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx)!.close)),
         ],
       ),
     );
@@ -100,7 +101,7 @@ class _TotpFieldPickerState extends State<TotpFieldPicker> {
     final colors = context.theme.colors;
     final selected = _selected;
     final subtitle = selected == null
-        ? 'Tap to choose'
+        ? AppLocalizations.of(context)!.authPickerTap
         : [selected.title, if (selected.subtitle != null) selected.subtitle].join(' · ');
     return FTile(
       prefix: const Icon(FIcons.shieldCheck),

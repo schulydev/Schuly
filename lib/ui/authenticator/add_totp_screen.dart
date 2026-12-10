@@ -5,6 +5,7 @@ import '../../services/totp_service.dart';
 import '../../services/totp_vault.dart';
 import 'totp_added_sheet.dart';
 import 'totp_scan_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 class AddTotpScreen extends StatefulWidget {
   const AddTotpScreen({super.key});
@@ -38,7 +39,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
     final entry = TotpEntry.fromPayload(_newId(), scanned);
     if (entry == null) {
       setState(
-        () => _error = "That QR code doesn't contain a valid TOTP secret.",
+        () => _error = AppLocalizations.of(context)!.authInvalidQr,
       );
       return;
     }
@@ -49,7 +50,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
     final secret = _secretCtrl.text.trim();
     if (TotpConfig.tryParse(secret) == null) {
       setState(
-        () => _error = 'Enter a valid TOTP secret (base32) or otpauth:// URI.',
+        () => _error = AppLocalizations.of(context)!.authInvalidSecret,
       );
       return;
     }
@@ -61,7 +62,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
     );
     if (entry == null) {
       setState(
-        () => _error = 'Enter a valid TOTP secret (base32) or otpauth:// URI.',
+        () => _error = AppLocalizations.of(context)!.authInvalidSecret,
       );
       return;
     }
@@ -91,9 +92,10 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final t = AppLocalizations.of(context)!;
     return FScaffold(
       header: FHeader.nested(
-        title: const Text('Add authenticator'),
+        title: Text(t.authAddTitle),
         prefixes: [
           FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
         ],
@@ -112,7 +114,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
                   FButton(
                     onPress: _busy ? null : _scan,
                     prefix: const Icon(FIcons.scanQrCode),
-                    child: const Text('Scan QR code'),
+                    child: Text(t.authScanQr),
                   ),
                   Row(
                     children: [
@@ -120,7 +122,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
-                          'or enter manually',
+                          t.authOrManual,
                           style: typography.sm.copyWith(
                             color: colors.mutedForeground,
                           ),
@@ -131,28 +133,28 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
                   ),
                   FTextField(
                     control: FTextFieldControl.managed(controller: _issuerCtrl),
-                    label: const Text('Provider (optional)'),
-                    hint: 'e.g. School, GitHub',
+                    label: Text(t.authProviderLabel),
+                    hint: t.authProviderHint,
                     autocorrect: false,
                   ),
                   FTextField(
                     control: FTextFieldControl.managed(
                       controller: _accountCtrl,
                     ),
-                    label: const Text('Account (optional)'),
-                    hint: 'e.g. your username or email',
+                    label: Text(t.authAccountLabel),
+                    hint: t.authAccountHint,
                     autocorrect: false,
                   ),
                   FTextField(
                     control: FTextFieldControl.managed(controller: _secretCtrl),
-                    label: const Text('Setup key'),
-                    hint: 'TOTP secret or otpauth:// URI',
+                    label: Text(t.authSetupKey),
+                    hint: t.authSetupKeyHint,
                     autocorrect: false,
                   ),
                   FButton(
                     style: FButtonStyle.outline(),
                     onPress: _busy ? null : _saveManual,
-                    child: Text(_busy ? 'Saving…' : 'Save'),
+                    child: Text(_busy ? t.saving : t.save),
                   ),
                   if (_error != null)
                     SelectableText(

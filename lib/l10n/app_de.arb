@@ -392,5 +392,278 @@
   "privateLinkScrapeRejected": "Deine Schule hat diese Angaben nicht akzeptiert. Prüfe sie und versuche es erneut.",
   "privateLinkLinkedExpired": "Die Anmeldung dieses Accounts ist abgelaufen. Verknüpfe ihn erneut.",
   "privateLinkSessionGone": "Diese Anmeldung wurde abgebrochen. Beginne von vorn.",
-  "privateLinkLinkedGroup": "Verknüpfte Accounts"
+  "privateLinkLinkedGroup": "Verknüpfte Accounts",
+  "errStatus400": "Das hat nicht geklappt. Prüfe deine Eingaben und versuche es erneut.",
+  "errStatus401": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
+  "errStatus403": "Du hast darauf keinen Zugriff.",
+  "errStatus404": "Das konnten wir nicht finden.",
+  "errStatusTimeout": "Der Server hat zu lange nicht geantwortet. Versuche es erneut.",
+  "errStatus429": "Zu viele Versuche. Warte einen Moment und versuche es erneut.",
+  "errStatusServer": "Beim Server ist ein Problem aufgetreten. Versuche es in Kürze erneut.",
+  "errStatusOther": "Etwas ist schiefgelaufen (Fehler {status}).",
+  "@errStatusOther": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "errSomethingWrong": "Etwas ist schiefgelaufen.",
+  "toastSessionExpiredTitle": "Sitzung abgelaufen",
+  "toastSessionExpiredBody": "Bitte melde dich erneut an.",
+  "toastRequestFailed": "Anfrage fehlgeschlagen ({code})",
+  "@toastRequestFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "toastNetworkError": "Netzwerkfehler",
+  "toastServerUnreachable": "Der Server ist nicht erreichbar.",
+  "toastServerUnreachableRetry": "Der Server ist nicht erreichbar. Bitte versuche es erneut.",
+  "toastPushSaveFailed": "Die Mitteilungseinstellungen konnten nicht gespeichert werden",
+  "toastPartialRefreshTitle": "Einige Daten konnten nicht aktualisiert werden",
+  "toastPartialRefreshBody": "Deine Schule hat nicht alle Anfragen beantwortet. Zum Wiederholen nach unten ziehen.",
+  "toastRefreshFailed": "Aktualisierung fehlgeschlagen",
+  "authTooManyAttempts": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
+  "authSignInMismatch": "Das stimmt nicht überein. Prüfe Benutzername und Passwort.",
+  "authCodeRejected": "Dieser Code hat nicht funktioniert. Warte auf den nächsten Code in deiner App und gib ihn ein.",
+  "authNameTaken": "Dieser Benutzername oder diese E-Mail ist bereits vergeben.",
+  "authTryAgainLater": "Das hat nicht funktioniert. Versuche es gleich erneut.",
+  "authExternalCancelled": "Du hast die Anmeldung abgebrochen.",
+  "authExternalNoAccount": "Noch kein Schuly-Konto nutzt diese Anmeldung. Erstelle zuerst ein Konto und verknüpfe sie dann im Web.",
+  "authExternalExists": "Ein Konto mit dieser E-Mail existiert bereits. Melde dich mit deinem Passwort an und verknüpfe diesen Anbieter dann im Web.",
+  "authExternalFailed": "Die Anmeldung mit diesem Anbieter hat nicht funktioniert. Versuche es erneut.",
+  "updateNoPackage": "Dieses Release hat noch kein Android-Paket.",
+  "updateDownloadFailed": "Der Download ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+  "updateIncomplete": "Die heruntergeladene Datei ist unvollständig. Versuche es erneut.",
+  "updateIntegrity": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde nicht installiert.",
+  "onbWelcomeTitle": "Willkommen bei Schuly",
+  "onbWelcomeBody": "Deine Noten, dein Stundenplan, deine Agenda und deine Absenzen - dein ganzes Schulportal in einer App.",
+  "onbGlanceTitle": "Alles auf einen Blick",
+  "onbGlanceBody": "Der Startbildschirm zeigt die heutigen Lektionen, kommende Prüfungen, die nächsten Ferien, deine neuesten Noten und aktuelle Absenzen.",
+  "onbProgressTitle": "Verfolge deinen Fortschritt",
+  "onbProgressBody": "Sieh deine Noten pro Semester oder fürs ganze Jahr mit Klassendurchschnitten und stöbere in Stundenplan, Agenda und Absenzen.",
+  "onbWhichServer": "Welcher Server?",
+  "onbRecommended": "Empfohlen",
+  "onbCloudBody": "Der offizielle Schuly-Server - die richtige Wahl für die meisten.",
+  "onbSelfHostedBody": "Verbinde dich mit deiner eigenen Schuly-Backend-Instanz.",
+  "onbHowUse": "Wie möchtest du Schuly nutzen?",
+  "onbAccountTitle": "Schuly-Konto",
+  "onbAccountBody": "Mitteilungen, Webzugang und Synchronisierung über alle Geräte. Gesichert mit Passwort und optionaler Zwei-Faktor-Authentifizierung.",
+  "onbPrivateTitle": "Privater Modus",
+  "onbPrivateBody": "Kein Konto. Dein Login und deine Daten bleiben auf deinem Gerät, und Anfragen laufen ungespeichert über den Schuly-Server. Keine Mitteilungen, kein Web, keine Synchronisierung.",
+  "onbSwitchLater": "Du kannst den Modus später durch Abmelden wechseln.",
+  "onbServerConnected": "Verbunden - Schuly v{version}",
+  "@onbServerConnected": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "onbNext": "Weiter",
+  "onbPleaseWait": "Bitte warten…",
+  "serverUnreachableCheck": "Unter dieser URL ist kein Schuly-Backend erreichbar. Prüfe die Adresse und ob der Server läuft.",
+  "serverInvalidUrlExample": "Gib eine gültige http(s)-URL ein, z. B. https://schuly.example.com",
+  "gatePrivateNote": "Privater Modus - kein Konto, nichts wird auf einem Server gespeichert.",
+  "gateConnectSchool": "Schule verbinden",
+  "gateUseAccount": "Stattdessen ein Konto verwenden",
+  "gateSignInNote": "Melde dich in deinem Schuly-Konto an, um fortzufahren.",
+  "gateUsePrivate": "Ohne Konto verwenden",
+  "signInTitleSignIn": "Willkommen zurück",
+  "signInTitleRegister": "Erstelle dein Konto",
+  "signInTitleCode": "Noch ein Schritt",
+  "signInTitleForgot": "Passwort vergessen?",
+  "signInSubSignIn": "Melde dich mit deinem Schuly-Konto an.",
+  "signInSubRegister": "Wir senden dir einen Link zur Bestätigung deiner E-Mail.",
+  "signInSubRecovery": "Gib einen der Wiederherstellungscodes ein, die du bei der Einrichtung der Zwei-Faktor-Authentifizierung gespeichert hast.",
+  "signInSubCode": "Gib den 6-stelligen Code aus deiner Authenticator-App ein.",
+  "signInSubForgot": "Wir senden dir per E-Mail einen Link, um ein neues zu wählen.",
+  "signInActionContinue": "Weiter",
+  "signInActionRegister": "Konto erstellen",
+  "signInActionVerify": "Bestätigen",
+  "signInActionReset": "Link zum Zurücksetzen senden",
+  "signInIdentifier": "Benutzername oder E-Mail",
+  "signInPassword": "Passwort",
+  "signInUsername": "Benutzername",
+  "signInEmail": "E-Mail",
+  "signInPasswordHint": "Mindestens 8 Zeichen.",
+  "signInRecoveryCode": "Wiederherstellungscode",
+  "signInAuthCode": "Authentifizierungscode",
+  "signInRemember": "Dieses Gerät 30 Tage merken",
+  "signInContinueWith": "Weiter mit {provider}",
+  "@signInContinueWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "signInForgotLink": "Passwort vergessen?",
+  "signInCreateLink": "Konto erstellen",
+  "signInHaveAccount": "Ich habe bereits ein Konto",
+  "signInUseAuthenticator": "Authenticator-App verwenden",
+  "signInUseRecovery": "Wiederherstellungscode verwenden",
+  "signInUnreachable": "Schuly ist gerade nicht erreichbar. Versuche es gleich erneut.",
+  "signInResetSent": "Falls für {email} ein Konto mit bestätigter Adresse existiert, ist ein Link zum Zurücksetzen unterwegs.",
+  "@signInResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "Erneut versuchen",
+  "later": "Später",
+  "ok": "OK",
+  "remove": "Entfernen",
+  "copyCode": "Code kopieren",
+  "codeCopied": "Code kopiert",
+  "authAddTitle": "Authenticator hinzufügen",
+  "authScanQr": "QR-Code scannen",
+  "authOrManual": "oder manuell eingeben",
+  "authProviderLabel": "Anbieter (optional)",
+  "authProviderHint": "z. B. Schule, GitHub",
+  "authAccountLabel": "Konto (optional)",
+  "authAccountHint": "z. B. dein Benutzername oder deine E-Mail",
+  "authSetupKey": "Einrichtungsschlüssel",
+  "authSetupKeyHint": "TOTP-Geheimnis oder otpauth://-URI",
+  "authInvalidSecret": "Gib ein gültiges TOTP-Geheimnis (Base32) oder eine otpauth://-URI ein.",
+  "authInvalidQr": "Dieser QR-Code enthält kein gültiges TOTP-Geheimnis.",
+  "authLinkedSchool": "Verknüpfte Schule",
+  "authRemoveTitle": "Authenticator entfernen?",
+  "authRemoveBody": "Dadurch wird das gespeicherte 2FA-Geheimnis für \"{name}\" von diesem Gerät gelöscht.",
+  "@authRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authEmptyTitle": "Noch keine Authenticators",
+  "authEmptyBody": "Füge ein 2FA-Konto hinzu, um hier seine Codes zu erzeugen. Scanne den QR-Code, der bei der Einrichtung der Zwei-Faktor-Authentifizierung angezeigt wird, oder gib den Einrichtungsschlüssel ein.",
+  "authHowSetup": "Wie richte ich das ein?",
+  "authOpenMsSettings": "Microsoft-Sicherheitseinstellungen öffnen",
+  "authConfirmDevice": "Gib diesen Code dort ein, wo du den QR-Code gescannt hast, um das neue Gerät zu bestätigen.",
+  "authPickerNone": "Keine",
+  "authPickerAddNew": "Neuen Authenticator hinzufügen",
+  "authPickerTap": "Zum Auswählen tippen",
+  "authScanTitle": "TOTP-Code scannen",
+  "authScanHint": "Richte die Kamera auf den Authenticator-QR-Code, der bei der Einrichtung der Zwei-Faktor-Authentifizierung angezeigt wird.",
+  "loadSlow": "Das dauert länger als üblich. Prüfe deine Verbindung und versuche es erneut.",
+  "updateUpToDate": "Schuly ist auf dem neuesten Stand",
+  "updateCheckFailed": "Die Suche nach Updates ist fehlgeschlagen",
+  "updateVerifying": "Wird überprüft…",
+  "updateDownloading": "Wird heruntergeladen {percent}%",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateNeedsPermission": "Android braucht deine Erlaubnis, um Apps von Schuly zu installieren.",
+  "updatePermissionSteps": "Tippe auf \"Einstellungen öffnen\", aktiviere \"Aus dieser Quelle zulassen\", komm dann zurück und tippe auf Installieren.",
+  "updateNoNotes": "Es wurden keine Versionshinweise angegeben.",
+  "updateOpenSettings": "Einstellungen öffnen",
+  "updateInstall": "Installieren",
+  "updateReleasePage": "Release-Seite",
+  "updateUpdate": "Aktualisieren",
+  "updateViewRelease": "Release ansehen",
+  "updateAvailableTitle": "Update verfügbar",
+  "updateNewVersionTitle": "Neue Version verfügbar",
+  "updateIsOut": "Schuly {version} ist erschienen (du hast {installed}).",
+  "@updateIsOut": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "installed": {
+        "type": "String"
+      }
+    }
+  },
+  "docsReportCards": "Zeugnisse",
+  "docsOther": "Andere",
+  "docsEmpty": "Noch keine Dokumente - zum Aktualisieren nach unten ziehen.",
+  "docsSyncFailed": "Synchronisierung fehlgeschlagen ({status})",
+  "@docsSyncFailed": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "docsNetwork": "Netzwerk",
+  "docsOpenFailed": "Dokument konnte nicht geöffnet werden: {reason}",
+  "@docsOpenFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "docsFallbackTitle": "Dokument",
+  "pickSchoolTitle": "Wähle deine Schule",
+  "pickSchoolOrUrl": "Oder gib unten die URL ein",
+  "pickSchoolAnother": "Tippen, um eine andere Schule zu wählen",
+  "pickSchoolSearch": "Suche nach Name, Kanton oder URL",
+  "pickSchoolNone": "Keine Schule gefunden. Schliesse dieses Fenster und gib stattdessen die URL deiner Schule ein.",
+  "linkWorking": "Wird bearbeitet…",
+  "linkContinue": "Weiter",
+  "linkVerify": "Bestätigen",
+  "linkFieldRequired": "{field} ist erforderlich",
+  "@linkFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "linkEnterCode": "Gib den {length}-stelligen Code ein",
+  "@linkEnterCode": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "linkCodeLabel": "Code",
+  "linkExpired": "Abgelaufen",
+  "linkExpiresIn": "Läuft ab in {time}",
+  "@linkExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOpenSignInPage": "Anmeldeseite öffnen",
+  "linkOpenSignIn": "Anmeldung öffnen",
+  "linkContinueBrowser": "Im Browser fortfahren",
+  "linkInsecure": "Dieser Anmeldelink ist nicht sicher und wurde nicht geöffnet.",
+  "linkOpenFailed": "Die Anmeldeseite konnte nicht geöffnet werden.",
+  "linkAccountTitle": "Konto verknüpfen",
+  "addAccountTitle": "Konto hinzufügen",
+  "addAccountOffline": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "addAccountNone": "Es sind noch keine Schulsysteme verfügbar.",
+  "addAccountUnavailable": "Schulsysteme nicht verfügbar",
+  "errNetwork": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "dataExamFallback": "Prüfung",
+  "dataGradeFallback": "Note",
+  "dataGradeDated": "Note {date}",
+  "@dataGradeDated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dataAbsenceFallback": "Absenz",
+  "dataEntryFallback": "Eintrag",
+  "dataSchoolFallback": "Schule",
+  "updateInstallerFailed": "Das Installationsprogramm konnte nicht geöffnet werden. Du kannst das Update stattdessen von der Release-Seite herunterladen.",
+  "calendarFallbackName": "Kalender"
 }

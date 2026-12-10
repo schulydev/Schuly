@@ -6,6 +6,7 @@ import '../../services/linked_accounts_controller.dart';
 import '../../services/linking_service.dart';
 import 'link_flow_screen.dart';
 import 'provider_icon.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Lets the person pick a provider (and flow, when it offers several) from the server's list, then
 /// runs the generic link flow. Returns the result, or null if they backed out or nothing is available.
@@ -15,7 +16,8 @@ Future<LinkResult?> runAddAccountFlow(BuildContext context, {LinkedAccountsContr
   if (!context.mounted) return null;
   final providers = c.providers;
   if (providers.isEmpty) {
-    await _notice(context, c.error != null ? "Couldn't reach the server. Check your connection and try again." : 'No school systems are available yet.');
+    final t = AppLocalizations.of(context)!;
+    await _notice(context, c.error != null ? t.addAccountOffline : t.addAccountNone);
     return null;
   }
   final provider = providers.length == 1 ? providers.first : await pickProvider(context, providers);
@@ -46,7 +48,7 @@ Future<LinkProvider?> pickProvider(BuildContext context, List<LinkProvider> prov
     context: context,
     builder: (ctx, style, animation) => FDialog(
       animation: animation,
-      title: const Text('Add an account'),
+      title: Text(AppLocalizations.of(ctx)!.addAccountTitle),
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,7 +64,7 @@ Future<LinkProvider?> pickProvider(BuildContext context, List<LinkProvider> prov
             ),
         ],
       ),
-      actions: [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: const Text('Cancel'))],
+      actions: [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx)!.cancel))],
     ),
   );
 }
@@ -87,7 +89,7 @@ Future<String?> _pickFlow(BuildContext context, LinkProvider provider) {
             ),
         ],
       ),
-      actions: [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: const Text('Cancel'))],
+      actions: [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx)!.cancel))],
     ),
   );
 }
@@ -97,9 +99,9 @@ Future<void> _notice(BuildContext context, String message) {
     context: context,
     builder: (ctx, style, animation) => FDialog(
       animation: animation,
-      title: const Text('School systems unavailable'),
+      title: Text(AppLocalizations.of(ctx)!.addAccountUnavailable),
       body: Text(message),
-      actions: [FButton(onPress: () => Navigator.of(ctx).pop(), child: const Text('OK'))],
+      actions: [FButton(onPress: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx)!.ok))],
     ),
   );
 }

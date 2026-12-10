@@ -1,10 +1,9 @@
 import 'dart:convert';
-import 'dart:ui' show Locale, PlatformDispatcher;
-
 import 'package:dio/dio.dart';
 
 import '../domain/school_system.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/device_strings.dart';
 import 'api_error.dart';
 import 'backend_dio.dart';
 import 'browser_sign_in_result.dart';
@@ -30,7 +29,7 @@ class PrivateLinkingApi implements LinkingApi {
         _scrape = scrape ?? ScrapeProxyClient.instance,
         _links = links ?? PrivateLinkService.instance,
         _dio = dio ?? backendDio(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 30)),
-        _strings = strings ?? _deviceStrings;
+        _strings = strings ?? deviceStrings;
 
   static final PrivateLinkingApi instance = PrivateLinkingApi();
 
@@ -44,14 +43,6 @@ class PrivateLinkingApi implements LinkingApi {
   final Map<String, _Session> _sessions = {};
   List<SchoolSystem> _catalog = const [];
   int _next = 0;
-
-  static AppLocalizations _deviceStrings() {
-    try {
-      return lookupAppLocalizations(PlatformDispatcher.instance.locale);
-    } catch (_) {
-      return lookupAppLocalizations(const Locale('en'));
-    }
-  }
 
   /// Systems the stateless proxy can sign in to.
   static bool _isPrivate(SchoolSystem s) => s.statelessBasePath?.isNotEmpty == true;
@@ -80,10 +71,17 @@ class PrivateLinkingApi implements LinkingApi {
     final t = _strings();
     final school = await PrivateAccountStore.instance.list();
     final linked = await PrivateLinkedAccountStore.instance.list();
+    if (linked.isNotEmpty && _catalog.isEmpty) {
+      try {
+        await _loadCatalog();
+      } on Object {
+        // Names fall back to the generic group label.
+      }
+    }
     return [
       for (final a in school)
         LinkedAccount(providerId: a.systemKey, providerName: a.displayName, id: a.id, title: a.username?.isNotEmpty == true ? a.username! : a.displayName, detail: a.baseUrl.isEmpty ? null : a.baseUrl, canReauth: true),
-      for (final l in linked) LinkedAccount(providerId: l.provider ?? 'linked', providerName: l.provider ?? t.privateLinkLinkedGroup, id: l.id, title: l.email, detail: l.displayName),
+      for (final l in linked) LinkedAccount(providerId: l.provider ?? 'linked', providerName: _system(l.provider ?? '')?.displayName ?? t.privateLinkLinkedGroup, id: l.id, title: l.email, detail: l.displayName),
     ];
   }
 

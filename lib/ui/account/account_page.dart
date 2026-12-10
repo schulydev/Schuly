@@ -6,7 +6,7 @@ import '../../config/backend_config.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
 import '../../services/api_client.dart';
-import '../../services/app_mode_service.dart';
+import '../../services/backbone/school_backbone.dart';
 import '../../services/linked_accounts_controller.dart';
 import '../../services/linking_service.dart';
 import '../../services/school_data_service.dart';
@@ -191,7 +191,7 @@ class _AccountPageState extends State<AccountPage> {
       context,
       builder: (ctx) => SchulySheet(
         title: t.signOutQuestion,
-        subtitle: AppModeService.instance.isPrivate ? t.signOutPrivateBody : t.signOutBody,
+        subtitle: Backbone.current.can(BackboneCapability.crossDeviceSync) ? t.signOutBody : t.signOutPrivateBody,
         footer: SheetButtons(
           left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
           right: FButton(style: blockButton(FButtonStyle.destructive), onPress: () => Navigator.of(ctx).pop(true), child: Text(t.signOut)),
@@ -209,12 +209,12 @@ class _AccountPageState extends State<AccountPage> {
     final dates = Dates(context);
     final svc = SchoolDataService.instance;
     final me = svc.me;
-    final isPrivate = AppModeService.instance.isPrivate;
+    final hasAccount = Backbone.current.can(BackboneCapability.serverAccount);
     final scope = DashboardScope.maybeOf(context);
     final active = _accountService.active;
 
-    final name = isPrivate ? (scope?.privateTitle ?? widget.userName) : (widget.userName ?? scope?.userName);
-    final email = isPrivate ? null : (widget.userEmail ?? scope?.userEmail);
+    final name = hasAccount ? (widget.userName ?? scope?.userName) : (scope?.privateTitle ?? widget.userName);
+    final email = hasAccount ? (widget.userEmail ?? scope?.userEmail) : null;
     final schoolPicture = BackendConfig.resolveUrl(me?.profilePictureUrl);
     final linkedCount = _linked.accounts.where((a) => !a.isProviderError).length;
     final version = UpdateService.instance.installedVersion;
@@ -232,7 +232,7 @@ class _AccountPageState extends State<AccountPage> {
             FTile(
               style: (s) => s.copyWith(contentStyle: (c) => c.copyWith(padding: const EdgeInsetsDirectional.all(16), prefixIconSpacing: 14)),
               // The Schuly account's picture is changed here, as on the web's profile card; private mode has no account.
-              prefix: isPrivate || widget.onProfileChanged == null
+              prefix: !Backbone.current.can(BackboneCapability.profilePicture) || widget.onProfileChanged == null
                   ? Avatar(url: widget.pictureUrl ?? scope?.pictureUrl, name: name, size: 60)
                   : ProfilePictureButton(url: widget.pictureUrl ?? scope?.pictureUrl, name: name, onChanged: widget.onProfileChanged!),
               title: Text(name?.isNotEmpty == true ? name! : t.tabAccount, style: typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.18)),
@@ -240,7 +240,7 @@ class _AccountPageState extends State<AccountPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (email != null) Text(email),
-                  Text(isPrivate ? t.accountPrivateMode : t.accountSchuly),
+                  Text(hasAccount ? t.accountSchuly : t.accountPrivateMode),
                 ],
               ),
             ),

@@ -6,10 +6,11 @@ import 'package:schuly_api/schuly_api.dart';
 
 import '../config/firebase_config.dart';
 import '../ui/dashboard/tab_requests.dart';
-import 'app_mode_service.dart';
+import 'backbone/school_backbone.dart';
 import 'notification_api.dart';
 import 'push_messaging.dart';
 import 'toast_service.dart';
+import '../utils/device_strings.dart';
 
 enum PushStatus { unavailable, off, denied, on }
 
@@ -71,7 +72,7 @@ class PushService extends ChangeNotifier {
 
   Future<void> onSignedIn() async {
     final messaging = _messaging;
-    if (messaging == null || !_supported || AppModeService.instance.isPrivate || _busy) return;
+    if (messaging == null || !_supported || !Backbone.current.can(BackboneCapability.push) || _busy) return;
     _busy = true;
     notifyListeners();
     try {
@@ -94,7 +95,7 @@ class PushService extends ChangeNotifier {
   /// and we have not offered it before.
   Future<bool> shouldPrompt() async {
     final messaging = _messaging;
-    if (messaging == null || !_supported || AppModeService.instance.isPrivate) return false;
+    if (messaging == null || !_supported || !Backbone.current.can(BackboneCapability.push)) return false;
     if ((await SharedPreferences.getInstance()).getBool(_promptedKey) ?? false) return false;
     return await messaging.permission() == PushPermission.notDetermined;
   }
@@ -160,7 +161,7 @@ class PushService extends ChangeNotifier {
     } catch (e) {
       _preferences = previous;
       notifyListeners();
-      ToastService.error('Could not save notification settings', e);
+      ToastService.error(deviceStrings().toastPushSaveFailed, e);
     }
   }
 

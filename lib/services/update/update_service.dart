@@ -16,6 +16,7 @@ import '../../config/distribution.dart';
 import 'apk_installer.dart';
 import 'app_version.dart';
 import 'release_info.dart';
+import '../../utils/device_strings.dart';
 
 sealed class UpdateCheckResult {
   const UpdateCheckResult();
@@ -222,7 +223,7 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
   /// Downloads the APK into the app cache, verifies size and SHA-256, and returns the file path.
   Future<String> downloadAndVerify(ReleaseInfo release, {void Function(double progress)? onProgress, CancelToken? cancelToken}) async {
     final apk = release.apk;
-    if (apk == null) throw const UpdateException('This release has no Android package yet.');
+    if (apk == null) throw UpdateException(deviceStrings().updateNoPackage);
 
     final dir = Directory('${(await getTemporaryDirectory()).path}/updates');
     if (await dir.exists()) await dir.delete(recursive: true);
@@ -246,18 +247,18 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
     } on DioException catch (e) {
       await _discard(file);
       if (CancelToken.isCancel(e)) rethrow;
-      throw const UpdateException('The download failed. Check your connection and try again.');
+      throw UpdateException(deviceStrings().updateDownloadFailed);
     }
 
     if (await file.length() != apk.size) {
       await _discard(file);
-      throw const UpdateException('The downloaded file is incomplete. Try again.');
+      throw UpdateException(deviceStrings().updateIncomplete);
     }
     if (expectedHash != null) {
       final actual = (await sha256.bind(file.openRead()).first).toString();
       if (actual != expectedHash) {
         await _discard(file);
-        throw const UpdateException('The downloaded file failed its integrity check, so it was not installed.');
+        throw UpdateException(deviceStrings().updateIntegrity);
       }
     }
     return file.path;

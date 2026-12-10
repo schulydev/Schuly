@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!valid) {
       setState(() {
         _serverError =
-            'Enter a valid http(s) URL, e.g. https://schuly.example.com';
+            AppLocalizations.of(context)!.serverInvalidUrlExample;
         _serverOk = null;
       });
       return;
@@ -112,8 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (version == null) {
       setState(() {
         _probing = false;
-        _serverError = "Couldn't reach a Schuly backend at this URL. "
-            'Check the address and that the server is running.';
+        _serverError = AppLocalizations.of(context)!.serverUnreachableCheck;
       });
       return;
     }
@@ -121,7 +120,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
     setState(() {
       _probing = false;
-      _serverOk = 'Connected - Schuly v$version';
+      _serverOk = AppLocalizations.of(context)!.onbServerConnected(version);
     });
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (mounted) _next();
@@ -140,9 +139,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   String get _buttonLabel {
-    if (_page == _serverPage && _probing) return 'Checking...';
-    if (_page == _modePage && _busy) return 'Please wait...';
-    return 'Next';
+    final t = AppLocalizations.of(context)!;
+    if (_page == _serverPage && _probing) return t.serverChecking;
+    if (_page == _modePage && _busy) return t.onbPleaseWait;
+    return t.onbNext;
   }
 
   VoidCallback? get _buttonAction {
@@ -160,6 +160,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
+    final t = AppLocalizations.of(context)!;
 
     return FScaffold(
       child: SafeArea(
@@ -174,25 +175,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     : null,
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
-                  const _IntroPage(
+                  _IntroPage(
                     asset: 'assets/cropped_schuly_icon.png',
-                    title: 'Welcome to Schuly',
-                    body: 'Your grades, timetable, agenda, and absences - '
-                        'your whole school portal in one app.',
+                    title: t.onbWelcomeTitle,
+                    body: t.onbWelcomeBody,
                   ),
-                  const _IntroPage(
+                  _IntroPage(
                     icon: FIcons.house,
-                    title: 'Everything at a glance',
-                    body: "The home screen shows today's lessons, upcoming "
-                        'tests, the next holiday, your latest grades, and '
-                        'recent absences.',
+                    title: t.onbGlanceTitle,
+                    body: t.onbGlanceBody,
                   ),
-                  const _IntroPage(
+                  _IntroPage(
                     icon: FIcons.trendingUp,
-                    title: 'Track your progress',
-                    body: 'See your grades by semester or whole year with class '
-                        'averages, and browse your timetable, agenda, and '
-                        'absences.',
+                    title: t.onbProgressTitle,
+                    body: t.onbProgressBody,
                   ),
                   _ServerPage(
                     selected: _server,
@@ -333,6 +329,7 @@ class _ServerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final t = AppLocalizations.of(context)!;
 
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
@@ -344,7 +341,7 @@ class _ServerPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Which server?',
+                t.onbWhichServer,
                 textAlign: TextAlign.center,
                 style: typography.xl2
                     .copyWith(fontWeight: FontWeight.w700, height: 1.1),
@@ -352,18 +349,17 @@ class _ServerPage extends StatelessWidget {
               const SizedBox(height: 28),
               _ModeCard(
                 icon: FIcons.cloud,
-                title: 'Schuly Cloud',
-                tag: 'Recommended',
-                body: 'The official Schuly server - the right choice for '
-                    'most people.',
+                title: t.serverCloud,
+                tag: t.onbRecommended,
+                body: t.onbCloudBody,
                 selected: selected == _Server.hosted,
                 onTap: () => onSelect(_Server.hosted),
               ),
               const SizedBox(height: 14),
               _ModeCard(
                 icon: FIcons.server,
-                title: 'Self-hosted',
-                body: 'Connect to your own Schuly backend instance.',
+                title: t.serverSelfHosted,
+                body: t.onbSelfHostedBody,
                 selected: selected == _Server.custom,
                 onTap: () => onSelect(_Server.custom),
               ),
@@ -371,14 +367,14 @@ class _ServerPage extends StatelessWidget {
                 const SizedBox(height: 14),
                 FTextField(
                   control: FTextFieldControl.managed(controller: urlController),
-                  label: const Text('Backend URL'),
+                  label: Text(t.serverUrl),
                   hint: 'https://schuly.example.com',
                   autocorrect: false,
                 ),
                 if (BackendConfig.isInsecure(urlController.text)) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Use https:// (http only works for localhost)',
+                    t.serverHttps,
                     textAlign: TextAlign.center,
                     style: typography.xs.copyWith(color: colors.destructive),
                   ),
@@ -424,6 +420,7 @@ class _ModeChoicePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final t = AppLocalizations.of(context)!;
 
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
@@ -435,7 +432,7 @@ class _ModeChoicePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'How do you want to use Schuly?',
+                t.onbHowUse,
                 textAlign: TextAlign.center,
                 style: typography.xl2
                     .copyWith(fontWeight: FontWeight.w700, height: 1.1),
@@ -443,20 +440,17 @@ class _ModeChoicePage extends StatelessWidget {
               const SizedBox(height: 28),
               _ModeCard(
                 icon: FIcons.cloud,
-                title: 'Schuly account',
-                tag: 'Recommended',
-                body: 'Notifications, web access, and sync across devices. '
-                    'Secured with a password and optional two-factor.',
+                title: t.onbAccountTitle,
+                tag: t.onbRecommended,
+                body: t.onbAccountBody,
                 selected: selected == _Mode.account,
                 onTap: () => onSelect(_Mode.account),
               ),
               const SizedBox(height: 14),
               _ModeCard(
                 icon: FIcons.shieldCheck,
-                title: 'Private mode',
-                body: 'No account. Your login and data stay on your device, and '
-                    'requests pass through the Schuly server without being stored. '
-                    'No notifications, web, or sync.',
+                title: t.onbPrivateTitle,
+                body: t.onbPrivateBody,
                 selected: selected == _Mode.private,
                 onTap: () => onSelect(_Mode.private),
               ),
@@ -480,7 +474,7 @@ class _ModeChoicePage extends StatelessWidget {
               ],
               const SizedBox(height: 16),
               Text(
-                'You can switch modes later by signing out.',
+                t.onbSwitchLater,
                 textAlign: TextAlign.center,
                 style: typography.xs.copyWith(color: colors.mutedForeground),
               ),

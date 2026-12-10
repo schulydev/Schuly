@@ -178,7 +178,9 @@ void main() {
       expect(done.step.kind, LinkStepKind.done);
       final linked = await PrivateLinkedAccountStore.instance.get('a@b.ch');
       expect(linked!.provider, 'ms');
-      expect((await api.accounts()).single.providerId, 'ms');
+      final account = (await api.accounts()).single;
+      expect(account.providerId, 'ms');
+      expect(account.providerName, isNot('ms'), reason: 'a raw provider id is never shown');
     });
   });
 

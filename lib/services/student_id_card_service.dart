@@ -10,7 +10,6 @@ import 'package:path_provider/path_provider.dart';
 
 import '../domain/my_school.dart';
 import 'api_client.dart';
-import 'app_mode_service.dart';
 import 'backbone/remote_target.dart';
 import 'backbone/school_backbone.dart';
 import 'backend_dio.dart';
@@ -164,7 +163,7 @@ class StudentIdCardService {
   final Dio _privateDio = backendDio(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 60));
 
   /// Account mode: the active school's plugin account. Private mode: the device-held account, at its catalog stateless path.
-  Future<RemoteTarget?> resolveTarget({required bool isPrivate, MySchool? active}) => Backbone.forMode(isPrivate ? AppMode.private : AppMode.account).idCardTarget(active: active);
+  Future<RemoteTarget?> resolveTarget({MySchool? active}) => Backbone.current.idCardTarget(active: active);
 
   /// The offline copy, for showing something at once.
   Future<StudentIdCard?> cached(RemoteTarget target) => _cache.read(target.cacheKey);

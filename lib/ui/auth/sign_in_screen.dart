@@ -10,6 +10,7 @@ import '../update/check_for_updates.dart';
 import '../linking/provider_icon.dart';
 import '../widgets/remote_icon.dart';
 import '../privacy/privacy_notice_screen.dart';
+import '../../utils/device_strings.dart';
 
 enum _Step { signIn, register, code, verifyEmail, forgot }
 
@@ -196,7 +197,7 @@ class _SignInScreenState extends State<SignInScreen> {
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Schuly is not reachable right now. Try again in a moment.');
+      if (mounted) setState(() => _error = AppLocalizations.of(context)!.signInUnreachable);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -217,7 +218,7 @@ class _SignInScreenState extends State<SignInScreen> {
           } on AuthException catch (e) {
             _code.clear();
             if (e.statusCode == 429 || _usingRecoveryCode) rethrow;
-            throw const AuthException("That code didn't work. Wait for the next code in your app and enter that one.");
+            throw AuthException(deviceStrings().authCodeRejected);
           }
           if (mounted) Navigator.of(context).pop(true);
         });
@@ -233,7 +234,7 @@ class _SignInScreenState extends State<SignInScreen> {
       case _Step.forgot:
         await _run(() async {
           await AuthService.requestPasswordReset(_email.text.trim());
-          if (mounted) setState(() => _notice = 'If an account with a confirmed address exists for ${_email.text.trim()}, a reset link is on its way.');
+          if (mounted) setState(() => _notice = AppLocalizations.of(context)!.signInResetSent(_email.text.trim()));
         });
     }
   }
@@ -242,36 +243,46 @@ class _SignInScreenState extends State<SignInScreen> {
         _continue(await AuthService.signInWithProvider(provider.key));
       });
 
-  String get _title => switch (_step) {
-        _Step.signIn => 'Welcome back',
-        _Step.register => 'Create your account',
-        _Step.code => 'One more step',
-        _Step.verifyEmail => AppLocalizations.of(context)!.verifyEmailTitle,
-        _Step.forgot => 'Forgot your password?',
-      };
+  String get _title {
+    final t = AppLocalizations.of(context)!;
+    return switch (_step) {
+      _Step.signIn => t.signInTitleSignIn,
+      _Step.register => t.signInTitleRegister,
+      _Step.code => t.signInTitleCode,
+      _Step.verifyEmail => t.verifyEmailTitle,
+      _Step.forgot => t.signInTitleForgot,
+    };
+  }
 
-  String get _subtitle => switch (_step) {
-        _Step.signIn => 'Sign in with your Schuly account.',
-        _Step.register => 'We send a link to confirm your email.',
-        _Step.code => _usingRecoveryCode ? 'Enter one of the recovery codes you saved when you set up two-factor.' : 'Enter the 6-digit code from your authenticator app.',
-        _Step.verifyEmail => _emailChallenge!.isCode ? AppLocalizations.of(context)!.verifyEmailBody(_emailChallenge!.email) : AppLocalizations.of(context)!.verifyEmailLinkBody,
-        _Step.forgot => 'We email you a link to choose a new one.',
-      };
+  String get _subtitle {
+    final t = AppLocalizations.of(context)!;
+    return switch (_step) {
+      _Step.signIn => t.signInSubSignIn,
+      _Step.register => t.signInSubRegister,
+      _Step.code => _usingRecoveryCode ? t.signInSubRecovery : t.signInSubCode,
+      _Step.verifyEmail => _emailChallenge!.isCode ? t.verifyEmailBody(_emailChallenge!.email) : t.verifyEmailLinkBody,
+      _Step.forgot => t.signInSubForgot,
+    };
+  }
 
-  String get _action => switch (_step) {
-        _Step.signIn => 'Continue',
-        _Step.register => 'Create account',
-        _Step.code => 'Verify',
-        _Step.verifyEmail => AppLocalizations.of(context)!.verifyEmailVerify,
-        _Step.forgot => 'Send reset link',
-      };
+  String get _action {
+    final t = AppLocalizations.of(context)!;
+    return switch (_step) {
+      _Step.signIn => t.signInActionContinue,
+      _Step.register => t.signInActionRegister,
+      _Step.code => t.signInActionVerify,
+      _Step.verifyEmail => t.verifyEmailVerify,
+      _Step.forgot => t.signInActionReset,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final t = AppLocalizations.of(context)!;
     return FScaffold(
       header: FHeader.nested(
-        title: const Text('Schuly'),
+        title: Text(t.appTitle),
         prefixes: [FHeaderAction.back(onPress: () => _step == _Step.code || _step == _Step.verifyEmail || _step == _Step.forgot ? _go(_Step.signIn) : Navigator.of(context).pop(false))],
       ),
       child: SafeArea(
@@ -290,7 +301,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (_step == _Step.signIn) ...[
                     FTextField(
                       control: FTextFieldControl.managed(controller: _identifier),
-                      label: const Text('Username or email'),
+                      label: Text(t.signInIdentifier),
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.username, AutofillHints.email],
@@ -298,7 +309,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                     FTextField(
                       control: FTextFieldControl.managed(controller: _password),
-                      label: const Text('Password'),
+                      label: Text(t.signInPassword),
                       obscureText: true,
                       textInputAction: TextInputAction.done,
                       autofillHints: const [AutofillHints.password],
@@ -308,14 +319,14 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (_step == _Step.register) ...[
                     FTextField(
                       control: FTextFieldControl.managed(controller: _userName),
-                      label: const Text('Username'),
+                      label: Text(t.signInUsername),
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.newUsername],
                       autocorrect: false,
                     ),
                     FTextField(
                       control: FTextFieldControl.managed(controller: _email),
-                      label: const Text('Email'),
+                      label: Text(t.signInEmail),
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.email],
@@ -323,8 +334,8 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                     FTextField(
                       control: FTextFieldControl.managed(controller: _password),
-                      label: const Text('Password'),
-                      description: const Text('At least 8 characters.'),
+                      label: Text(t.signInPassword),
+                      description: Text(t.signInPasswordHint),
                       obscureText: true,
                       textInputAction: TextInputAction.done,
                       autofillHints: const [AutofillHints.newPassword],
@@ -333,14 +344,14 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (_step == _Step.code) ...[
                     FTextField(
                       control: FTextFieldControl.managed(controller: _code),
-                      label: Text(_usingRecoveryCode ? 'Recovery code' : 'Authentication code'),
+                      label: Text(_usingRecoveryCode ? t.signInRecoveryCode : t.signInAuthCode),
                       keyboardType: _usingRecoveryCode ? TextInputType.text : TextInputType.number,
                       autofillHints: const [AutofillHints.oneTimeCode],
                       autocorrect: false,
                       onSubmit: (_) => _busy ? null : _submit(),
                     ),
                     FCheckbox(
-                      label: const Text('Remember this device for 30 days'),
+                      label: Text(t.signInRemember),
                       value: _rememberDevice,
                       onChange: (value) => setState(() => _rememberDevice = value),
                     ),
@@ -364,7 +375,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (_step == _Step.forgot)
                     FTextField(
                       control: FTextFieldControl.managed(controller: _email),
-                      label: const Text('Email'),
+                      label: Text(t.signInEmail),
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       autocorrect: false,
@@ -384,13 +395,13 @@ class _SignInScreenState extends State<SignInScreen> {
                         onPress: _busy ? null : () => _signInWith(provider),
                         // A bundled logo first: before sign-in there is no token to fetch one with.
                         prefix: hasBundledLogo(provider.key) ? ProviderIcon(id: provider.key, size: 18) : (provider.iconUrl == null ? null : RemoteIcon(provider.iconUrl!, size: 18)),
-                        child: Text('Continue with ${provider.displayName}'),
+                        child: Text(t.signInContinueWith(provider.displayName)),
                       ),
-                    FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.forgot), child: const Text('Forgot password?')),
-                    FButton(style: FButtonStyle.outline(), onPress: () => _go(_Step.register), child: const Text('Create an account')),
+                    FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.forgot), child: Text(t.signInForgotLink)),
+                    FButton(style: FButtonStyle.outline(), onPress: () => _go(_Step.register), child: Text(t.signInCreateLink)),
                   ],
                   if (_step == _Step.register) const PrivacyNoticeText(),
-                  if (_step == _Step.register) FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.signIn), child: const Text('I already have an account')),
+                  if (_step == _Step.register) FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.signIn), child: Text(t.signInHaveAccount)),
                   if (_step == _Step.signIn || _step == _Step.register) const CheckForUpdatesLink(),
                   if (_step == _Step.verifyEmail) ...[
                     FButton(
@@ -408,7 +419,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         _code.clear();
                         _error = null;
                       }),
-                      child: Text(_usingRecoveryCode ? 'Use your authenticator app' : 'Use a recovery code'),
+                      child: Text(_usingRecoveryCode ? t.signInUseAuthenticator : t.signInUseRecovery),
                     ),
                 ],
               ),

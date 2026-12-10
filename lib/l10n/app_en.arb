@@ -1062,5 +1062,278 @@
   "privateLinkScrapeRejected": "Your school did not accept these details. Check them and try again.",
   "privateLinkLinkedExpired": "The sign-in of that account has expired. Link it again.",
   "privateLinkSessionGone": "This sign-in was cancelled. Start again.",
-  "privateLinkLinkedGroup": "Linked accounts"
+  "privateLinkLinkedGroup": "Linked accounts",
+  "errStatus400": "That didn't work. Check the details you entered and try again.",
+  "errStatus401": "Your session has expired. Sign in again.",
+  "errStatus403": "You don't have access to this.",
+  "errStatus404": "We couldn't find that.",
+  "errStatusTimeout": "The server took too long to answer. Try again.",
+  "errStatus429": "Too many attempts. Wait a moment and try again.",
+  "errStatusServer": "The server ran into a problem. Try again shortly.",
+  "errStatusOther": "Something went wrong (error {status}).",
+  "@errStatusOther": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "errSomethingWrong": "Something went wrong.",
+  "toastSessionExpiredTitle": "Session expired",
+  "toastSessionExpiredBody": "Please sign in again.",
+  "toastRequestFailed": "Request failed ({code})",
+  "@toastRequestFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "toastNetworkError": "Network error",
+  "toastServerUnreachable": "Couldn't reach the server.",
+  "toastServerUnreachableRetry": "Couldn't reach the server. Please try again.",
+  "toastPushSaveFailed": "Could not save notification settings",
+  "toastPartialRefreshTitle": "Some data could not be refreshed",
+  "toastPartialRefreshBody": "Your school did not answer every request. Pull down to try again.",
+  "toastRefreshFailed": "Could not refresh",
+  "authTooManyAttempts": "Too many attempts. Wait a minute and try again.",
+  "authSignInMismatch": "That didn't match. Check your username and password.",
+  "authCodeRejected": "That code didn't work. Wait for the next code in your app and enter that one.",
+  "authNameTaken": "That username or email is already taken.",
+  "authTryAgainLater": "That did not work. Try again in a moment.",
+  "authExternalCancelled": "You cancelled the sign-in.",
+  "authExternalNoAccount": "No Schuly account uses that sign-in yet. Create an account first, then link it on the web.",
+  "authExternalExists": "An account with that email already exists. Sign in with your password, then link this provider on the web.",
+  "authExternalFailed": "Signing in with that provider did not work. Try again.",
+  "updateNoPackage": "This release has no Android package yet.",
+  "updateDownloadFailed": "The download failed. Check your connection and try again.",
+  "updateIncomplete": "The downloaded file is incomplete. Try again.",
+  "updateIntegrity": "The downloaded file failed its integrity check, so it was not installed.",
+  "onbWelcomeTitle": "Welcome to Schuly",
+  "onbWelcomeBody": "Your grades, timetable, agenda, and absences - your whole school portal in one app.",
+  "onbGlanceTitle": "Everything at a glance",
+  "onbGlanceBody": "The home screen shows today's lessons, upcoming tests, the next holiday, your latest grades, and recent absences.",
+  "onbProgressTitle": "Track your progress",
+  "onbProgressBody": "See your grades by semester or whole year with class averages, and browse your timetable, agenda, and absences.",
+  "onbWhichServer": "Which server?",
+  "onbRecommended": "Recommended",
+  "onbCloudBody": "The official Schuly server - the right choice for most people.",
+  "onbSelfHostedBody": "Connect to your own Schuly backend instance.",
+  "onbHowUse": "How do you want to use Schuly?",
+  "onbAccountTitle": "Schuly account",
+  "onbAccountBody": "Notifications, web access, and sync across devices. Secured with a password and optional two-factor.",
+  "onbPrivateTitle": "Private mode",
+  "onbPrivateBody": "No account. Your login and data stay on your device, and requests pass through the Schuly server without being stored. No notifications, web, or sync.",
+  "onbSwitchLater": "You can switch modes later by signing out.",
+  "onbServerConnected": "Connected - Schuly v{version}",
+  "@onbServerConnected": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "onbNext": "Next",
+  "onbPleaseWait": "Please wait…",
+  "serverUnreachableCheck": "Couldn't reach a Schuly backend at this URL. Check the address and that the server is running.",
+  "serverInvalidUrlExample": "Enter a valid http(s) URL, e.g. https://schuly.example.com",
+  "gatePrivateNote": "Private mode - no account, nothing stored on a server.",
+  "gateConnectSchool": "Connect a school",
+  "gateUseAccount": "Use an account instead",
+  "gateSignInNote": "Sign in to your Schuly account to continue.",
+  "gateUsePrivate": "Use without an account",
+  "signInTitleSignIn": "Welcome back",
+  "signInTitleRegister": "Create your account",
+  "signInTitleCode": "One more step",
+  "signInTitleForgot": "Forgot your password?",
+  "signInSubSignIn": "Sign in with your Schuly account.",
+  "signInSubRegister": "We send a link to confirm your email.",
+  "signInSubRecovery": "Enter one of the recovery codes you saved when you set up two-factor.",
+  "signInSubCode": "Enter the 6-digit code from your authenticator app.",
+  "signInSubForgot": "We email you a link to choose a new one.",
+  "signInActionContinue": "Continue",
+  "signInActionRegister": "Create account",
+  "signInActionVerify": "Verify",
+  "signInActionReset": "Send reset link",
+  "signInIdentifier": "Username or email",
+  "signInPassword": "Password",
+  "signInUsername": "Username",
+  "signInEmail": "Email",
+  "signInPasswordHint": "At least 8 characters.",
+  "signInRecoveryCode": "Recovery code",
+  "signInAuthCode": "Authentication code",
+  "signInRemember": "Remember this device for 30 days",
+  "signInContinueWith": "Continue with {provider}",
+  "@signInContinueWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "signInForgotLink": "Forgot password?",
+  "signInCreateLink": "Create an account",
+  "signInHaveAccount": "I already have an account",
+  "signInUseAuthenticator": "Use your authenticator app",
+  "signInUseRecovery": "Use a recovery code",
+  "signInUnreachable": "Schuly is not reachable right now. Try again in a moment.",
+  "signInResetSent": "If an account with a confirmed address exists for {email}, a reset link is on its way.",
+  "@signInResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "Try again",
+  "later": "Later",
+  "ok": "OK",
+  "remove": "Remove",
+  "copyCode": "Copy code",
+  "codeCopied": "Code copied",
+  "authAddTitle": "Add authenticator",
+  "authScanQr": "Scan QR code",
+  "authOrManual": "or enter manually",
+  "authProviderLabel": "Provider (optional)",
+  "authProviderHint": "e.g. School, GitHub",
+  "authAccountLabel": "Account (optional)",
+  "authAccountHint": "e.g. your username or email",
+  "authSetupKey": "Setup key",
+  "authSetupKeyHint": "TOTP secret or otpauth:// URI",
+  "authInvalidSecret": "Enter a valid TOTP secret (base32) or otpauth:// URI.",
+  "authInvalidQr": "That QR code doesn't contain a valid TOTP secret.",
+  "authLinkedSchool": "Linked school",
+  "authRemoveTitle": "Remove authenticator?",
+  "authRemoveBody": "This deletes the saved 2FA secret for \"{name}\" from this device.",
+  "@authRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authEmptyTitle": "No authenticators yet",
+  "authEmptyBody": "Add a 2FA account to generate its codes here. Scan the QR code shown when you set up two-factor authentication, or enter the setup key.",
+  "authHowSetup": "How do I set this up?",
+  "authOpenMsSettings": "Open Microsoft security settings",
+  "authConfirmDevice": "Enter this code where you scanned the QR code to confirm the new device.",
+  "authPickerNone": "None",
+  "authPickerAddNew": "Add new authenticator",
+  "authPickerTap": "Tap to choose",
+  "authScanTitle": "Scan TOTP code",
+  "authScanHint": "Point the camera at the authenticator QR code shown when you set up two-factor authentication.",
+  "loadSlow": "This is taking longer than usual. Check your connection and try again.",
+  "updateUpToDate": "Schuly is up to date",
+  "updateCheckFailed": "Couldn't check for updates",
+  "updateVerifying": "Verifying…",
+  "updateDownloading": "Downloading {percent}%",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateNeedsPermission": "Android needs your permission to install apps from Schuly.",
+  "updatePermissionSteps": "Tap \"Open settings\", switch on \"Allow from this source\", then come back and tap Install.",
+  "updateNoNotes": "No release notes were provided.",
+  "updateOpenSettings": "Open settings",
+  "updateInstall": "Install",
+  "updateReleasePage": "Release page",
+  "updateUpdate": "Update",
+  "updateViewRelease": "View release",
+  "updateAvailableTitle": "Update available",
+  "updateNewVersionTitle": "New version available",
+  "updateIsOut": "Schuly {version} is out (you have {installed}).",
+  "@updateIsOut": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "installed": {
+        "type": "String"
+      }
+    }
+  },
+  "docsReportCards": "Report cards",
+  "docsOther": "Other",
+  "docsEmpty": "No documents yet - pull down to refresh.",
+  "docsSyncFailed": "Sync failed ({status})",
+  "@docsSyncFailed": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "docsNetwork": "network",
+  "docsOpenFailed": "Could not open document: {reason}",
+  "@docsOpenFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "docsFallbackTitle": "Document",
+  "pickSchoolTitle": "Choose your school",
+  "pickSchoolOrUrl": "Or enter the URL below",
+  "pickSchoolAnother": "Tap to choose another school",
+  "pickSchoolSearch": "Search by name, canton or URL",
+  "pickSchoolNone": "No school matches. Close this and enter your school URL instead.",
+  "linkWorking": "Working…",
+  "linkContinue": "Continue",
+  "linkVerify": "Verify",
+  "linkFieldRequired": "{field} is required",
+  "@linkFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "linkEnterCode": "Enter the {length}-digit code",
+  "@linkEnterCode": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "linkCodeLabel": "Code",
+  "linkExpired": "Expired",
+  "linkExpiresIn": "Expires in {time}",
+  "@linkExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOpenSignInPage": "Open sign-in page",
+  "linkOpenSignIn": "Open sign-in",
+  "linkContinueBrowser": "Continue in your browser",
+  "linkInsecure": "This sign-in link is not secure and was not opened.",
+  "linkOpenFailed": "Couldn't open the sign-in page.",
+  "linkAccountTitle": "Link account",
+  "addAccountTitle": "Add an account",
+  "addAccountOffline": "Couldn't reach the server. Check your connection and try again.",
+  "addAccountNone": "No school systems are available yet.",
+  "addAccountUnavailable": "School systems unavailable",
+  "errNetwork": "Couldn't reach the server. Check your connection and try again.",
+  "dataExamFallback": "Exam",
+  "dataGradeFallback": "Grade",
+  "dataGradeDated": "Grade {date}",
+  "@dataGradeDated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dataAbsenceFallback": "Absence",
+  "dataEntryFallback": "Entry",
+  "dataSchoolFallback": "School",
+  "updateInstallerFailed": "Couldn't open the installer. You can download the update from the release page instead.",
+  "calendarFallbackName": "Calendar"
 }

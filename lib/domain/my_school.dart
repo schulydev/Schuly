@@ -1,6 +1,7 @@
 import 'package:schuly_api/schuly_api.dart';
 
 import '../config/backend_config.dart';
+import '../utils/device_strings.dart';
 
 class MySchool {
   final String id;
@@ -39,7 +40,7 @@ class MySchool {
   }) =>
       MySchool(
         id: dto.id ?? '',
-        name: dto.name.isNotEmpty ? dto.name : 'School',
+        name: dto.name.isNotEmpty ? dto.name : deviceStrings().dataSchoolFallback,
         email: dto.email,
         fullName: dto.fullName,
         provider: provider,
