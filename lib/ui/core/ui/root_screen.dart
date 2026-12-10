@@ -15,7 +15,10 @@ import '../../../services/private_linked_account_store.dart';
 import '../../../services/push_service.dart';
 import '../../../services/school_data_service.dart';
 import '../../../services/secure_store.dart';
+import '../../../services/toast_service.dart';
 import '../../auth/sign_in_screen.dart';
+import 'kit.dart';
+import 'sheet.dart';
 import '../../dashboard/dashboard_screen.dart';
 import '../../onboarding/onboarding_screen.dart';
 import '../../privacy/privacy_notice_screen.dart';
@@ -138,10 +141,55 @@ class _RootScreenState extends State<RootScreen> {
   Future<void> _announceSignedIn() async {
     try {
       final token = await AuthService.getAccessToken();
-      if (token != null) await PushService.instance.onSignedIn();
+      if (token == null) return;
+      await PushService.instance.onSignedIn();
+      await _offerPush();
     } catch (e) {
       debugPrint('RootScreen: push registration skipped ($e)');
     }
+  }
+
+  /// Once the first data load is in, offers the one-time "turn on notifications" sheet.
+  Future<void> _offerPush() async {
+    final data = SchoolDataService.instance;
+    if (!data.hasLoaded) {
+      final loaded = Completer<void>();
+      void listener() {
+        if (data.hasLoaded && !loaded.isCompleted) loaded.complete();
+      }
+
+      data.addListener(listener);
+      try {
+        await loaded.future.timeout(const Duration(seconds: 30));
+      } on TimeoutException {
+        return;
+      } finally {
+        data.removeListener(listener);
+      }
+    }
+    if (!mounted || !await PushService.instance.shouldPrompt() || !mounted) return;
+    await PushService.instance.markPrompted();
+    final navContext = ToastService.navigatorKey.currentContext;
+    if (navContext == null || !navContext.mounted) return;
+    final t = AppLocalizations.of(navContext)!;
+    await showSchulySheet<void>(
+      navContext,
+      builder: (sheetCtx) => SchulySheet(
+        title: t.pushPromptTitle,
+        body: Text(t.pushPromptBody),
+        footer: SheetButtons(
+          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(sheetCtx).pop(), child: Text(t.pushPromptNotNow)),
+          right: FButton(
+            style: blockButton(FButtonStyle.primary),
+            onPress: () {
+              Navigator.of(sheetCtx).pop();
+              unawaited(PushService.instance.enable());
+            },
+            child: Text(t.pushPromptTurnOn),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _signIn({bool register = false}) async {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:schuly_api/schuly_api.dart';
 
 import '../config/firebase_config.dart';
@@ -17,21 +18,26 @@ enum PushStatus { unavailable, off, denied, on }
 /// tests) never touch platform channels - `lib/services/firebase_push.dart`
 /// is the only place that wires a real [PushMessaging] in.
 class PushService extends ChangeNotifier {
-  PushService._() : _api = const NotificationApi(), _supported = FirebaseConfig.isConfigured;
+  PushService._() : _api = const NotificationApi(), _supported = FirebaseConfig.isConfigured, _showForeground = ToastService.notice;
 
   static final PushService instance = PushService._();
 
   @visibleForTesting
-  PushService.forTest({required PushMessaging messaging, required NotificationApi api, bool supported = true})
+  PushService.forTest({required PushMessaging messaging, required NotificationApi api, bool supported = true, void Function(String title, String? body, VoidCallback onTap)? showForeground})
     : _api = api,
-      _supported = supported;
+      _supported = supported,
+      _showForeground = showForeground ?? ToastService.notice;
 
   final NotificationApi _api;
   final bool _supported;
+  final void Function(String title, String? body, VoidCallback onTap) _showForeground;
+
+  static const _promptedKey = 'push.prompted.v1';
 
   PushMessaging? _messaging;
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<Map<String, dynamic>>? _messageOpenedSub;
+  StreamSubscription<PushMessage>? _messageSub;
 
   PushStatus _status = PushStatus.unavailable;
   NotificationPreferencesDto _preferences = NotificationApi.defaults;
@@ -50,9 +56,11 @@ class PushService extends ChangeNotifier {
     if (identical(_messaging, messaging)) return;
     await _tokenRefreshSub?.cancel();
     await _messageOpenedSub?.cancel();
+    await _messageSub?.cancel();
     _messaging = messaging;
     _tokenRefreshSub = messaging.onTokenRefresh.listen(_onTokenRefresh);
     _messageOpenedSub = messaging.onMessageOpenedApp.listen(_handleTap);
+    _messageSub = messaging.onMessage.listen(_onForegroundMessage);
     final initial = await messaging.initialMessage();
     if (initial != null) _handleTap(initial);
     if (_supported && _status == PushStatus.unavailable) {
@@ -80,6 +88,18 @@ class PushService extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// True when the one-time "turn on notifications" sheet should be shown: push
+  /// works in this build, we are in account mode, the OS has not been asked yet
+  /// and we have not offered it before.
+  Future<bool> shouldPrompt() async {
+    final messaging = _messaging;
+    if (messaging == null || !_supported || AppModeService.instance.isPrivate) return false;
+    if ((await SharedPreferences.getInstance()).getBool(_promptedKey) ?? false) return false;
+    return await messaging.permission() == PushPermission.notDetermined;
+  }
+
+  Future<void> markPrompted() async => (await SharedPreferences.getInstance()).setBool(_promptedKey, true);
 
   Future<bool> enable() async {
     final messaging = _messaging;
@@ -192,6 +212,14 @@ class PushService extends ChangeNotifier {
     unawaited(_registerToken(token));
   }
 
+  void _onForegroundMessage(PushMessage message) {
+    final title = message.title;
+    final body = message.body;
+    if ((title == null || title.isEmpty) && (body == null || body.isEmpty)) return;
+    final hasTitle = title != null && title.isNotEmpty;
+    _showForeground(hasTitle ? title : body!, hasTitle ? body : null, () => _handleTap(message.data));
+  }
+
   void _handleTap(Map<String, dynamic> data) {
     final tab = TabRequests.tabForType(data['type']?.toString());
     if (tab != null) TabRequests.request(tab);
@@ -201,6 +229,7 @@ class PushService extends ChangeNotifier {
   void dispose() {
     _tokenRefreshSub?.cancel();
     _messageOpenedSub?.cancel();
+    _messageSub?.cancel();
     super.dispose();
   }
 }

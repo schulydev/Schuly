@@ -34,6 +34,9 @@ class _FirebasePushMessaging implements PushMessaging {
   Stream<Map<String, dynamic>> get onMessageOpenedApp => FirebaseMessaging.onMessageOpenedApp.map((message) => message.data);
 
   @override
+  Stream<PushMessage> get onMessage => FirebaseMessaging.onMessage.map((m) => PushMessage(title: m.notification?.title, body: m.notification?.body, data: m.data));
+
+  @override
   Future<Map<String, dynamic>?> initialMessage() async => (await _messaging.getInitialMessage())?.data;
 
   PushPermission _map(NotificationSettings settings) => switch (settings.authorizationStatus) {
@@ -54,5 +57,7 @@ Future<void> startPush() async {
     return;
   }
   FirebaseMessaging.onBackgroundMessage(_onBackgroundMessage);
+  // Foreground pushes are shown as an in-app toast, so iOS must not also draw its own banner.
+  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(alert: false, badge: false, sound: false);
   await PushService.instance.attach(_FirebasePushMessaging());
 }
