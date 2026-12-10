@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:schuly_api/schuly_api.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../utils/time_format.dart';
 import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
 import 'day_schedule.dart';

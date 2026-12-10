@@ -4,8 +4,6 @@
   "@appTitle": {
     "description": "Application title"
   },
-  "tabStart": "Start",
-  "tabAgenda": "Agenda",
   "tabGrades": "Grades",
   "tabAbsences": "Absences",
   "tabAccount": "Account",
@@ -84,41 +82,6 @@
   "@privacyPrivateModeSubtitle": {
     "description": "Explanatory tile subtitle shown in private mode, pointing at the disconnect (sign out) action"
   },
-  "lessonFrom": "from",
-  "@lessonFrom": {
-    "description": "Label preceding a lesson's start time"
-  },
-  "lessonUntil": "until",
-  "@lessonUntil": {
-    "description": "Label preceding a lesson's end time"
-  },
-  "breakDuration": "Break ({minutes} min)",
-  "@breakDuration": {
-    "description": "Label for a short break with its duration in minutes",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "lunchBreakDuration": "Lunch break ({minutes} min)",
-  "@lunchBreakDuration": {
-    "description": "Label for a lunch break with its duration in minutes",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "minutesLeft": "{minutes} min left",
-  "@minutesLeft": {
-    "description": "Remaining time for the current lesson or break",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "nothingScheduled": "Nothing scheduled",
   "@nothingScheduled": {
     "description": "Empty state when a selected day has no agenda entries"
@@ -143,10 +106,6 @@
   "@absenceReportTitle": {
     "description": "Absence reporting: absenceReportTitle"
   },
-  "absenceReportNote": "This goes to your school and is created for each class. You can withdraw it until the school has processed it.",
-  "@absenceReportNote": {
-    "description": "Absence reporting: absenceReportNote"
-  },
   "absenceFrom": "From",
   "@absenceFrom": {
     "description": "Absence reporting: absenceFrom"
@@ -154,10 +113,6 @@
   "absenceTo": "Until",
   "@absenceTo": {
     "description": "Absence reporting: absenceTo"
-  },
-  "absencePartialLessons": "Only some lessons",
-  "@absencePartialLessons": {
-    "description": "Absence reporting: absencePartialLessons"
   },
   "absenceTimeStart": "Start time",
   "@absenceTimeStart": {
@@ -266,10 +221,6 @@
   "absenceWithdrawTitle": "Withdraw report",
   "@absenceWithdrawTitle": {
     "description": "Absence reporting: absenceWithdrawTitle"
-  },
-  "absenceWithdrawBody": "Your school won't see this report any more.",
-  "@absenceWithdrawBody": {
-    "description": "Absence reporting: absenceWithdrawBody"
   },
   "absenceWithdrawnToast": "Report withdrawn",
   "@absenceWithdrawnToast": {
@@ -519,7 +470,6 @@
   },
   "gradesEmpty": "No grades yet",
   "gradesSemesterAverage": "Semester average",
-  "gradesYearAverage": "School year average",
   "gradesOnTrack": "On track",
   "gradesOnTrackDetail": "Every subject is 4 or better.",
   "gradesBelowFour": "{count, plural, =1{1 subject below 4} other{{count} subjects below 4}}",
@@ -676,18 +626,10 @@
       }
     }
   },
-  "absenceStatus": "Status",
-  "absenceMissed": "Missed",
-  "absenceLate": "Late",
   "absenceSteps": "Excuse steps",
   "absenceStepReported": "Reported",
-  "absenceStepReportedTodo": "Report it in Schuly or Schulnetz.",
-  "absenceStepReportedDone": "Your report is with the school.",
   "absenceStepSchool": "School",
-  "absenceStepSchoolDetail": "The school excuses it.",
-  "absenceStepDoNext": "do this next",
   "absenceStepWaiting": "waiting",
-  "absenceStepsNote": "Schuly only sees whether the school has excused it. The steps in between, such as your parents (EAE) or your Lehrbetrieb, show in Schulnetz.",
   "absenceEdit": "Edit absence",
   "absenceKeep": "Keep",
   "absenceWithdrawQuestion": "Withdraw report?",
@@ -818,7 +760,6 @@
   },
   "schoolDisconnectFailed": "Disconnect failed",
   "studentIdTitle": "Lernendenausweis",
-  "studentIdHint": "Tap the card to turn it over.",
   "studentIdTurn": "Turn over",
   "studentIdLastName": "Last name",
   "studentIdFirstName": "First name",
@@ -965,11 +906,8 @@
       }
     }
   },
-  "absenceDaysMissed": "Days missed",
-  "absenceLessonsLabel": "Lessons",
   "absenceWithdrawDescription": "Your school will no longer see this absence report. You can report it again if you still need to.",
   "absenceKeepReport": "Keep report",
-  "absenceEmptySemester": "No absences in this semester.",
   "semesterNumbered": "Semester {number} · {years}",
   "@semesterNumbered": {
     "placeholders": {
@@ -1115,7 +1053,6 @@
   "onbGlanceBody": "The home screen shows today's lessons, upcoming tests, the next holiday, your latest grades, and recent absences.",
   "onbProgressTitle": "Track your progress",
   "onbProgressBody": "See your grades by semester or whole year with class averages, and browse your timetable, agenda, and absences.",
-  "onbWhichServer": "Which server?",
   "onbRecommended": "Recommended",
   "onbCloudBody": "The official Schuly server - the right choice for most people.",
   "onbSelfHostedBody": "Connect to your own Schuly backend instance.",
@@ -1125,13 +1062,13 @@
   "onbPrivateTitle": "Private mode",
   "onbPrivateBody": "Nothing is stored on Schuly's servers: your login and data stay on this device, and requests pass through the Schuly server without being stored. No push notifications and no sync across devices.",
   "onbAdvanced": "Advanced",
-  "absencesNotOffered": "Not offered by your school",
+  "notOffered": "Not offered by your school",
   "absencesNotOfferedDetail": "Your school's system does not share absences with Schuly.",
+  "reportsNotOfferedDetail": "Your school's system does not share semester reports with Schuly.",
+  "documentsNotOfferedDetail": "Your school's system does not share documents with Schuly.",
   "settingsMode": "Mode",
   "settingsModeAccount": "Schuly account",
   "settingsModePrivate": "Private mode",
-  "settingsModeSwitchToPrivate": "Switch to private mode",
-  "settingsModeSwitchToAccount": "Switch to Schuly account",
   "modeSwitchToPrivateTitle": "Switch to private mode?",
   "modeSwitchToPrivateBody": "This signs you out of Schuly. Nothing will be stored on Schuly's servers anymore, and push notifications and sync across devices stop. You connect your school again on this device.",
   "modeSwitchToAccountTitle": "Switch to a Schuly account?",

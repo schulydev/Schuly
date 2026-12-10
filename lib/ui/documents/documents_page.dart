@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
@@ -12,8 +12,10 @@ import '../../services/active_account_service.dart';
 import '../../services/api_client.dart';
 import '../../services/api_error.dart';
 import '../../services/backbone/school_backbone.dart';
+import '../../services/backbone/school_bundle.dart';
 import '../../services/school_data_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/ui/kit.dart';
 
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({super.key});
@@ -104,7 +106,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
     final t = AppLocalizations.of(context)!;
     final folders = _folders(t);
 
@@ -113,31 +114,16 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         title: Text(t.accountDocuments),
         prefixes: [FHeaderAction.back(onPress: () => Navigator.of(context).pop())],
       ),
-      child: RefreshIndicator(
+      child: PageList(
         onRefresh: _refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + MediaQuery.viewPaddingOf(context).bottom),
-          children: [
-            if (folders.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 48),
-                child: Center(
-                  child: Text(t.docsEmpty,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: colors.mutedForeground)),
-                ),
-              )
-            else
-              for (final folder in folders)
-                _FolderTile(
-                  name: folder.key,
-                  files: folder.value,
-                  downloadingId: _downloadingId,
-                  onOpen: _openDocument,
-                ),
-          ],
-        ),
+        bottom: 32 + MediaQuery.viewPaddingOf(context).bottom,
+        children: [
+          const SizedBox(height: 8),
+          if (folders.isEmpty)
+            SchoolDataService.instance.notOffered(BundleSection.documents) ? NotOfferedNote(t.documentsNotOfferedDetail) : EmptyNote(t.docsEmpty)
+          else
+            for (final folder in folders) _FolderTile(name: folder.key, files: folder.value, downloadingId: _downloadingId, onOpen: _openDocument),
+        ],
       ),
     );
   }
@@ -148,12 +134,7 @@ class _FolderTile extends StatefulWidget {
   final List<StudentDocumentDto> files;
   final String? downloadingId;
   final Future<void> Function(StudentDocumentDto) onOpen;
-  const _FolderTile({
-    required this.name,
-    required this.files,
-    required this.downloadingId,
-    required this.onOpen,
-  });
+  const _FolderTile({required this.name, required this.files, required this.downloadingId, required this.onOpen});
 
   @override
   State<_FolderTile> createState() => _FolderTileState();

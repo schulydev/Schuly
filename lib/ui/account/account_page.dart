@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -161,7 +160,7 @@ class _AccountPageState extends State<AccountPage> {
     await _loadCodes();
   }
 
-  void _push(Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)).then((_) => _loadCodes());
+  void _push(Widget screen) => Navigator.of(context).push(SchulyRoute(builder: (_) => screen)).then((_) => _loadCodes());
 
   /// The one-line status under "Schools & accounts": a sign-in to renew first, then a sync error, then the last sync.
   Widget? _accountsStatus(AppLocalizations t) {

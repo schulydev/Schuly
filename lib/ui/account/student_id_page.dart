@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show Factory;
 import 'package:flutter/gestures.dart' show EagerGestureRecognizer, OneSequenceGestureRecognizer;
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/services.dart' show SystemChrome, SystemUiMode;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
@@ -60,7 +59,7 @@ class StudentId {
 /// Opens the Lernendenausweis. [fallback] is the self-built card, shown only when the school does not offer the official one.
 Future<void> openStudentId(BuildContext context, StudentId? fallback) =>
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      SchulyRoute<void>(
         builder: (_) => StudentIdPage(fallback: fallback),
       ),
     );

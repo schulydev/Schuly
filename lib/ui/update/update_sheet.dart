@@ -7,34 +7,34 @@ import '../../services/update/apk_installer.dart';
 import '../../services/update/release_info.dart';
 import '../../services/update/update_service.dart';
 import '../../services/toast_service.dart';
+import '../core/ui/kit.dart';
+import '../core/ui/sheet.dart';
 import '../widgets/markdown_text.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Shows the update dialog for [release] using the app navigator. Wired up once at startup.
-Future<void> showUpdateDialog(ReleaseInfo release) async {
+/// Shows the update sheet for [release] using the app navigator. Wired up once at startup.
+Future<void> presentUpdate(ReleaseInfo release) async {
   final context = ToastService.navigatorKey.currentContext;
   if (context == null || !context.mounted) return;
-  await showFDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (ctx, style, animation) => UpdateDialog(animation: animation, release: release),
-  );
+  await showUpdateSheet(context, release);
 }
+
+/// Opens the update sheet, which stays until the person answers it.
+Future<void> showUpdateSheet(BuildContext context, ReleaseInfo release, {UpdateService? service}) => showSchulySheet<void>(context, dismissible: false, builder: (_) => UpdateSheet(release: release, service: service));
 
 enum _Phase { idle, downloading, needsPermission, error }
 
-class UpdateDialog extends StatefulWidget {
-  const UpdateDialog({super.key, required this.animation, required this.release, this.service});
+class UpdateSheet extends StatefulWidget {
+  const UpdateSheet({super.key, required this.release, this.service});
 
-  final Animation<double> animation;
   final ReleaseInfo release;
   final UpdateService? service;
 
   @override
-  State<UpdateDialog> createState() => _UpdateDialogState();
+  State<UpdateSheet> createState() => _UpdateSheetState();
 }
 
-class _UpdateDialogState extends State<UpdateDialog> {
+class _UpdateSheetState extends State<UpdateSheet> {
   UpdateService get _service => widget.service ?? UpdateService.instance;
 
   _Phase _phase = _Phase.idle;
@@ -149,44 +149,34 @@ class _UpdateDialogState extends State<UpdateDialog> {
           ],
         ),
       _Phase.error => Text(_error ?? t.errSomethingWrong, style: typography.sm.copyWith(color: colors.error)),
-      _Phase.idle => ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 280),
-          child: SingleChildScrollView(
-            child: release.notes.isEmpty
-                ? Text(t.updateNoNotes, style: typography.sm.copyWith(color: colors.mutedForeground))
-                : DefaultTextStyle.merge(
-                    // FDialog centres its body; notes with lists read better left-aligned.
-                    textAlign: TextAlign.start,
-                    child: MarkdownText(release.notes),
-                  ),
-          ),
-        ),
+      _Phase.idle => release.notes.isEmpty ? Text(t.updateNoNotes, style: typography.sm.copyWith(color: colors.mutedForeground)) : MarkdownText(release.notes),
     };
 
     final List<Widget> actions;
     if (busy) {
-      actions = [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(context).pop(), child: Text(t.cancel))];
+      actions = [FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(context).pop(), child: Text(t.cancel))];
     } else if (_phase == _Phase.needsPermission) {
       actions = [
-        FButton(style: FButtonStyle.outline(), onPress: _later, child: Text(t.later)),
-        FButton(style: FButtonStyle.outline(), onPress: _service.openInstallSettings, child: Text(t.updateOpenSettings)),
-        FButton(onPress: _update, child: Text(t.updateInstall)),
+        FButton(style: blockButton(FButtonStyle.outline), onPress: _later, child: Text(t.later)),
+        FButton(style: blockButton(FButtonStyle.outline), onPress: _service.openInstallSettings, child: Text(t.updateOpenSettings)),
+        FButton(style: blockButton(FButtonStyle.primary), onPress: _update, child: Text(t.updateInstall)),
       ];
     } else if (_phase == _Phase.error) {
       actions = [
-        FButton(style: FButtonStyle.outline(), onPress: _openReleasePage, child: Text(t.updateReleasePage)),
-        FButton(onPress: _inApp ? _update : () => Navigator.of(context).pop(), child: Text(_inApp ? t.tryAgain : t.close)),
+        FButton(style: blockButton(FButtonStyle.outline), onPress: _openReleasePage, child: Text(t.updateReleasePage)),
+        FButton(style: blockButton(FButtonStyle.primary), onPress: _inApp ? _update : () => Navigator.of(context).pop(), child: Text(_inApp ? t.tryAgain : t.close)),
       ];
     } else if (_inApp) {
       actions = [
-        FButton(style: FButtonStyle.outline(), onPress: _later, child: Text(t.later)),
-        FButton(onPress: _update, child: Text(t.updateUpdate)),
+        FButton(style: blockButton(FButtonStyle.outline), onPress: _later, child: Text(t.later)),
+        FButton(style: blockButton(FButtonStyle.primary), onPress: _update, child: Text(t.updateUpdate)),
       ];
     } else {
       // iOS (and Android without an APK): no in-app install, so point at the release page.
       actions = [
-        FButton(style: FButtonStyle.outline(), onPress: _later, child: Text(t.later)),
+        FButton(style: blockButton(FButtonStyle.outline), onPress: _later, child: Text(t.later)),
         FButton(
+          style: blockButton(FButtonStyle.primary),
           onPress: () {
             _openReleasePage();
             Navigator.of(context).pop();
@@ -196,22 +186,11 @@ class _UpdateDialogState extends State<UpdateDialog> {
       ];
     }
 
-    return FDialog(
-      animation: widget.animation,
-      title: Text(_inApp ? t.updateAvailableTitle : t.updateNewVersionTitle),
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            t.updateIsOut('${release.version}', _service.installedVersion),
-            style: typography.sm.copyWith(color: colors.mutedForeground),
-          ),
-          const SizedBox(height: 12),
-          body,
-        ],
-      ),
-      actions: actions,
+    return SchulySheet(
+      title: _inApp ? t.updateAvailableTitle : t.updateNewVersionTitle,
+      subtitle: t.updateIsOut('${release.version}', _service.installedVersion),
+      body: body,
+      footer: Row(spacing: 8, children: [for (final a in actions) Expanded(child: a)]),
     );
   }
 }

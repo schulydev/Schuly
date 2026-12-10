@@ -17,7 +17,7 @@ import 'services/update/update_service.dart';
 import 'ui/core/theme/schuly_theme.dart';
 import 'ui/core/ui/root_screen.dart';
 import 'ui/update/required_update_screen.dart';
-import 'ui/update/update_dialog.dart';
+import 'ui/update/update_sheet.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +31,7 @@ Future<void> main() async {
   await _startupStep('theme', ThemeService.instance.load);
   await _startupStep('cached school data', SchoolDataService.instance.loadCached);
   await _startupStep('updates', UpdateService.instance.load);
-  UpdateService.instance.presenter = showUpdateDialog;
+  UpdateService.instance.presenter = presentUpdate;
   runApp(const SchulyApp());
   // Update check runs after the first frame so it never delays startup or races the navigator.
   WidgetsBinding.instance.addPostFrameCallback(

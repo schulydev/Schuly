@@ -17,9 +17,6 @@ class SchoolSystem {
   /// the fields marked [SchoolSystemLoginField.replacedByLinkedAccount].
   final String? loginMethodPath;
 
-  /// The login field carrying the chosen linked account's id.
-  static const linkedAccountFieldKey = 'linkedAccountId';
-
   final String loginMethod;
   final bool enabled;
   final int sortOrder;

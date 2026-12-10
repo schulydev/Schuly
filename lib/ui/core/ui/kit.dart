@@ -1,14 +1,35 @@
-import 'package:flutter/material.dart' show OutlineInputBorder, RefreshIndicator;
+import 'package:flutter/material.dart' show MaterialPageRoute, OutlineInputBorder, RefreshIndicator, SelectableText, showLicensePage;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../domain/grade_math.dart';
+import '../../../l10n/app_localizations.dart';
 import '../theme/schuly_theme.dart';
 import 'auth_image.dart';
 
 /// Small helpers around Forui's own widgets for the redesigned screens. Lists are [FTileGroup]s and [FTile]s, buttons
 /// [FButton]s, tags and grade pills [FBadge]s, segmented controls [FTabs], pictures [FAvatar]s; the theme in
 /// `schuly_theme.dart` gives them the mockup's look. Only what Forui has no widget for is drawn here.
+
+/// A full-screen route with the platform's page transition.
+class SchulyRoute<T> extends MaterialPageRoute<T> {
+  SchulyRoute({required super.builder});
+}
+
+/// Text the user can select and copy (error details).
+class SelectableLabel extends StatelessWidget {
+  const SelectableLabel(this.text, {super.key, this.style, this.textAlign});
+
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => SelectableText(text, style: style, textAlign: textAlign);
+}
+
+/// The open-source licences page.
+void openLicensePage(BuildContext context, String applicationName) => showLicensePage(context: context, applicationName: applicationName);
 
 /// Every list on Home shows at most this many items; the rest lives on its own tab.
 const int kHomeMaxItems = 3;
@@ -337,6 +358,16 @@ class EmptyNote extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The empty state for a section the school's system does not offer at all (see `SchoolDataService.notOffered`).
+class NotOfferedNote extends StatelessWidget {
+  const NotOfferedNote(this.detail, {super.key});
+
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => EmptyNote(AppLocalizations.of(context)!.notOffered, detail: detail);
 }
 
 /// A note block without an icon: Forui's [FAlert], muted, or red for a warning.

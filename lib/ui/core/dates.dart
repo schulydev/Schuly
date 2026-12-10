@@ -27,6 +27,9 @@ class Dates {
   /// "Tue, 03.11." / "Di, 03.11."
   String weekdayDayMonth(DateTime d) => '${weekdayShort(d)}, ${dayMonth(d)}';
 
+  /// The date fields' display format: "Tue, 03.11." / "Di., 03.11."
+  DateFormat get fieldFormat => DateFormat('EEE, dd.MM.', locale);
+
   /// "09:41"
   String hm(DateTime d) => DateFormat('HH:mm').format(d);
 }

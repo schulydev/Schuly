@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:schuly_api/schuly_api.dart';
 
 import '../../domain/absence_status.dart';
@@ -161,7 +160,7 @@ class _AbsencesPageState extends State<AbsencesPage> {
                 ),
               ),
             if (notOffered)
-              EmptyNote(t.absencesNotOffered, detail: t.absencesNotOfferedDetail)
+              NotOfferedNote(t.absencesNotOfferedDetail)
             else if (absences.isEmpty)
               EmptyNote(t.absencesEmpty)
             else
@@ -337,7 +336,7 @@ class _AbsenceFormState extends State<_AbsenceForm> {
     final t = AppLocalizations.of(context)!;
     final colors = context.theme.colors;
     final today = DateTime.now();
-    final format = DateFormat('EEE, dd.MM.', Localizations.localeOf(context).languageCode);
+    final format = Dates(context).fieldFormat;
     Widget chevron(BuildContext _, Object _, Set<WidgetState> _) => Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 14), child: Icon(FIcons.chevronDown, size: 16, color: colors.mutedForeground));
     FDateField date(String label, DateTime initial, ValueChanged<DateTime> onChange, {Key? key}) => FDateField.calendar(
           key: key,

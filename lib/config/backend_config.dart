@@ -44,6 +44,12 @@ class BackendConfig {
   static String normalise(String? value) =>
       (value ?? '').trim().replaceAll(RegExp(r'/+$'), '');
 
+  /// An absolute http(s) address with a host.
+  static bool isValidUrl(String raw) {
+    final uri = Uri.tryParse(raw);
+    return raw.isNotEmpty && uri != null && (uri.isScheme('http') || uri.isScheme('https')) && uri.host.isNotEmpty;
+  }
+
   static bool isInsecure(String? value) {
     final uri = Uri.tryParse(normalise(value));
     if (uri == null || uri.scheme != 'http') return false;

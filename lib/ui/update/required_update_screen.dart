@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,7 +8,7 @@ import '../../services/update/release_info.dart';
 import '../../services/update/required_update_service.dart';
 import '../../services/update/update_service.dart';
 import '../core/ui/kit.dart';
-import 'update_dialog.dart';
+import 'update_sheet.dart';
 
 /// Shows [child], the whole app, unless the server says this version is too old: then only [RequiredUpdateScreen].
 class RequiredUpdateGate extends StatelessWidget {
@@ -25,7 +24,7 @@ class RequiredUpdateGate extends StatelessWidget {
       listenable: svc,
       // Its own navigator, so the update dialog has somewhere to open while the app's navigator is gone.
       builder: (context, _) => svc.blocked
-          ? Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => RequiredUpdateScreen(service: svc)))
+          ? Navigator(onGenerateRoute: (_) => SchulyRoute<void>(builder: (_) => RequiredUpdateScreen(service: svc)))
           : child,
     );
   }
@@ -80,11 +79,7 @@ class _RequiredUpdateScreenState extends State<RequiredUpdateScreen> with Widget
       final result = await _updates.check();
       if (!mounted) return;
       if (result is UpdateAvailable && _updates.canInstallInApp && result.release.apk != null) {
-        await showFDialog<void>(
-          context: context,
-          barrierDismissible: false,
-          builder: (ctx, style, animation) => UpdateDialog(animation: animation, release: result.release, service: _updates),
-        );
+        await showUpdateSheet(context, result.release, service: _updates);
       } else {
         final page = result is UpdateAvailable ? result.release.pageUrl : Uri.parse('https://github.com/$updateRepo/releases/latest');
         await launchUrl(page, mode: LaunchMode.externalApplication);

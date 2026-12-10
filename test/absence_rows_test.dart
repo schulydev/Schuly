@@ -71,10 +71,4 @@ void main() {
     expect(rows.first.time, '08:15 – 09:50');
     expect(rows.first.state, RowState.waiting);
   });
-
-  test('days missed count weekdays once, lessons only when the school sent them', () {
-    final rows = _rows([_absence('a', DateTime(2026, 11, 6, 8), excused: true), _absence('b', DateTime(2026, 11, 6, 13), excused: true)]);
-    expect(daysMissed(rows, _today), 1);
-    expect(lessonsMissed(rows), isNull);
-  });
 }

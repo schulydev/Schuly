@@ -5,6 +5,7 @@ import 'package:schuly_api/schuly_api.dart';
 import '../../domain/grade_math.dart';
 import '../../domain/grade_report.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/backbone/school_bundle.dart';
 import '../../services/school_data_service.dart';
 import '../core/dates.dart';
 import '../core/theme/schuly_theme.dart';
@@ -137,6 +138,7 @@ class _GradesPageState extends State<GradesPage> {
               ),
           ],
         ),
+        if (svc.notOffered(BundleSection.reports)) NotOfferedNote(t.reportsNotOfferedDetail),
       ]);
     }
 

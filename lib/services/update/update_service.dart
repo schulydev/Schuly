@@ -97,7 +97,6 @@ class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
   ReleaseInfo? get available => _available;
 
   DateTime? _lastCheck;
-  DateTime? get lastCheck => _lastCheck;
 
   bool _dialogOpen = false;
 

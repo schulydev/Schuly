@@ -285,5 +285,3 @@ List<SubjectResult> undatedSubjects(GradeGroup group) {
   }
   return subjects.values.toList();
 }
-
-int subjectsBelowFour(Iterable<SubjectResult> subjects) => subjects.where((s) => s.counted && (s.grade ?? 6) < 4).length;

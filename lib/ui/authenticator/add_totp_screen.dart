@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../services/totp_service.dart';
@@ -6,6 +6,7 @@ import '../../services/totp_vault.dart';
 import 'totp_added_sheet.dart';
 import 'totp_scan_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/ui/kit.dart';
 
 class AddTotpScreen extends StatefulWidget {
   const AddTotpScreen({super.key});
@@ -34,7 +35,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
   Future<void> _scan() async {
     final scanned = await Navigator.of(
       context,
-    ).push<String>(MaterialPageRoute(builder: (_) => const TotpScanScreen()));
+    ).push<String>(SchulyRoute(builder: (_) => const TotpScanScreen()));
     if (scanned == null || scanned.isEmpty || !mounted) return;
     final entry = TotpEntry.fromPayload(_newId(), scanned);
     if (entry == null) {
@@ -157,7 +158,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
                     child: Text(_busy ? t.saving : t.save),
                   ),
                   if (_error != null)
-                    SelectableText(
+                    SelectableLabel(
                       _error!,
                       style: TextStyle(color: colors.destructive),
                     ),

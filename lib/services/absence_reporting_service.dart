@@ -28,8 +28,6 @@ class AbsenceDraft {
 
   static String formatDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  static String formatTime(int hour, int minute) => '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
-
   /// The same rules the server applies, so the form can say what is wrong before sending.
   AbsenceDraftIssue? validate() {
     final from = DateTime(dateFrom.year, dateFrom.month, dateFrom.day);

@@ -314,7 +314,4 @@ class TokenPrivateData {
     this.documents,
     this.failed = const {},
   });
-
-  /// How many sections could not be fetched.
-  int get failedSections => failed.length;
 }
