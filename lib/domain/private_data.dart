@@ -157,6 +157,8 @@ class PrivateTeacher {
   const PrivateTeacher({this.id, this.firstName = '', this.lastName = '', this.code = ''});
 
   static List<PrivateTeacher> listFrom(Object? raw) {
+    // The stateless agenda sends the names as one string, joined with ", ".
+    if (raw is String) return [for (final n in raw.split(',')) ?_one(n)];
     if (raw is! List) return const [];
     return [for (final t in raw) ?_one(t)];
   }
@@ -164,7 +166,9 @@ class PrivateTeacher {
   static PrivateTeacher? _one(Object? t) {
     if (t is String) {
       final name = t.trim();
-      return name.isEmpty ? null : PrivateTeacher(lastName: name);
+      if (name.isEmpty) return null;
+      final cut = name.lastIndexOf(' ');
+      return cut < 0 ? PrivateTeacher(lastName: name) : PrivateTeacher(firstName: name.substring(0, cut).trim(), lastName: name.substring(cut + 1));
     }
     if (t is! Map) return null;
     final first = (t['firstName'] as String? ?? '').trim();
@@ -185,11 +189,11 @@ class PrivateSemesterSubject {
   const PrivateSemesterSubject({required this.subjectCode, required this.subjectName, this.subjectTypeMarker, this.grade, this.marker});
 
   factory PrivateSemesterSubject.fromJson(Map<String, dynamic> j) => PrivateSemesterSubject(
-        subjectCode: j['subjectCode'] as String? ?? '',
-        subjectName: j['subjectName'] as String? ?? '',
-        subjectTypeMarker: j['subjectTypeMarker'] as String?,
+        subjectCode: j['code'] as String? ?? '',
+        subjectName: j['name'] as String? ?? '',
+        subjectTypeMarker: j['type'] as String?,
         grade: (j['grade'] as num?)?.toDouble(),
-        marker: j['marker'] as String?,
+        marker: j['gradeText'] as String?,
       );
 }
 
@@ -210,21 +214,24 @@ class PrivateSemesterReport {
   final List<PrivateSemesterSubject> subjects;
   const PrivateSemesterReport({this.id, this.programCode = '', this.schoolYearStart = 0, this.semesterHalf = 1, this.className = '', this.promotionDecision, this.gradeAverage, this.insufficientGradeCount, this.deficiencyPoints, this.excusedAbsences, this.unexcusedAbsences, this.totalAbsences, this.subjects = const []});
 
-  factory PrivateSemesterReport.fromJson(Map<String, dynamic> j) => PrivateSemesterReport(
-        id: j['id']?.toString(),
-        programCode: j['programCode'] as String? ?? '',
-        schoolYearStart: (j['schoolYearStart'] as num?)?.toInt() ?? 0,
-        semesterHalf: (j['semesterHalf'] as num?)?.toInt() ?? 1,
-        className: j['className'] as String? ?? '',
-        promotionDecision: j['promotionDecision'] as String?,
-        gradeAverage: (j['gradeAverage'] as num?)?.toDouble(),
-        insufficientGradeCount: (j['insufficientGradeCount'] as num?)?.toInt(),
-        deficiencyPoints: (j['deficiencyPoints'] as num?)?.toInt(),
-        excusedAbsences: (j['excusedAbsences'] as num?)?.toInt(),
-        unexcusedAbsences: (j['unexcusedAbsences'] as num?)?.toInt(),
-        totalAbsences: (j['totalAbsences'] as num?)?.toInt(),
-        subjects: [for (final s in (j['subjects'] as List<dynamic>? ?? const [])) PrivateSemesterSubject.fromJson(s as Map<String, dynamic>)],
-      );
+  /// Reads the stateless report: `profile`, `yearStart`, `half`, `className`, `subjects`, `promotionDecision`, `average`, `absenceExcused`, `absenceUnexcused`.
+  factory PrivateSemesterReport.fromJson(Map<String, dynamic> j) {
+    final excused = (j['absenceExcused'] as num?)?.toInt();
+    final unexcused = (j['absenceUnexcused'] as num?)?.toInt();
+    return PrivateSemesterReport(
+      id: j['id']?.toString(),
+      programCode: j['profile'] as String? ?? '',
+      schoolYearStart: (j['yearStart'] as num?)?.toInt() ?? 0,
+      semesterHalf: (j['half'] as num?)?.toInt() ?? 1,
+      className: j['className'] as String? ?? '',
+      promotionDecision: j['promotionDecision'] as String?,
+      gradeAverage: (j['average'] as num?)?.toDouble(),
+      excusedAbsences: excused,
+      unexcusedAbsences: unexcused,
+      totalAbsences: excused == null && unexcused == null ? null : (excused ?? 0) + (unexcused ?? 0),
+      subjects: [for (final s in (j['subjects'] as List<dynamic>? ?? const [])) PrivateSemesterSubject.fromJson(s as Map<String, dynamic>)],
+    );
+  }
 }
 
 /// An entry of the stateless documents list; the file itself comes from the download endpoint.
@@ -233,27 +240,19 @@ class PrivateDocument {
   final String title;
   final String? comment;
   final String? category;
-  final String? enteredBy;
   final String? fileName;
-  final int? fileSizeBytes;
-  final String? followUpAction;
-  final String? followUpDate;
-  final String? completedDate;
+
+  /// The document's date, as the stateless list sends it (`date`).
   final String? createdAt;
-  const PrivateDocument({this.id, this.title = '', this.comment, this.category, this.enteredBy, this.fileName, this.fileSizeBytes, this.followUpAction, this.followUpDate, this.completedDate, this.createdAt});
+  const PrivateDocument({this.id, this.title = '', this.comment, this.category, this.fileName, this.createdAt});
 
   factory PrivateDocument.fromJson(Map<String, dynamic> j) => PrivateDocument(
         id: j['id']?.toString(),
         title: j['title'] as String? ?? '',
         comment: j['comment'] as String?,
         category: j['category'] as String?,
-        enteredBy: j['enteredBy'] as String?,
         fileName: j['fileName'] as String?,
-        fileSizeBytes: (j['fileSizeBytes'] as num?)?.toInt(),
-        followUpAction: j['followUpAction'] as String?,
-        followUpDate: j['followUpDate'] as String?,
-        completedDate: j['completedDate'] as String?,
-        createdAt: j['createdAt'] as String?,
+        createdAt: j['date'] as String?,
       );
 }
 

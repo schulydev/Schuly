@@ -177,12 +177,7 @@ class PrivateDataAdapter {
             ..title = d.title
             ..comment = d.comment
             ..category = d.category
-            ..enteredBy = d.enteredBy
             ..fileName = d.fileName
-            ..fileSizeBytes = d.fileSizeBytes
-            ..followUpAction = d.followUpAction
-            ..followUpDate = _dateOnly(d.followUpDate)
-            ..completedDate = _dateOnly(d.completedDate)
             ..createdAt = _date(d.createdAt)),
       ];
 

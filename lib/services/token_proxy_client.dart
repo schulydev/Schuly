@@ -109,7 +109,7 @@ class TokenProxyClient {
 
   /// The bytes of one document, through [send] so an expired sign-in refreshes once like any stateless call.
   Future<List<int>> downloadDocument(PrivateAccount a, String id) async {
-    final res = await send<List<int>>(a, 'GET', '${a.statelessBasePath}/documents/${Uri.encodeComponent(id)}', responseType: ResponseType.bytes);
+    final res = await send<List<int>>(a, 'GET', '${a.statelessBasePath}/documents/download', query: {'id': id}, responseType: ResponseType.bytes);
     final bytes = res.data;
     if (bytes == null) throw Exception('The server returned an empty document.');
     return bytes;

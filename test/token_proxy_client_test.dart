@@ -11,10 +11,12 @@ class _FakeServer implements HttpClientAdapter {
 
   final int Function(String path) statusFor;
   final List<String> requested = [];
+  final List<String?> queries = [];
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     requested.add(options.path);
+    queries.add(options.queryParameters['id'] as String?);
     final status = statusFor(options.path);
     final body = options.path.endsWith('/userinfo') ? '{"firstName":"A"}' : (options.path.endsWith('/grades') ? '[{"id":"g1","score":5}]' : '[]');
     return ResponseBody.fromString(status == 200 ? body : jsonEncode({'code': 'failed'}), status, headers: {
@@ -47,5 +49,13 @@ void main() {
 
   test('nothing answering at all is an error', () async {
     expect(client(_FakeServer((_) => 502)).fetchAll(account), throwsA(isA<DioException>()));
+  });
+
+  test('a document is downloaded from documents/download with its id as a query parameter', () async {
+    final server = _FakeServer((_) => 200);
+    final bytes = await client(server).downloadDocument(account, 'a/b c');
+    expect(bytes, isNotEmpty);
+    expect(server.requested.single, '/stateless/documents/download');
+    expect(server.queries.single, 'a/b c');
   });
 }

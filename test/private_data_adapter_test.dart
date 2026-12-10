@@ -131,23 +131,36 @@ void main() {
     });
   });
 
-  test('semester reports and documents are mapped', () {
+  test('semester reports and documents are mapped from the stateless shape', () {
     final reports = PrivateDataAdapter.semesterReports([
       PrivateSemesterReport.fromJson(const {
-        'id': 'r',
+        'profile': 'BM',
+        'yearStart': 2025,
+        'half': 2,
         'className': '4a',
-        'schoolYearStart': 2025,
-        'semesterHalf': 1,
-        'gradeAverage': 4.9,
-        'subjects': [{'subjectCode': 'M', 'subjectName': 'Maths', 'grade': 5.5}],
+        'average': 4.9,
+        'promotionDecision': 'promoted',
+        'absenceExcused': 3,
+        'absenceUnexcused': 1,
+        'subjects': [{'code': 'M', 'name': 'Maths', 'grade': 5.5, 'gradeText': '5.5', 'type': 'F'}],
       }),
     ]);
-    expect(reports.single.className, '4a');
-    expect(reports.single.subjects!.single.grade, 5.5);
+    final r = reports.single;
+    expect([r.programCode, r.schoolYearStart, r.semesterHalf, r.className, r.gradeAverage], ['BM', 2025, 2, '4a', 4.9]);
+    expect([r.excusedAbsences, r.unexcusedAbsences, r.totalAbsences], [3, 1, 4]);
+    expect(r.subjects!.single.subjectCode, 'M');
+    expect(r.subjects!.single.subjectName, 'Maths');
+    expect(r.subjects!.single.grade, 5.5);
 
-    final documents = PrivateDataAdapter.documents([PrivateDocument.fromJson(const {'id': 'd', 'title': 'Zeugnis', 'fileName': 'z.pdf', 'fileSizeBytes': 10, 'createdAt': '2026-01-01T10:00:00Z'})]);
+    final documents = PrivateDataAdapter.documents([PrivateDocument.fromJson(const {'id': 'd', 'title': 'Zeugnis', 'fileName': 'z.pdf', 'category': 'Zeugnis', 'comment': 'c', 'date': '2026-01-01T10:00:00Z'})]);
     expect(documents.single.title, 'Zeugnis');
-    expect(documents.single.fileSizeBytes, 10);
+    expect(documents.single.fileName, 'z.pdf');
     expect(documents.single.createdAt, isNotNull);
+  });
+
+  test('agenda teachers arrive as one string joined with commas', () {
+    final event = PrivateAgendaEvent.fromJson(const {'id': '1', 'teachers': 'Anna Mueller, Keller'});
+    expect(event.teachers.map((t) => t.lastName), ['Mueller', 'Keller']);
+    expect(PrivateAgendaEvent.fromJson(const {'id': '2', 'teachers': null}).teachers, isEmpty);
   });
 }
