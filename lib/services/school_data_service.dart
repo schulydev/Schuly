@@ -45,6 +45,15 @@ class SchoolDataService extends ChangeNotifier {
   DateTime Function() clock = DateTime.now;
 
   SchoolUserDto? get me => _me;
+
+  /// The student's full name from the school's user info, or null when it holds none.
+  String? get meName {
+    final name = '${_me?.firstName ?? ''} ${_me?.lastName ?? ''}'.trim();
+    return name.isEmpty ? null : name;
+  }
+
+  /// When the last refresh succeeded, or null if none has yet.
+  DateTime? get lastRefreshed => _lastSuccess;
   List<ExamDto> get exams => _exams;
   List<AgendaEntryDto> get agenda => _agenda;
   List<AbsenceDto> get absences => _absences;
