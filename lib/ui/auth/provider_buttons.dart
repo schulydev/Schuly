@@ -31,11 +31,7 @@ class _ProviderButtonsState extends State<ProviderButtons> {
   bool _expanded = false;
 
   Widget _button(AppLocalizations t, SignInProvider provider) {
-    if (provider.key == _kApple)
-      return AppleSignInButton(
-        label: t.signInContinueWithApple,
-        onPress: widget.busy ? null : () => widget.onSelect(provider),
-      );
+    if (provider.key == _kApple) return AppleSignInButton(label: t.signInContinueWithApple, onPress: widget.busy ? null : () => widget.onSelect(provider));
     return FButton(
       style: FButtonStyle.outline(),
       onPress: widget.busy ? null : () => widget.onSelect(provider),
