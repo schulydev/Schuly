@@ -6,7 +6,6 @@ import 'backbone/remote_target.dart';
 import 'backbone/school_backbone.dart';
 import 'linked_accounts_controller.dart';
 import 'token_proxy_client.dart';
-import '../utils/time_format.dart';
 
 /// Longest reason or comment the school accepts.
 const absenceTextLimit = 500;
