@@ -133,7 +133,7 @@ class ActiveAccountService extends ChangeNotifier {
         final base = sys.pluginBasePath;
         if (base == null || base.isEmpty) continue;
         try {
-          final res = await dio.get<List<dynamic>>('$base/accounts');
+          final res = await dio.get<List<dynamic>>('$base/accounts', options: ApiClient.handled());
           for (final a in (res.data ?? const []).cast<Map<String, dynamic>>()) {
             final suId = a['schoolUserId'] as String?;
             final accId = a['id'] as String?;

@@ -113,7 +113,7 @@ class _AccountPageState extends State<AccountPage> {
 
   Future<Map<String, dynamic>?> _fetchJson(String path) {
     if (widget.fetchJson != null) return widget.fetchJson!(path);
-    return ApiClient.instance.dio.get<Map<String, dynamic>>(path).then((res) => res.data);
+    return ApiClient.instance.dio.get<Map<String, dynamic>>(path, options: ApiClient.handled()).then((res) => res.data);
   }
 
   Future<void> _loadSyncStatus() async {

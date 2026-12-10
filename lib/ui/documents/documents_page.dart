@@ -59,7 +59,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     if (accountId != null && base != null && base.isNotEmpty) {
       try {
         await ApiClient.instance.dio
-            .post<dynamic>('$base/accounts/$accountId/sync');
+            .post<dynamic>('$base/accounts/$accountId/sync', options: ApiClient.handled());
       } on DioException catch (e) {
         if (mounted) {
           showFToast(
