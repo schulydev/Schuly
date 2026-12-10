@@ -10,6 +10,7 @@ import '../../domain/school_system.dart';
 import '../../services/linking_service.dart';
 import '../authenticator/totp_field_picker.dart';
 import '../widgets/suggestion_picker.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Renders one [LinkStep] with Forui widgets. It owns no network state: the flow screen hands it
 /// the step and reacts to the callbacks.
@@ -83,7 +84,7 @@ class _LinkFormStepState extends State<LinkFormStep> {
   Future<void> _submit() async {
     for (final f in widget.step.fields) {
       if (f.required && _controllers[f.key]!.text.trim().isEmpty) {
-        setState(() => _missing = '${f.label} is required');
+        setState(() => _missing = AppLocalizations.of(context)!.linkFieldRequired(f.label));
         return;
       }
     }
@@ -146,7 +147,7 @@ class _LinkFormStepState extends State<LinkFormStep> {
         children: [
           for (final (i, f) in fields.indexed) _field(f, i, fields.length),
           if (_missing != null) Text(_missing!, style: context.theme.typography.sm.copyWith(color: colors.destructive)),
-          FButton(onPress: widget.busy ? null : _submit, child: Text(widget.busy ? 'Working...' : (widget.step.submitLabel ?? 'Continue'))),
+          FButton(onPress: widget.busy ? null : _submit, child: Text(widget.busy ? AppLocalizations.of(context)!.linkWorking : (widget.step.submitLabel ?? AppLocalizations.of(context)!.linkContinue))),
         ],
       ),
     );
@@ -222,7 +223,7 @@ class _LinkOtpStepState extends State<LinkOtpStep> {
   Future<void> _submit() async {
     final code = _controller.text.trim();
     if (code.length != widget.step.otpLength) {
-      setState(() => _problem = 'Enter the ${widget.step.otpLength}-digit code');
+      setState(() => _problem = AppLocalizations.of(context)!.linkEnterCode(widget.step.otpLength));
       return;
     }
     setState(() => _problem = null);
@@ -238,7 +239,7 @@ class _LinkOtpStepState extends State<LinkOtpStep> {
       children: [
         FTextField(
           control: FTextFieldControl.managed(controller: _controller),
-          label: Text(widget.step.otpLabel ?? 'Code'),
+          label: Text(widget.step.otpLabel ?? AppLocalizations.of(context)!.linkCodeLabel),
           maxLength: widget.step.otpLength,
           keyboardType: widget.step.otpNumericOnly ? TextInputType.number : TextInputType.text,
           inputFormatters: [if (widget.step.otpNumericOnly) FilteringTextInputFormatter.digitsOnly],
@@ -246,7 +247,7 @@ class _LinkOtpStepState extends State<LinkOtpStep> {
           autocorrect: false,
         ),
         if (_problem != null) Text(_problem!, style: context.theme.typography.sm.copyWith(color: colors.destructive)),
-        FButton(onPress: widget.busy ? null : _submit, child: Text(widget.busy ? 'Working...' : (widget.step.submitLabel ?? 'Verify'))),
+        FButton(onPress: widget.busy ? null : _submit, child: Text(widget.busy ? AppLocalizations.of(context)!.linkWorking : (widget.step.submitLabel ?? AppLocalizations.of(context)!.linkVerify))),
       ],
     );
   }
@@ -282,7 +283,8 @@ class _CountdownState extends State<_Countdown> {
     if (at == null) return const SizedBox.shrink();
     final left = at.difference(DateTime.now());
     final secs = left.isNegative ? 0 : left.inSeconds;
-    final text = secs == 0 ? 'Expired' : 'Expires in ${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
+    final t = AppLocalizations.of(context)!;
+    final text = secs == 0 ? t.linkExpired : t.linkExpiresIn('${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}');
     return Text(text, textAlign: TextAlign.center, style: context.theme.typography.sm.copyWith(color: context.theme.colors.mutedForeground));
   }
 }
@@ -317,6 +319,7 @@ class LinkDeviceStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
+    final t = AppLocalizations.of(context)!;
     final code = step.deviceUserCode ?? '';
     final uri = step.deviceVerificationUri;
     return Column(
@@ -324,8 +327,8 @@ class LinkDeviceStep extends StatelessWidget {
       spacing: 12,
       children: [
         Text(code, textAlign: TextAlign.center, style: typography.xl3.copyWith(fontWeight: FontWeight.w700, letterSpacing: 3)),
-        FButton(style: FButtonStyle.outline(), prefix: const Icon(FIcons.copy), onPress: () => Clipboard.setData(ClipboardData(text: code)), child: const Text('Copy code')),
-        if (_isHttps(uri)) FButton(prefix: const Icon(FIcons.externalLink), onPress: () => launchUrl(Uri.parse(uri!), mode: LaunchMode.externalApplication), child: const Text('Open sign-in page')),
+        FButton(style: FButtonStyle.outline(), prefix: const Icon(FIcons.copy), onPress: () => Clipboard.setData(ClipboardData(text: code)), child: Text(t.copyCode)),
+        if (_isHttps(uri)) FButton(prefix: const Icon(FIcons.externalLink), onPress: () => launchUrl(Uri.parse(uri!), mode: LaunchMode.externalApplication), child: Text(t.linkOpenSignInPage)),
         _Countdown(expiresAt: step.expiresAt),
         const Center(child: FCircularProgress()),
       ],
@@ -342,7 +345,7 @@ class _RedirectStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final capture = step.redirect?.capture ?? false;
-    return FButton(prefix: Icon(capture ? FIcons.logIn : FIcons.externalLink), onPress: busy ? null : onOpen, child: Text(step.submitLabel ?? (capture ? 'Open sign-in' : 'Continue in your browser')));
+    return FButton(prefix: Icon(capture ? FIcons.logIn : FIcons.externalLink), onPress: busy ? null : onOpen, child: Text(step.submitLabel ?? (capture ? AppLocalizations.of(context)!.linkOpenSignIn : AppLocalizations.of(context)!.linkContinueBrowser)));
   }
 }
 
@@ -384,8 +387,8 @@ class _ErrorStep extends StatelessWidget {
       spacing: 16,
       children: [
         Icon(FIcons.circleAlert, size: 40, color: colors.destructive),
-        SelectableText(step.error ?? step.description ?? 'Something went wrong.', textAlign: TextAlign.center, style: context.theme.typography.base),
-        FButton(onPress: onClose, child: const Text('Close')),
+        SelectableText(step.error ?? step.description ?? AppLocalizations.of(context)!.errSomethingWrong, textAlign: TextAlign.center, style: context.theme.typography.base),
+        FButton(onPress: onClose, child: Text(AppLocalizations.of(context)!.close)),
       ],
     );
   }

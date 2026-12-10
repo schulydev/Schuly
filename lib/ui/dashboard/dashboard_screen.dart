@@ -7,7 +7,7 @@ import 'package:forui/forui.dart';
 import '../../config/backend_config.dart';
 import '../../services/active_account_service.dart';
 import '../../services/api_client.dart';
-import '../../services/app_mode_service.dart';
+import '../../services/backbone/school_backbone.dart';
 import '../../services/profile_refresh_requests.dart';
 import '../../services/school_data_service.dart';
 import '../absences/absences_page.dart';
@@ -69,7 +69,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     if (state != AppLifecycleState.resumed) return;
     // The school data refreshes on return in both modes once it is old enough.
     unawaited(SchoolDataService.instance.refreshOnResume());
-    if (AppModeService.instance.isPrivate) return;
+    if (!Backbone.current.can(BackboneCapability.serverAccount)) return;
     final requested = ProfileRefreshRequests.pending.value;
     final stale = _lastClaimsRead == null ||
         DateTime.now().difference(_lastClaimsRead!) > const Duration(seconds: 60);
@@ -95,7 +95,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
   /// A picture changed in Settings: load the profile now, as the Account tab does.
   void _onProfileRequested() {
-    if (!ProfileRefreshRequests.pending.value || AppModeService.instance.isPrivate) return;
+    if (!ProfileRefreshRequests.pending.value || !Backbone.current.can(BackboneCapability.serverAccount)) return;
     ProfileRefreshRequests.clear();
     unawaited(_loadProfile());
   }
@@ -111,7 +111,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   String? _lastSchoolId;
   void _onActiveChanged() {
     final active = ActiveAccountService.instance.active;
-    if (AppModeService.instance.isPrivate && mounted && _privateTitle != active?.name) {
+    if (!Backbone.current.can(BackboneCapability.serverAccount) && mounted && _privateTitle != active?.name) {
       setState(() {
         _userName = active?.name;
         _privateTitle = active?.name;
@@ -125,7 +125,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   }
 
   Future<void> _bootstrap() async {
-    if (AppModeService.instance.isPrivate) {
+    // Without a Schuly account the name comes from the active school, and there is no server to ask for schools.
+    if (!Backbone.current.can(BackboneCapability.serverAccount)) {
       unawaited(LinkedAccountsController.instance.load());
       await ActiveAccountService.instance.refresh();
       final active = ActiveAccountService.instance.active;
@@ -160,7 +161,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   /// Starts the load over. The school data has to be asked for as well: an unchanged active school does not refresh it.
   Future<void> _retryLoad() async {
     await _bootstrap();
-    if (mounted && !AppModeService.instance.isPrivate && ActiveAccountService.instance.schools.isNotEmpty) await SchoolDataService.instance.refresh();
+    if (mounted && Backbone.current.can(BackboneCapability.crossDeviceSync) && ActiveAccountService.instance.schools.isNotEmpty) await SchoolDataService.instance.refresh();
   }
 
   @override
@@ -192,7 +193,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         ];
 
         Widget body = IndexedStack(index: _index, children: pages);
-        if (!AppModeService.instance.isPrivate && LinkedAccountsController.instance.syncing) {
+        if (Backbone.current.can(BackboneCapability.crossDeviceSync) && LinkedAccountsController.instance.syncing) {
           body = Column(children: [
             const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0), child: SyncingBanner()),
             Expanded(child: body),

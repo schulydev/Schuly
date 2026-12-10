@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
 import '../../domain/school_system.dart';
+import '../../l10n/app_localizations.dart';
 
 /// A login field with known values: a tile that opens a searchable list and
 /// fills the field, above the field itself so any other value can still be typed.
@@ -52,14 +53,15 @@ class _SuggestionPickerState extends State<SuggestionPicker> {
   @override
   Widget build(BuildContext context) {
     final selected = _selected;
+    final t = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
         FTile(
           prefix: const Icon(FIcons.school),
-          title: Text(selected?.label ?? 'Choose your school'),
-          subtitle: Text(selected == null ? 'Or enter the URL below' : 'Tap to choose another school'),
+          title: Text(selected?.label ?? t.pickSchoolTitle),
+          subtitle: Text(selected == null ? t.pickSchoolOrUrl : t.pickSchoolAnother),
           suffix: const Icon(FIcons.chevronRight),
           onPress: _pick,
         ),
@@ -118,10 +120,10 @@ class _SuggestionSheetState extends State<_SuggestionSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              Text('Choose your school', style: theme.typography.lg.copyWith(fontWeight: FontWeight.w600, color: theme.colors.foreground)),
+              Text(AppLocalizations.of(context)!.pickSchoolTitle, style: theme.typography.lg.copyWith(fontWeight: FontWeight.w600, color: theme.colors.foreground)),
               FTextField(
                 control: FTextFieldControl.managed(controller: _search),
-                hint: 'Search by name, canton or URL',
+                hint: AppLocalizations.of(context)!.pickSchoolSearch,
                 autofocus: true,
                 autocorrect: false,
               ),
@@ -129,7 +131,7 @@ class _SuggestionSheetState extends State<_SuggestionSheet> {
                 child: matches.isEmpty
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: Text('No school matches. Close this and enter your school URL instead.', textAlign: TextAlign.center, style: theme.typography.sm.copyWith(color: theme.colors.mutedForeground)),
+                        child: Text(AppLocalizations.of(context)!.pickSchoolNone, textAlign: TextAlign.center, style: theme.typography.sm.copyWith(color: theme.colors.mutedForeground)),
                       )
                     : ListView.separated(
                         shrinkWrap: true,

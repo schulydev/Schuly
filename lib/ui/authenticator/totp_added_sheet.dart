@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 
 import '../../services/totp_service.dart';
 import '../../services/totp_vault.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Shown the moment an authenticator is added. Whoever issued the QR code
 /// usually asks for a code straight away to confirm the new device, so the
@@ -84,7 +85,7 @@ class _TotpAddedSheetState extends State<_TotpAddedSheet> {
                 style: typography.sm.copyWith(color: colors.mutedForeground),
               ),
             Text(
-              'Enter this code where you scanned the QR code to confirm the new device.',
+              AppLocalizations.of(context)!.authConfirmDevice,
               style: typography.sm.copyWith(color: colors.mutedForeground),
             ),
             Row(
@@ -117,16 +118,16 @@ class _TotpAddedSheetState extends State<_TotpAddedSheet> {
                       if (context.mounted) {
                         showFToast(
                           context: context,
-                          title: const Text('Code copied'),
+                          title: Text(AppLocalizations.of(context)!.codeCopied),
                         );
                       }
                     },
-              child: const Text('Copy code'),
+              child: Text(AppLocalizations.of(context)!.copyCode),
             ),
             FButton(
               style: FButtonStyle.outline(),
               onPress: () => Navigator.of(context).pop(),
-              child: const Text('Done'),
+              child: Text(AppLocalizations.of(context)!.done),
             ),
           ],
         ),

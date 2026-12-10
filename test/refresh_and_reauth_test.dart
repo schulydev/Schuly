@@ -42,7 +42,7 @@ class _MapStore implements SecureKeyValue {
 }
 
 class _ScriptedBackbone extends SchoolBackbone {
-  _ScriptedBackbone({this.reauth});
+  _ScriptedBackbone({this.reauth, this.capabilities = const {BackboneCapability.crossDeviceSync}});
 
   /// Each entry answers one fetch: a bundle, a thrown object, or a completer to wait on.
   final List<Object?> script = [];
@@ -53,8 +53,9 @@ class _ScriptedBackbone extends SchoolBackbone {
   @override
   LinkingApi get linking => FakeLinkingApi();
 
+  /// Account-like by default: the data and its snapshot belong to the server. A device-only backbone passes none.
   @override
-  Set<BackboneCapability> get capabilities => const {};
+  final Set<BackboneCapability> capabilities;
 
   @override
   Future<SchoolBundle?> fetch() async {
@@ -207,7 +208,7 @@ void main() {
         expect(service.exams.single.name, 'Cached exam');
 
         final gate = Completer<SchoolBundle?>();
-        Backbone.debugOverride = _ScriptedBackbone()..script.add(gate);
+        Backbone.debugOverride = _ScriptedBackbone(capabilities: mode == AppMode.private ? const {} : const {BackboneCapability.crossDeviceSync})..script.add(gate);
         final running = service.refresh();
         expect(service.loading, isTrue);
         expect(service.hasLoaded, isTrue, reason: 'no full-screen spinner while a snapshot is shown');

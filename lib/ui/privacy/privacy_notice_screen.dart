@@ -3,7 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../services/app_mode_service.dart';
+import '../../services/backbone/school_backbone.dart';
 import '../../services/privacy_notice_service.dart';
 
 /// The sign-up notice with its policy link. Same words as the web app (`PRIVACY_NOTICE` in SchulyServer's `core/privacy-notice.ts`).
@@ -22,7 +22,7 @@ class PrivacyNoticeText extends StatelessWidget {
       spacing: 4,
       children: [
         Text(
-          AppModeService.instance.isPrivate ? t.privacyPrivateNotice : t.privacySignUpNotice,
+          Backbone.current.can(BackboneCapability.serverAccount) ? t.privacySignUpNotice : t.privacyPrivateNotice,
           textAlign: textAlign,
           style: typography.xs.copyWith(color: colors.mutedForeground),
         ),

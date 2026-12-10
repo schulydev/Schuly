@@ -9,6 +9,7 @@ import '../../services/linked_accounts_controller.dart';
 import '../../services/linking_service.dart';
 import 'capture_browser_screen.dart';
 import 'link_step_view.dart';
+import '../../l10n/app_localizations.dart';
 
 /// What a finished link flow reports back.
 class LinkResult {
@@ -165,7 +166,7 @@ class _LinkFlowScreenState extends State<LinkFlowScreen> {
     if (s == null || redirect == null || !mounted) return;
     if (redirect.capture) {
       final result = await Navigator.of(context).push<CaptureResult>(MaterialPageRoute(
-        builder: (_) => CaptureBrowserScreen(url: redirect.url, callbackPrefix: redirect.callbackPrefix, cookieDomains: redirect.captureCookieDomains, title: s.step.title ?? widget.title ?? 'Sign in'),
+        builder: (_) => CaptureBrowserScreen(url: redirect.url, callbackPrefix: redirect.callbackPrefix, cookieDomains: redirect.captureCookieDomains, title: s.step.title ?? widget.title ?? AppLocalizations.of(context)!.signIn),
       ));
       if (result == null || !mounted) return;
       await _submit(result.values);
@@ -173,10 +174,11 @@ class _LinkFlowScreenState extends State<LinkFlowScreen> {
     }
     final uri = Uri.tryParse(redirect.url);
     if (uri == null || !uri.isScheme('https')) {
-      _fail('This sign-in link is not secure and was not opened.');
+      _fail(AppLocalizations.of(context)!.linkInsecure);
       return;
     }
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) _fail("Couldn't open the sign-in page.");
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) _fail(AppLocalizations.of(context)!.linkOpenFailed);
   }
 
   void _close() => Navigator.of(context).pop();
@@ -185,14 +187,14 @@ class _LinkFlowScreenState extends State<LinkFlowScreen> {
   Widget build(BuildContext context) {
     final s = _session;
     final step = s?.step;
-    final title = step?.title ?? widget.title ?? 'Link account';
+    final title = step?.title ?? widget.title ?? AppLocalizations.of(context)!.linkAccountTitle;
     return FScaffold(
       header: FHeader.nested(title: Text(title), prefixes: [FHeaderAction.back(onPress: _close)]),
       child: s == null
           ? (_error != null
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, spacing: 16, children: [
                   SelectableText(_error!, textAlign: TextAlign.center, style: TextStyle(color: context.theme.colors.destructive)),
-                  FButton(onPress: _close, child: const Text('Close')),
+                  FButton(onPress: _close, child: Text(AppLocalizations.of(context)!.close)),
                 ]))
               : const Center(child: FCircularProgress()))
           : LinkStepView(

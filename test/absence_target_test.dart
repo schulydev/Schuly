@@ -13,12 +13,12 @@ void main() {
       LinkedAccount(providerId: 'school', providerName: 'School', id: 's1', title: 's1', capabilities: [LinkCapability(kind: absenceReportingCapability, label: 'Absences', basePath: '/api/plugins/x/accounts')]),
     ]);
     final controller = LinkedAccountsController(api: api, refreshDependents: () async {}, clearCaches: () async {});
-    final target = await AbsenceReportingService.instance.resolveTarget(isPrivate: false, accounts: controller);
+    final target = await AbsenceReportingService.instance.resolveTarget(accounts: controller);
     expect(target?.absencesPath, '/api/plugins/x/accounts/s1/absences');
   });
 
   test('no account with the capability means no target', () async {
     final controller = LinkedAccountsController(api: FakeLinkingApi(), refreshDependents: () async {}, clearCaches: () async {});
-    expect(await AbsenceReportingService.instance.resolveTarget(isPrivate: false, accounts: controller), isNull);
+    expect(await AbsenceReportingService.instance.resolveTarget(accounts: controller), isNull);
   });
 }

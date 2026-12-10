@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import 'api_client.dart';
-import 'app_mode_service.dart';
 import 'backbone/remote_target.dart';
 import 'backbone/school_backbone.dart';
 import 'linked_accounts_controller.dart';
@@ -137,7 +136,7 @@ class AbsenceReportingService {
   final Map<String, List<String>> _reasonCache = {};
 
   /// Where reports go in the current mode, or null when there is none (then absences stay in Schuly only); see [SchoolBackbone.absenceTarget].
-  Future<RemoteTarget?> resolveTarget({required bool isPrivate, LinkedAccountsController? accounts}) => Backbone.forMode(isPrivate ? AppMode.private : AppMode.account).absenceTarget(accounts: accounts);
+  Future<RemoteTarget?> resolveTarget({LinkedAccountsController? accounts}) => Backbone.current.absenceTarget(accounts: accounts);
 
   Future<List<ReportedAbsence>> reported(RemoteTarget target) async {
     final res = await _send<List<dynamic>>(target, 'GET', '${target.absencesPath}/reported');

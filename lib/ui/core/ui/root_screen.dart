@@ -24,6 +24,7 @@ import '../../dashboard/dashboard_screen.dart';
 import '../../onboarding/onboarding_screen.dart';
 import '../../privacy/privacy_notice_screen.dart';
 import '../../update/check_for_updates.dart';
+import '../../../utils/device_strings.dart';
 
 /// Full sign-out: clears tokens, the active school, cached school data, and
 /// any on-disk private-mode credentials, then drops the app back to account
@@ -120,7 +121,7 @@ class _RootScreenState extends State<RootScreen> {
     SecureStore.wasReset.value = false;
     setState(() {
       _ready = ready;
-      _notice = lostSession ? 'Please sign in again.' : null;
+      _notice = lostSession ? deviceStrings().toastSessionExpiredBody : null;
     });
     if (ready && !AppModeService.instance.isPrivate) unawaited(_announceSignedIn());
     if (ready) {
@@ -272,7 +273,7 @@ class _RootScreenState extends State<RootScreen> {
     final isPrivate = AppModeService.instance.isPrivate;
 
     return FScaffold(
-      header: const FHeader(title: Text('Schuly')),
+      header: FHeader(title: Text(t.appTitle)),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -285,22 +286,22 @@ class _RootScreenState extends State<RootScreen> {
                 style: context.theme.typography.sm.copyWith(color: colors.mutedForeground),
               ),
             if (isPrivate) ...[
-              const Text(
-                'Private mode - no account, nothing stored on a server.',
+              Text(
+                t.gatePrivateNote,
                 textAlign: TextAlign.center,
               ),
               FButton(
                 onPress: _busy ? null : _connectPrivate,
-                child: const Text('Connect a school'),
+                child: Text(t.gateConnectSchool),
               ),
               FButton(
                 style: FButtonStyle.outline(),
                 onPress: () => AppModeService.instance.setMode(AppMode.account),
-                child: const Text('Use an account instead'),
+                child: Text(t.gateUseAccount),
               ),
             ] else ...[
-              const Text(
-                'Sign in to your Schuly account to continue.',
+              Text(
+                t.gateSignInNote,
                 textAlign: TextAlign.center,
               ),
               FButton(
@@ -310,7 +311,7 @@ class _RootScreenState extends State<RootScreen> {
               FButton(
                 style: FButtonStyle.outline(),
                 onPress: () => AppModeService.instance.setMode(AppMode.private),
-                child: const Text('Use without an account'),
+                child: Text(t.gateUsePrivate),
               ),
             ],
             const CheckForUpdatesLink(),

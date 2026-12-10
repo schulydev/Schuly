@@ -16,7 +16,7 @@ void main() {
     controller.addListener(() {
       // A stop far above what a working load needs, so a regression fails instead of eating the heap.
       if (depth++ > 20) return;
-      AbsenceReportingService.instance.resolveTarget(isPrivate: false, accounts: controller);
+      AbsenceReportingService.instance.resolveTarget(accounts: controller);
     });
     return (controller: controller, depth: () => depth);
   }

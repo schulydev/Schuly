@@ -2,6 +2,7 @@ import 'package:built_collection/built_collection.dart';
 import 'package:schuly_api/schuly_api.dart';
 
 import '../domain/private_data.dart';
+import '../utils/device_strings.dart';
 
 class PrivateDataAdapter {
   static const privateSchoolUserId = 'private-self';
@@ -35,7 +36,7 @@ class PrivateDataAdapter {
 
   static ExamDto exam(PrivateExam e, [double? classAverage]) => ExamDto((b) => b
     ..id = e.id
-    ..name = (e.name?.isNotEmpty == true ? e.name! : e.subject) ?? 'Exam'
+    ..name = (e.name?.isNotEmpty == true ? e.name! : e.subject) ?? deviceStrings().dataExamFallback
     ..classAverage = averageOf(classAverage)
     ..date = _dateOnly(e.startDate)
     ..classId = _classIdOrNull(e.subject)
@@ -47,7 +48,7 @@ class PrivateDataAdapter {
     final date = _dateOnly(g.date);
     return ExamDto((b) => b
       ..id = _examIdOf(g)
-      ..name = g.comment?.isNotEmpty == true ? g.comment! : (date == null ? (g.subject ?? 'Grade') : 'Grade ${date.day}.${date.month}.${date.year}')
+      ..name = g.comment?.isNotEmpty == true ? g.comment! : (date == null ? (g.subject ?? deviceStrings().dataGradeFallback) : deviceStrings().dataGradeDated('${date.day}.${date.month}.${date.year}'))
       ..classAverage = averageOf(g.classAverage)
       ..date = date
       ..classId = _classIdOrNull(g.subject));
@@ -57,7 +58,7 @@ class PrivateDataAdapter {
     final from = _dateOr(a.from, DateTime.now());
     return AbsenceDto((b) => b
       ..id = a.id
-      ..reason = a.reason?.isNotEmpty == true ? a.reason! : (a.subject?.isNotEmpty == true ? a.subject! : 'Absence')
+      ..reason = a.reason?.isNotEmpty == true ? a.reason! : (a.subject?.isNotEmpty == true ? a.subject! : deviceStrings().dataAbsenceFallback)
       ..type = AbsenceType.absence
       ..isExcused = a.excused
       ..from = from
@@ -82,7 +83,7 @@ class PrivateDataAdapter {
   static AgendaEntryDto agendaEntry(PrivateAgendaEvent e) => AgendaEntryDto((b) => b
     ..id = e.id
     ..entryType = _entryType(e)
-    ..title = (e.title?.isNotEmpty == true ? e.title! : 'Entry')
+    ..title = (e.title?.isNotEmpty == true ? e.title! : deviceStrings().dataEntryFallback)
     ..place = e.room
     ..description = e.comment
     ..date = _dateOr(e.startDate, DateTime.now())

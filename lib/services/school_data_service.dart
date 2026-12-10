@@ -3,7 +3,6 @@ import 'package:schuly_api/schuly_api.dart';
 
 import 'active_account_service.dart';
 import 'api_time.dart';
-import 'app_mode_service.dart';
 import 'backbone/school_backbone.dart';
 import 'backbone/school_bundle.dart';
 import 'school_data_snapshot.dart';
@@ -11,6 +10,7 @@ import 'student_id_card_service.dart';
 import 'private_account_store.dart';
 import 'reauth_request.dart';
 import 'toast_service.dart';
+import '../utils/device_strings.dart';
 
 class SchoolDataService extends ChangeNotifier {
   SchoolDataService._();
@@ -92,7 +92,7 @@ class SchoolDataService extends ChangeNotifier {
   String? get _currentKey {
     final id = ActiveAccountService.instance.active?.id;
     if (id == null) return null;
-    return AppModeService.instance.isPrivate ? 'private.$id' : 'account.$id';
+    return Backbone.current.can(BackboneCapability.crossDeviceSync) ? 'account.$id' : 'private.$id';
   }
 
   /// Loads the last successful snapshot from disk so the first frame shows real
@@ -101,7 +101,7 @@ class SchoolDataService extends ChangeNotifier {
   Future<void> loadCached() async {
     if (_hasLoaded) return;
     String? key;
-    if (AppModeService.instance.isPrivate) {
+    if (!Backbone.current.can(BackboneCapability.crossDeviceSync)) {
       final id = await PrivateAccountStore.instance.activeId();
       if (id == null) return;
       key = 'private.$id';
@@ -169,7 +169,8 @@ class SchoolDataService extends ChangeNotifier {
       if (merged.complete) {
         if (key != null) await SchoolDataSnapshotStore.instance.save(key, SchoolDataSnapshot(me: _me, exams: _exams, agenda: _agenda, absences: _absences, classes: _classes, reports: _reports, teachers: _teachers, documents: _documents));
       } else {
-        ToastService.error('Some data could not be refreshed', 'Your school did not answer every request. Pull down to try again.');
+        final t = deviceStrings();
+        ToastService.error(t.toastPartialRefreshTitle, t.toastPartialRefreshBody);
       }
       _hasLoaded = true;
     } catch (e) {
@@ -177,7 +178,7 @@ class SchoolDataService extends ChangeNotifier {
       _error = e;
       _reauth = await _reauthFor(e);
       if (gen != _generation) return;
-      if (_me != null && _reauth == null) ToastService.error('Could not refresh', e);
+      if (_me != null && _reauth == null) ToastService.error(deviceStrings().toastRefreshFailed, e);
     } finally {
       if (gen == _generation) {
         _loading = false;

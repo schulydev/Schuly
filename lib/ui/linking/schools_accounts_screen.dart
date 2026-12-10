@@ -3,7 +3,7 @@ import 'package:forui/forui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
-import '../../services/app_mode_service.dart';
+import '../../services/backbone/school_backbone.dart';
 import '../../services/api_client.dart';
 import '../../services/linked_accounts_controller.dart';
 import '../../services/linking_service.dart';
@@ -175,7 +175,7 @@ class _SchoolsAccountsScreenState extends State<SchoolsAccountsScreen> {
                     FTile(
                       // The account's own picture, as on the web's account cards; initials when it has none.
                       prefix: a.isProviderError ? null : Avatar(url: a.pictureUrl, name: a.title, size: 36),
-                      title: Text(a.isProviderError ? t.accountsProviderFailed(a.providerName) : a.title),
+                      title: Text(a.isProviderError ? t.accountsProviderFailed(_c.providerName(a)) : a.title),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -190,7 +190,7 @@ class _SchoolsAccountsScreenState extends State<SchoolsAccountsScreen> {
               ),
             ],
             if (_c.loaded && groups.isEmpty) EmptyNote(t.accountsEmpty),
-            Padding(padding: const EdgeInsets.only(top: 12), child: Text(AppModeService.instance.isPrivate ? t.accountsNotePrivate : t.accountsNote, style: typography.xs.copyWith(color: colors.mutedForeground))),
+            Padding(padding: const EdgeInsets.only(top: 12), child: Text(Backbone.current.can(BackboneCapability.crossDeviceSync) ? t.accountsNote : t.accountsNotePrivate, style: typography.xs.copyWith(color: colors.mutedForeground))),
           ],
         );
       },

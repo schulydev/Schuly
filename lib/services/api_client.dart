@@ -4,6 +4,7 @@ import 'package:schuly_api/schuly_api.dart';
 import 'auth_service.dart';
 import 'backend_dio.dart';
 import 'toast_service.dart';
+import '../utils/device_strings.dart';
 
 const _retried = '_retried';
 
@@ -91,7 +92,8 @@ class ApiClient {
 /// session toasts, so N concurrent 401s produce one message.
 Future<void> _endExpiredSession() async {
   if (await AuthService.signOut()) {
-    ToastService.error('Session expired', 'Please sign in again.');
+    final t = deviceStrings();
+    ToastService.error(t.toastSessionExpiredTitle, t.toastSessionExpiredBody);
   }
 }
 
@@ -103,14 +105,16 @@ void _toastHttpError(DioException e) {
   final code = e.response?.statusCode;
   // Too old for the server: the update screen says so, a toast would only repeat it.
   if (code == 426) return;
+  final t = deviceStrings();
   if (code != null) {
-    ToastService.error('Request failed ($code)', e);
+    ToastService.error(t.toastRequestFailed(code), e);
   } else {
-    ToastService.error('Network error', "Couldn't reach the server.");
+    ToastService.error(t.toastNetworkError, t.toastServerUnreachable);
   }
 }
 
 void _toastNetworkError(DioException e) {
   if (e.requestOptions.extra[ApiClient.handlesErrors] == true) return;
-  ToastService.error('Network error', "Couldn't reach the server. Please try again.");
+  final t = deviceStrings();
+  ToastService.error(t.toastNetworkError, t.toastServerUnreachableRetry);
 }

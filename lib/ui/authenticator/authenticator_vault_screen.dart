@@ -9,13 +9,17 @@ import '../../services/private_account_store.dart';
 import '../../services/totp_service.dart';
 import '../../services/totp_vault.dart';
 import 'add_totp_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 class _Row {
   final String? id;
   final String title;
   final String? subtitle;
+
+  /// A school login held on this device: it has no subtitle of its own and is labelled as such.
+  final bool linkedSchool;
   final TotpConfig config;
-  const _Row({required this.id, required this.title, required this.config, this.subtitle});
+  const _Row({required this.id, required this.title, required this.config, this.subtitle, this.linkedSchool = false});
 }
 
 class AuthenticatorVaultScreen extends StatefulWidget {
@@ -54,7 +58,7 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
 
     for (final private in await PrivateAccountStore.instance.list()) {
       final privateConfig = TotpConfig.tryParse(private.totpSecret);
-      if (privateConfig != null) rows.add(_Row(id: null, title: private.displayName, subtitle: 'Linked school', config: privateConfig));
+      if (privateConfig != null) rows.add(_Row(id: null, title: private.displayName, linkedSchool: true, config: privateConfig));
     }
 
     for (final e in entries) {
@@ -92,21 +96,22 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
     if (code == null) return;
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
-    showFToast(context: context, title: const Text('Code copied'));
+    showFToast(context: context, title: Text(AppLocalizations.of(context)!.codeCopied));
   }
 
   Future<void> _confirmDelete(_Row row) async {
     final id = row.id;
     if (id == null) return; // pinned rows aren't deletable
+    final t = AppLocalizations.of(context)!;
     final confirmed = await showFDialog<bool>(
       context: context,
       builder: (ctx, style, animation) => FDialog(
         animation: animation,
-        title: const Text('Remove authenticator?'),
-        body: Text('This deletes the saved 2FA secret for "${row.title}" from this device.'),
+        title: Text(t.authRemoveTitle),
+        body: Text(t.authRemoveBody(row.title)),
         actions: [
-          FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-          FButton(style: FButtonStyle.destructive(), onPress: () => Navigator.of(ctx).pop(true), child: const Text('Remove')),
+          FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
+          FButton(style: FButtonStyle.destructive(), onPress: () => Navigator.of(ctx).pop(true), child: Text(t.remove)),
         ],
       ),
     );
@@ -119,12 +124,12 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
   Widget build(BuildContext context) {
     return FScaffold(
       header: FHeader.nested(
-        title: const Text('Authenticator'),
+        title: Text(AppLocalizations.of(context)!.authenticatorTitle),
         prefixes: [FHeaderAction.back(onPress: () => Navigator.of(context).pop())],
         suffixes: [FHeaderAction(icon: const Icon(FIcons.plus), onPress: _add)],
       ),
       child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: FCircularProgress())
           : _rows.isEmpty
               ? _empty(context)
               : ListView.separated(
@@ -143,6 +148,7 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
   Widget _empty(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final t = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -152,30 +158,29 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
             Icon(FIcons.keyRound, size: 48, color: colors.mutedForeground),
             const SizedBox(height: 16),
             Text(
-              'No authenticators yet',
+              t.authEmptyTitle,
               style: typography.lg.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add a 2FA account to generate its codes here. Scan the QR code shown '
-              'when you set up two-factor authentication, or enter the setup key.',
+              t.authEmptyBody,
               textAlign: TextAlign.center,
               style: typography.sm.copyWith(color: colors.mutedForeground),
             ),
             const SizedBox(height: 24),
-            FButton(prefix: const Icon(FIcons.plus), onPress: _add, child: const Text('Add authenticator')),
+            FButton(prefix: const Icon(FIcons.plus), onPress: _add, child: Text(t.authAddTitle)),
             const SizedBox(height: 12),
             FButton(
               style: FButtonStyle.ghost(),
               prefix: const Icon(FIcons.bookOpen),
               onPress: _openGuide,
-              child: const Text('How do I set this up?'),
+              child: Text(t.authHowSetup),
             ),
             FButton(
               style: FButtonStyle.ghost(),
               prefix: const Icon(FIcons.externalLink),
               onPress: _openMfaSetup,
-              child: const Text('Open Microsoft security settings'),
+              child: Text(t.authOpenMsSettings),
             ),
           ],
         ),
@@ -227,9 +232,9 @@ class _CodeCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: typography.base.copyWith(fontWeight: FontWeight.w600),
                         ),
-                        if (row.subtitle != null)
+                        if (row.subtitle != null || row.linkedSchool)
                           Text(
-                            row.subtitle!,
+                            row.linkedSchool ? AppLocalizations.of(context)!.authLinkedSchool : row.subtitle!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: typography.sm.copyWith(color: colors.mutedForeground),

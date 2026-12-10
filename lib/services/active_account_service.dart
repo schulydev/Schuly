@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/school_system.dart';
 import '../domain/my_school.dart';
 import 'api_client.dart';
-import 'app_mode_service.dart';
+import 'backbone/school_backbone.dart';
 import 'private_account_store.dart';
 import 'school_systems_service.dart';
 
@@ -64,7 +64,7 @@ class ActiveAccountService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      if (AppModeService.instance.isPrivate) {
+      if (!Backbone.current.can(BackboneCapability.crossDeviceSync)) {
         await _refreshPrivate();
         return;
       }
@@ -157,7 +157,7 @@ class ActiveAccountService extends ChangeNotifier {
   Future<void> setActive(String id) async {
     if (_activeId == id) return;
     _activeId = id;
-    if (AppModeService.instance.isPrivate) {
+    if (!Backbone.current.can(BackboneCapability.crossDeviceSync)) {
       await PrivateAccountStore.instance.setActive(id);
     } else {
       final prefs = await SharedPreferences.getInstance();

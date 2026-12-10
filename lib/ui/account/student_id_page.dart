@@ -14,7 +14,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
-import '../../services/app_mode_service.dart';
 import '../../services/backbone/remote_target.dart';
 import '../../services/student_id_card_service.dart';
 import '../core/dates.dart';
@@ -158,10 +157,7 @@ class _StudentIdPageState extends State<StudentIdPage> {
   Future<void> _start() async {
     final target =
         widget.target ??
-        await _service.resolveTarget(
-          isPrivate: AppModeService.instance.isPrivate,
-          active: ActiveAccountService.instance.active,
-        );
+        await _service.resolveTarget(active: ActiveAccountService.instance.active);
     if (!mounted) return;
     if (target == null) {
       setState(() {

@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../config/backend_config.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
-import '../../services/app_mode_service.dart';
 import '../../services/backbone/school_backbone.dart';
 import '../../services/private_account_store.dart';
 import '../../services/profile_refresh_requests.dart';
@@ -37,7 +36,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final typography = context.theme.typography;
     final colors = context.theme.colors;
     final server = BackendConfig.isCustom ? BackendConfig.url : t.serverCloud;
-    final isPrivate = AppModeService.instance.isPrivate;
+    final backbone = Backbone.current;
 
     return SubPage(
       backLabel: t.tabAccount,
@@ -45,31 +44,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: [
         const _AppearanceCard(),
         const NotificationSettingsSection(),
-        if (!isPrivate)
-          SettingsCard(
-            title: t.settingsSecurity,
-            description: t.settingsSecurityDetail,
-            children: [
+        SettingsCard(
+          title: t.settingsSecurity,
+          description: t.settingsSecurityDetail,
+          children: [
+            if (backbone.can(BackboneCapability.accountConsole))
               FTile(
                 title: Text(t.settingsManageAccount),
                 subtitle: Text(t.settingsManageAccountDetail),
                 suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _openAccountConsole, child: Text(t.settingsOpen)),
                 onPress: _openAccountConsole,
               ),
+            if (backbone.can(BackboneCapability.profilePicture))
               FTile(
                 title: Text(t.settingsProfilePicture),
                 subtitle: Text(t.settingsProfilePictureDetail),
                 suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _openProfilePicture, child: Text(t.settingsChange)),
                 onPress: _openProfilePicture,
               ),
-              FTile(
-                title: Text(t.accountsTitle),
-                subtitle: Text(t.settingsAccountsDetail),
-                suffix: chevron(),
-                onPress: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SchoolsAccountsScreen())),
-              ),
-            ],
-          ),
+            FTile(
+              title: Text(t.accountsTitle),
+              subtitle: Text(t.settingsAccountsDetail),
+              suffix: chevron(),
+              onPress: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SchoolsAccountsScreen())),
+            ),
+          ],
+        ),
         SettingsCard(
           title: t.settingsServer,
           children: [

@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/backend_config.dart';
 import 'email_verification.dart';
+import '../utils/device_strings.dart';
 
 export 'email_verification.dart';
 
@@ -126,7 +127,7 @@ class AuthService {
         if (description is String && description.isNotEmpty) return AuthException(description, statusCode: response.statusCode);
       }
     } catch (_) {}
-    if (response.statusCode == 429) return AuthException('Too many attempts. Wait a minute and try again.', statusCode: response.statusCode);
+    if (response.statusCode == 429) return AuthException(deviceStrings().authTooManyAttempts, statusCode: response.statusCode);
     return AuthException(fallback, statusCode: response.statusCode);
   }
 
@@ -135,7 +136,7 @@ class AuthService {
   static Future<AuthNext?> signIn(String identifier, String password) async {
     final deviceToken = await SecureStore.read(_kDeviceTokenKey);
     final response = await _post('/auth/login', {'identifier': identifier, 'password': password, 'deviceToken': ?deviceToken});
-    if (response.statusCode != 200) throw _refusal(response, "That didn't match. Check your username and password.");
+    if (response.statusCode != 200) throw _refusal(response, deviceStrings().authSignInMismatch);
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     return _next(body);
   }
@@ -150,12 +151,15 @@ class AuthService {
     return null;
   }
 
-  static const _externalErrors = {
-    'access_denied': 'You cancelled the sign-in.',
-    'account_not_found': 'No Schuly account uses that sign-in yet. Create an account first, then link it on the web.',
-    'account_exists': 'An account with that email already exists. Sign in with your password, then link this provider on the web.',
-    'external_login_failed': 'Signing in with that provider did not work. Try again.',
-  };
+  static Map<String, String> get _externalErrors {
+    final t = deviceStrings();
+    return {
+      'access_denied': t.authExternalCancelled,
+      'account_not_found': t.authExternalNoAccount,
+      'account_exists': t.authExternalExists,
+      'external_login_failed': t.authExternalFailed,
+    };
+  }
 
   static String get _callbackScheme => appFlavor == 'dev' ? 'schuly-dev' : 'schuly';
 
@@ -214,7 +218,7 @@ class AuthService {
   /// Finishes a sign-in with a code from the authenticator app or a recovery code.
   static Future<void> verifyCode(TwoFactorChallenge challenge, String code, {bool rememberDevice = false}) async {
     final response = await _post('/auth/2fa/verify', {'challenge': challenge.challenge, 'code': code, 'rememberDevice': rememberDevice, 'deviceLabel': _deviceLabel()});
-    if (response.statusCode != 200) throw _refusal(response, "That code didn't work. Wait for the next code in your app and enter that one.");
+    if (response.statusCode != 200) throw _refusal(response, deviceStrings().authCodeRejected);
     await _persist(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
@@ -223,7 +227,7 @@ class AuthService {
   /// confirm the address, and returns null.
   static Future<EmailVerificationChallenge?> register(String userName, String email, String password) async {
     final response = await _post('/auth/register', {'userName': userName, 'email': email, 'password': password});
-    if (response.statusCode != 201) throw _refusal(response, 'That username or email is already taken.');
+    if (response.statusCode != 201) throw _refusal(response, deviceStrings().authNameTaken);
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     final verification = EmailVerificationChallenge.tryParse(body);
     if (verification != null) return verification;
@@ -262,7 +266,7 @@ class AuthService {
   /// Mails a password reset link when the address belongs to a confirmed account.
   static Future<void> requestPasswordReset(String email) async {
     final response = await _post('/auth/password/forgot', {'email': email});
-    if (response.statusCode != 204) throw _refusal(response, 'That did not work. Try again in a moment.');
+    if (response.statusCode != 204) throw _refusal(response, deviceStrings().authTryAgainLater);
   }
 
   static Future<String> _persist(Map<String, dynamic> body) async {

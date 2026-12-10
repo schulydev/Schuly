@@ -205,7 +205,7 @@ class WeekGlance extends StatelessWidget {
               legend(tokens.calendarLesson, t.entryTypeLesson),
               legend(tokens.calendarTest, t.entryTypeTest),
               legend(tokens.calendarEvent, t.entryTypeEvent),
-              if (outlook.isNotEmpty) legend(outlookColor(outlook.first), 'Outlook'),
+              if (outlook.isNotEmpty) legend(outlookColor(outlook.first), OutlookCalendar.instance.sourceName),
               legend(tokens.ink, t.timelineNow),
             ],
           ),

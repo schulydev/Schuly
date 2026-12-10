@@ -8,6 +8,7 @@ import '../../services/update/release_info.dart';
 import '../../services/update/update_service.dart';
 import '../../services/toast_service.dart';
 import '../widgets/markdown_text.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Shows the update dialog for [release] using the app navigator. Wired up once at startup.
 Future<void> showUpdateDialog(ReleaseInfo release) async {
@@ -109,7 +110,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
       case InstallLaunch.failed:
         setState(() {
           _phase = _Phase.error;
-          _error = "Couldn't open the installer. You can download the update from the release page instead.";
+          _error = AppLocalizations.of(context)!.updateInstallerFailed;
         });
     }
   }
@@ -118,6 +119,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final t = AppLocalizations.of(context)!;
     final release = widget.release;
     final busy = _phase == _Phase.downloading;
 
@@ -129,7 +131,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
             FDeterminateProgress(value: _progress),
             const SizedBox(height: 8),
             Text(
-              _verifying ? 'Verifying...' : 'Downloading ${(_progress * 100).round()}%',
+              _verifying ? t.updateVerifying : t.updateDownloading((_progress * 100).round()),
               style: typography.sm.copyWith(color: colors.mutedForeground),
             ),
           ],
@@ -138,20 +140,20 @@ class _UpdateDialogState extends State<UpdateDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Android needs your permission to install apps from Schuly.', style: typography.sm),
+            Text(t.updateNeedsPermission, style: typography.sm),
             const SizedBox(height: 8),
             Text(
-              'Tap "Open settings", switch on "Allow from this source", then come back and tap Install.',
+              t.updatePermissionSteps,
               style: typography.sm.copyWith(color: colors.mutedForeground),
             ),
           ],
         ),
-      _Phase.error => Text(_error ?? 'Something went wrong.', style: typography.sm.copyWith(color: colors.error)),
+      _Phase.error => Text(_error ?? t.errSomethingWrong, style: typography.sm.copyWith(color: colors.error)),
       _Phase.idle => ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 280),
           child: SingleChildScrollView(
             child: release.notes.isEmpty
-                ? Text('No release notes were provided.', style: typography.sm.copyWith(color: colors.mutedForeground))
+                ? Text(t.updateNoNotes, style: typography.sm.copyWith(color: colors.mutedForeground))
                 : DefaultTextStyle.merge(
                     // FDialog centres its body; notes with lists read better left-aligned.
                     textAlign: TextAlign.start,
@@ -163,46 +165,46 @@ class _UpdateDialogState extends State<UpdateDialog> {
 
     final List<Widget> actions;
     if (busy) {
-      actions = [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(context).pop(), child: const Text('Cancel'))];
+      actions = [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(context).pop(), child: Text(t.cancel))];
     } else if (_phase == _Phase.needsPermission) {
       actions = [
-        FButton(style: FButtonStyle.outline(), onPress: _later, child: const Text('Later')),
-        FButton(style: FButtonStyle.outline(), onPress: _service.openInstallSettings, child: const Text('Open settings')),
-        FButton(onPress: _update, child: const Text('Install')),
+        FButton(style: FButtonStyle.outline(), onPress: _later, child: Text(t.later)),
+        FButton(style: FButtonStyle.outline(), onPress: _service.openInstallSettings, child: Text(t.updateOpenSettings)),
+        FButton(onPress: _update, child: Text(t.updateInstall)),
       ];
     } else if (_phase == _Phase.error) {
       actions = [
-        FButton(style: FButtonStyle.outline(), onPress: _openReleasePage, child: const Text('Release page')),
-        FButton(onPress: _inApp ? _update : () => Navigator.of(context).pop(), child: Text(_inApp ? 'Try again' : 'Close')),
+        FButton(style: FButtonStyle.outline(), onPress: _openReleasePage, child: Text(t.updateReleasePage)),
+        FButton(onPress: _inApp ? _update : () => Navigator.of(context).pop(), child: Text(_inApp ? t.tryAgain : t.close)),
       ];
     } else if (_inApp) {
       actions = [
-        FButton(style: FButtonStyle.outline(), onPress: _later, child: const Text('Later')),
-        FButton(onPress: _update, child: const Text('Update')),
+        FButton(style: FButtonStyle.outline(), onPress: _later, child: Text(t.later)),
+        FButton(onPress: _update, child: Text(t.updateUpdate)),
       ];
     } else {
       // iOS (and Android without an APK): no in-app install, so point at the release page.
       actions = [
-        FButton(style: FButtonStyle.outline(), onPress: _later, child: const Text('Later')),
+        FButton(style: FButtonStyle.outline(), onPress: _later, child: Text(t.later)),
         FButton(
           onPress: () {
             _openReleasePage();
             Navigator.of(context).pop();
           },
-          child: const Text('View release'),
+          child: Text(t.updateViewRelease),
         ),
       ];
     }
 
     return FDialog(
       animation: widget.animation,
-      title: Text(_inApp ? 'Update available' : 'New version available'),
+      title: Text(_inApp ? t.updateAvailableTitle : t.updateNewVersionTitle),
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Schuly ${release.version} is out (you have ${_service.installedVersion}).',
+            t.updateIsOut('${release.version}', _service.installedVersion),
             style: typography.sm.copyWith(color: colors.mutedForeground),
           ),
           const SizedBox(height: 12),

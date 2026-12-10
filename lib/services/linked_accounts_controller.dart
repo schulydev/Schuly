@@ -68,6 +68,9 @@ class LinkedAccountsController extends ChangeNotifier with WidgetsBindingObserve
     return null;
   }
 
+  /// The name to show for the provider of [account]: the provider list's display name, else the one the account came with.
+  String providerName(LinkedAccount account) => provider(account.providerId)?.displayName ?? account.providerName;
+
   /// Accounts offering the capability [kind], grouped for display by provider name.
   List<LinkedAccount> withCapability(String kind) => [for (final a in _accounts) if (!a.isProviderError && a.hasCapability(kind)) a];
 
@@ -75,7 +78,7 @@ class LinkedAccountsController extends ChangeNotifier with WidgetsBindingObserve
   Map<String, List<LinkedAccount>> groupedByProvider() {
     final out = <String, List<LinkedAccount>>{};
     for (final a in _accounts) {
-      out.putIfAbsent(a.providerName, () => []).add(a);
+      out.putIfAbsent(providerName(a), () => []).add(a);
     }
     return out;
   }

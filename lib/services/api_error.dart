@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../utils/device_strings.dart';
 
 /// Turns whatever the backend (or a plugin) returned into one sentence a person
 /// can act on. Screens render this; nobody should be shown a raw response body.
@@ -10,7 +11,7 @@ class ApiError {
       final fromBody = _fromBody(error.response?.data);
       if (fromBody != null) return fromBody;
       if (error.response?.statusCode != null) return _fromStatus(error.response!.statusCode!);
-      return "Couldn't reach the server. Check your connection and try again.";
+      return deviceStrings().errNetwork;
     }
     return _tidy(error.toString());
   }
@@ -28,16 +29,19 @@ class ApiError {
     return null;
   }
 
-  static String _fromStatus(int status) => switch (status) {
-    400 => "That didn't work. Check the details you entered and try again.",
-    401 => 'Your session has expired. Sign in again.',
-    403 => "You don't have access to this.",
-    404 => "We couldn't find that.",
-    408 || 504 => 'The server took too long to answer. Try again.',
-    429 => 'Too many attempts. Wait a moment and try again.',
-    >= 500 => 'The server ran into a problem. Try again shortly.',
-    _ => 'Something went wrong (error $status).',
-  };
+  static String _fromStatus(int status) {
+    final t = deviceStrings();
+    return switch (status) {
+      400 => t.errStatus400,
+      401 => t.errStatus401,
+      403 => t.errStatus403,
+      404 => t.errStatus404,
+      408 || 504 => t.errStatusTimeout,
+      429 => t.errStatus429,
+      >= 500 => t.errStatusServer,
+      _ => t.errStatusOther(status),
+    };
+  }
 
   /// Backends sometimes prefix a message with a heading it already contains,
   /// giving "MFA required: MFA required but ...". Collapse that, plus the
@@ -55,6 +59,6 @@ class ApiError {
 
     s = s.replaceAll(RegExp(r'\.{2,}'), '.').replaceAll(' .', '.').trim();
     if (s.isNotEmpty && !s.endsWith('.') && !s.endsWith('!') && !s.endsWith('?')) s = '$s.';
-    return s.isEmpty ? 'Something went wrong.' : s;
+    return s.isEmpty ? deviceStrings().errSomethingWrong : s;
   }
 }

@@ -53,7 +53,7 @@ Future<void> showOutlookEvent(BuildContext context, OutlookEvent e) {
               children: [
                 Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: outlookColor(e))),
                 const SizedBox(width: 8),
-                Expanded(child: Text(account?.email ?? 'Outlook', style: typography.xs.copyWith(color: colors.mutedForeground))),
+                Expanded(child: Text(account?.email ?? OutlookCalendar.instance.sourceName, style: typography.xs.copyWith(color: colors.mutedForeground))),
               ],
             ),
             if (e.location != null) Text(e.location!, style: typography.sm),
@@ -112,7 +112,7 @@ class OutlookDayList extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.sm.copyWith(fontWeight: FontWeight.w500, decoration: e.cancelled ? TextDecoration.lineThrough : null)),
-                        Text(OutlookCalendar.instance.account(e.accountId)?.email ?? 'Outlook', maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                        Text(OutlookCalendar.instance.account(e.accountId)?.email ?? OutlookCalendar.instance.sourceName, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
                         if (e.location != null) Text(e.location!, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
                       ],
                     ),
@@ -127,4 +127,4 @@ class OutlookDayList extends StatelessWidget {
 }
 
 /// Room for [OutlookDayList] under a section heading, or nothing on a day without events.
-List<Widget> outlookSection(BuildContext context, List<OutlookEvent> events) => events.isEmpty ? const [] : [const SectionHead('Outlook'), OutlookDayList(events: events)];
+List<Widget> outlookSection(BuildContext context, List<OutlookEvent> events) => events.isEmpty ? const [] : [SectionHead(OutlookCalendar.instance.sourceName), OutlookDayList(events: events)];

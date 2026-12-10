@@ -9,7 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/api_client.dart';
-import '../../services/app_mode_service.dart';
+import '../../services/backbone/school_backbone.dart';
 import '../../services/toast_service.dart';
 import '../core/ui/kit.dart';
 import '../core/ui/root_screen.dart';
@@ -71,7 +71,10 @@ class _PrivacySettingsSectionState extends State<PrivacySettingsSection> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
 
-    if (AppModeService.instance.isPrivate) {
+    final backbone = Backbone.current;
+    final canExport = backbone.can(BackboneCapability.dataExport);
+    final canDelete = backbone.can(BackboneCapability.accountDeletion);
+    if (!canExport && !canDelete) {
       return SettingsCard(
         title: t.privacySectionLabel,
         children: [FTile(title: Text(t.privacyPrivateModeTitle), subtitle: Text(t.privacyPrivateModeSubtitle))],
@@ -82,18 +85,20 @@ class _PrivacySettingsSectionState extends State<PrivacySettingsSection> {
       description: t.settingsDangerZoneDetail,
       danger: true,
       children: [
-        FTile(
-          title: Text(t.exportDataTitle),
-          subtitle: Text(t.exportDataSubtitle),
-          suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _exporting ? null : _export, child: Text(_exporting ? t.exporting : t.exportAction)),
-          onPress: _exporting ? null : _export,
-        ),
-        FTile(
-          title: Text(t.deleteAccountTitle),
-          subtitle: Text(t.deleteAccountSubtitle),
-          suffix: FButton(style: dangerOutline(context), mainAxisSize: MainAxisSize.min, onPress: _delete, child: Text(t.delete)),
-          onPress: _delete,
-        ),
+        if (canExport)
+          FTile(
+            title: Text(t.exportDataTitle),
+            subtitle: Text(t.exportDataSubtitle),
+            suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _exporting ? null : _export, child: Text(_exporting ? t.exporting : t.exportAction)),
+            onPress: _exporting ? null : _export,
+          ),
+        if (canDelete)
+          FTile(
+            title: Text(t.deleteAccountTitle),
+            subtitle: Text(t.deleteAccountSubtitle),
+            suffix: FButton(style: dangerOutline(context), mainAxisSize: MainAxisSize.min, onPress: _delete, child: Text(t.delete)),
+            onPress: _delete,
+          ),
       ],
     );
   }

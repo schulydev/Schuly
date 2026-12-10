@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:schuly/l10n/app_localizations.dart';
 import 'package:schuly/services/secure_store.dart';
 import 'package:schuly/ui/authenticator/authenticator_vault_screen.dart';
 
@@ -26,6 +27,8 @@ void main() {
   testWidgets('the empty authenticator screen links to it', (tester) async {
     SecureStore.useBackend(_EmptyStore());
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => FTheme(data: FThemes.zinc.light, child: FToaster(child: child!)),
       home: const AuthenticatorVaultScreen(),
     ));

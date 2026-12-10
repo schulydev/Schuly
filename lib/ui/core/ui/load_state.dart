@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../services/api_error.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// A failed load: what went wrong in words a person can act on, and a way to try again.
 class LoadFailure extends StatelessWidget {
@@ -61,7 +62,7 @@ class _LoadingWithRetryState extends State<LoadingWithRetry> {
   @override
   Widget build(BuildContext context) {
     if (!_slow) return const Center(child: FCircularProgress());
-    return _Message(text: 'This is taking longer than usual. Check your connection and try again.', color: context.theme.colors.mutedForeground, onRetry: _retry);
+    return _Message(text: AppLocalizations.of(context)!.loadSlow, color: context.theme.colors.mutedForeground, onRetry: _retry);
   }
 }
 
@@ -82,7 +83,7 @@ class _Message extends StatelessWidget {
           spacing: 16,
           children: [
             Text(text, textAlign: TextAlign.center, style: TextStyle(color: color)),
-            FButton(mainAxisSize: MainAxisSize.min, prefix: const Icon(FIcons.refreshCw), onPress: onRetry, child: const Text('Try again')),
+            FButton(mainAxisSize: MainAxisSize.min, prefix: const Icon(FIcons.refreshCw), onPress: onRetry, child: Text(AppLocalizations.of(context)!.tryAgain)),
           ],
         ),
       ),

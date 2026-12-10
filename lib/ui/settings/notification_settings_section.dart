@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../services/app_mode_service.dart';
+import '../../services/backbone/school_backbone.dart';
 import '../../services/push_service.dart';
 import 'settings_card.dart';
 
@@ -19,7 +19,7 @@ class _NotificationSettingsSectionState extends State<NotificationSettingsSectio
 
   @override
   Widget build(BuildContext context) {
-    if (AppModeService.instance.isPrivate) return const SizedBox.shrink();
+    if (!Backbone.current.can(BackboneCapability.push)) return const SizedBox.shrink();
 
     final t = AppLocalizations.of(context)!;
 

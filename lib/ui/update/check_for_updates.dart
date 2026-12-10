@@ -3,6 +3,8 @@ import 'package:forui/forui.dart';
 
 import '../../services/toast_service.dart';
 import '../../services/update/update_service.dart';
+import '../../utils/device_strings.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Manual update check: offers the update dialog, or says why there is none.
 Future<void> checkForUpdatesNow([UpdateService? service]) async {
@@ -12,9 +14,9 @@ Future<void> checkForUpdatesNow([UpdateService? service]) async {
     case UpdateAvailable(:final release):
       await updates.present(release);
     case UpToDate():
-      ToastService.success('Schuly is up to date');
+      ToastService.success(deviceStrings().updateUpToDate);
     case UpdateCheckFailed():
-      ToastService.error("Couldn't check for updates");
+      ToastService.error(deviceStrings().updateCheckFailed);
   }
 }
 
@@ -35,7 +37,7 @@ class CheckForUpdatesLink extends StatelessWidget {
         style: FButtonStyle.ghost(),
         onPress: updates.checking ? null : () => checkForUpdatesNow(updates),
         prefix: updates.checking ? const SizedBox(width: 16, height: 16, child: FCircularProgress()) : const Icon(FIcons.refreshCw),
-        child: Text(updates.checking ? 'Checking for updates...' : 'Check for updates'),
+        child: Text(updates.checking ? AppLocalizations.of(context)!.updatesChecking : AppLocalizations.of(context)!.updatesCheck),
       ),
     );
   }
