@@ -1,6 +1,7 @@
 import 'package:schuly_api/schuly_api.dart';
 
 import '../services/absence_reporting_service.dart';
+import '../utils/time_format.dart';
 
 /// What Schulnetz's approval fields mean. The mobile API sends English codes (seen on BBB accounts): `trainerStatus`
 /// (the Lehrmeister) is `open`, `confirmed` or `declined`, and `parentStatus` is `ofAge` for adults, which means there
@@ -106,8 +107,6 @@ class AbsenceRow {
   final String? printUrl;
   final bool bbb;
   final AbsenceDto? absence;
-
-  bool get canOpen => steps.isNotEmpty || trainerComment != null || printUrl != null || report != null;
 }
 
 /// BBB's rules are only confirmed there: its Schulnetz host.
@@ -132,12 +131,10 @@ DateTime _dayOfAbsence(DateTime d) {
   return _day(d.toLocal());
 }
 
-String _hm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-
 String? _timeOf(AbsenceDto a) {
   if ((a.startTime ?? '').isNotEmpty && (a.endTime ?? '').isNotEmpty) return '${a.startTime} – ${a.endTime}';
   if (_isDateOnly(a.from)) return null;
-  final start = _hm(a.from.toLocal()), end = _hm(a.until.toLocal());
+  final start = formatHm(a.from.toLocal()), end = formatHm(a.until.toLocal());
   return start == end ? start : '$start – $end';
 }
 
@@ -244,22 +241,4 @@ List<AbsenceRow> buildAbsenceRows(Iterable<AbsenceDto> absences, Iterable<Report
     return c != 0 ? c : b.key.compareTo(a.key);
   });
   return rows;
-}
-
-/// Weekdays someone was absent up to today, each counted once.
-int daysMissed(Iterable<AbsenceRow> rows, DateTime today) {
-  final days = <DateTime>{};
-  for (final r in rows) {
-    if (r.isDelay) continue;
-    for (var d = r.from; !d.isAfter(r.until) && !d.isAfter(today); d = DateTime(d.year, d.month, d.day + 1)) {
-      if (d.weekday <= 5) days.add(d);
-    }
-  }
-  return days.length;
-}
-
-/// What the school sent per absence, or null when nothing is known.
-int? lessonsMissed(Iterable<AbsenceRow> rows) {
-  final known = rows.map((r) => r.lessons).whereType<int>().toList();
-  return known.isEmpty ? null : known.fold<int>(0, (a, b) => a + b);
 }

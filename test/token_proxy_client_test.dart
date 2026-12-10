@@ -39,12 +39,12 @@ void main() {
     expect(data.grades, hasLength(1));
     expect(data.userInfo?.firstName, 'A');
     expect(data.absences, isEmpty);
-    expect(data.failedSections, 1);
+    expect(data.failed.length, 1);
   });
 
   test('a full answer reports no failed section', () async {
     final data = await client(_FakeServer((_) => 200)).fetchAll(account);
-    expect(data.failedSections, 0);
+    expect(data.failed.length, 0);
   });
 
   test('nothing answering at all is an error', () async {

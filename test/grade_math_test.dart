@@ -23,16 +23,6 @@ void main() {
     expect(subjectAverage([_g(5), _g(0), null])!.raw, 5);
   });
 
-  test('the semester average is the plain mean of the rounded subject grades', () {
-    final subjects = [
-      subjectAverage([_g(4.5), _g(5), _g(3.75, 0.5)])!, // 4.5
-      subjectAverage([_g(5.5, 0.5), _g(5), _g(6, 0.5)])!, // 5.375 -> 5.5
-      subjectAverage([_g(3.5), _g(4.25)])!, // 3.875 -> 4.0
-    ];
-    expect(semesterAverage(subjects), closeTo((4.5 + 5.5 + 4.0) / 3, 1e-9));
-    expect(semesterAverage(const []), isNull);
-  });
-
   test('tones and labels follow the web', () {
     expect(gradeTone(3.75), GradeTone.bad);
     expect(gradeTone(4.25), GradeTone.warn);

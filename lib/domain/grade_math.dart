@@ -34,13 +34,6 @@ SubjectAverage? subjectAverage(Iterable<GradeDto?> grades) {
   return SubjectAverage(raw: sum / weights, count: count);
 }
 
-/// The plain mean of the subjects' rounded grades, every subject counting the same; null without subjects.
-double? semesterAverage(Iterable<SubjectAverage> subjects) {
-  final list = subjects.toList();
-  if (list.isEmpty) return null;
-  return list.fold<double>(0, (s, a) => s + a.grade) / list.length;
-}
-
 /// How a grade reads: below 4 fails, below 4.5 is close, 5 and up is good.
 enum GradeTone { bad, warn, ok, good }
 

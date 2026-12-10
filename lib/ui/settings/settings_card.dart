@@ -52,9 +52,3 @@ class SettingsCard extends StatelessWidget {
     );
   }
 }
-
-/// A small uppercase group label inside a settings card, with a hairline above.
-FTile settingsGroupLabel(BuildContext context, String text) => FTile.raw(
-      style: (s) => s.copyWith(rawItemContentStyle: (c) => c.copyWith(padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 4))),
-      child: Text(text.toUpperCase(), style: context.theme.typography.xs.copyWith(fontWeight: FontWeight.w600, color: context.theme.colors.mutedForeground, letterSpacing: 0.5)),
-    );

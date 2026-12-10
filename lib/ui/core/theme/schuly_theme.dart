@@ -266,7 +266,6 @@ extension SchulyThemeContext on BuildContext {
 }
 
 const String kFontFamily = 'Geist';
-const String kMonoFontFamily = 'GeistMono';
 
 /// Numbers line up in columns everywhere (grades, times, dates).
 const List<FontFeature> kTabularFigures = [FontFeature.tabularFigures()];
