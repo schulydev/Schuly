@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'absence_reporting_service.dart';
 import 'active_account_service.dart';
 import 'app_mode_service.dart';
+import 'backbone/remote_target.dart';
 import 'linked_accounts_controller.dart';
 
 /// The school connection absence reports go to, and the reports still waiting for the school. Shared by Home (an
@@ -11,13 +12,13 @@ class ReportedAbsences extends ChangeNotifier {
   ReportedAbsences._();
   static final ReportedAbsences instance = ReportedAbsences._();
 
-  AbsenceReportTarget? _target;
+  RemoteTarget? _target;
   List<ReportedAbsence> _reported = const [];
   int _generation = 0;
   bool _started = false;
 
   /// Null when absences stay in Schuly only.
-  AbsenceReportTarget? get target => _target;
+  RemoteTarget? get target => _target;
   List<ReportedAbsence> get reported => _reported;
 
   /// Loads once and follows the active school, the linked accounts and the app mode from then on.
@@ -32,7 +33,7 @@ class ReportedAbsences extends ChangeNotifier {
 
   Future<void> load() async {
     final gen = ++_generation;
-    AbsenceReportTarget? target;
+    RemoteTarget? target;
     var reported = const <ReportedAbsence>[];
     try {
       target = await AbsenceReportingService.instance.resolveTarget(isPrivate: AppModeService.instance.isPrivate);

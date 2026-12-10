@@ -101,6 +101,20 @@ class TokenProxyClient {
   Future<List<PrivateAgendaEvent>> agenda(PrivateAccount a) =>
       _list('/agenda', a, PrivateAgendaEvent.fromJson);
 
+  Future<List<PrivateSemesterReport>> semesterReports(PrivateAccount a) =>
+      _list('/semester-reports', a, PrivateSemesterReport.fromJson);
+
+  Future<List<PrivateDocument>> documents(PrivateAccount a) =>
+      _list('/documents', a, PrivateDocument.fromJson);
+
+  /// The bytes of one document, through [send] so an expired sign-in refreshes once like any stateless call.
+  Future<List<int>> downloadDocument(PrivateAccount a, String id) async {
+    final res = await send<List<int>>(a, 'GET', '${a.statelessBasePath}/documents/download', query: {'id': id}, responseType: ResponseType.bytes);
+    final bytes = res.data;
+    if (bytes == null) throw Exception('The server returned an empty document.');
+    return bytes;
+  }
+
   Future<PrivateUserInfo?> userInfo(PrivateAccount a) async {
     final res = await _dio.get<Map<String, dynamic>>(
       '${a.statelessBasePath}/userinfo',
@@ -123,37 +137,56 @@ class TokenProxyClient {
   }
 
   /// Fetches every section at once. One section the school fails to answer does not cost the
-  /// others; only a refused token (the caller refreshes it) or a total failure throws.
+  /// others; only a refused token (the caller refreshes it) or a total failure throws. Reports and
+  /// documents are optional: a system without those routes (404) leaves them null without counting as a failure.
   Future<TokenPrivateData> _fetchAll(PrivateAccount a) async {
-    var failed = 0;
+    final failed = <String>{};
     DioException? failure;
-    Future<T> section<T>(Future<T> fetch, T fallback) async {
+    Future<T> section<T>(String name, Future<T> fetch, T fallback) async {
       try {
         return await fetch;
       } on DioException catch (e) {
         if (e.response?.statusCode == 401) rethrow;
-        failed++;
+        failed.add(name);
         failure ??= e;
         return fallback;
       }
     }
 
-    final info = section<PrivateUserInfo?>(userInfo(a), null);
-    final g = section(grades(a), const <PrivateGrade>[]);
-    final e = section(exams(a), const <PrivateExam>[]);
-    final ab = section(absences(a), const <PrivateAbsence>[]);
-    final ag = section(agenda(a), const <PrivateAgendaEvent>[]);
-    await Future.wait<Object?>([info, g, e, ab, ag]);
-    if (failed == 5) throw failure!;
+    Future<List<T>?> optional<T>(String name, Future<List<T>> fetch) async {
+      try {
+        return await fetch;
+      } on DioException catch (e) {
+        final status = e.response?.statusCode;
+        if (status == 401) rethrow;
+        if (status == 404 || status == 405 || status == 501) return null;
+        failed.add(name);
+        return null;
+      }
+    }
+
+    final info = section<PrivateUserInfo?>('userInfo', userInfo(a), null);
+    final g = section('grades', grades(a), const <PrivateGrade>[]);
+    final e = section('exams', exams(a), const <PrivateExam>[]);
+    final ab = section('absences', absences(a), const <PrivateAbsence>[]);
+    final ag = section('agenda', agenda(a), const <PrivateAgendaEvent>[]);
+    final rep = optional('reports', semesterReports(a));
+    final doc = optional('documents', documents(a));
+    await Future.wait<Object?>([info, g, e, ab, ag, rep, doc]);
+    if (failed.where(_core.contains).length == _core.length) throw failure!;
     return TokenPrivateData(
       userInfo: await info,
       grades: await g,
       exams: await e,
       absences: await ab,
       agenda: await ag,
-      failedSections: failed,
+      reports: await rep,
+      documents: await doc,
+      failed: failed,
     );
   }
+
+  static const _core = {'userInfo', 'grades', 'exams', 'absences', 'agenda'};
 
   /// Re-establishes a token, returning an account carrying the new token and
   /// rotated context_state, or null if it isn't possible / failed. Tries the
@@ -235,8 +268,8 @@ class TokenProxyClient {
   /// Calls any stateless endpoint with the account's headers. When the token is refused (401) or the
   /// school sign-in has expired (409 `signin_expired`, or the older code that stateless endpoints may still send) it refreshes once, persists the
   /// rotated session and retries.
-  Future<Response<T>> send<T>(PrivateAccount a, String method, String path, {Object? data, Map<String, dynamic>? query}) async {
-    Future<Response<T>> call(PrivateAccount acc) => _dio.request<T>(path, data: data, queryParameters: query, options: Options(method: method, headers: _headers(acc)));
+  Future<Response<T>> send<T>(PrivateAccount a, String method, String path, {Object? data, Map<String, dynamic>? query, ResponseType? responseType}) async {
+    Future<Response<T>> call(PrivateAccount acc) => _dio.request<T>(path, data: data, queryParameters: query, options: Options(method: method, headers: _headers(acc), responseType: responseType));
     try {
       return await call(a);
     } on DioException catch (e) {
@@ -263,14 +296,24 @@ class TokenPrivateData {
   final List<PrivateAbsence> absences;
   final List<PrivateAgendaEvent> agenda;
 
-  /// How many sections could not be fetched and are empty here.
-  final int failedSections;
+  /// Null when the system has no such route or answering failed; then the section is unavailable here.
+  final List<PrivateSemesterReport>? reports;
+  final List<PrivateDocument>? documents;
+
+  /// The sections ('userInfo', 'grades', 'exams', 'absences', 'agenda', 'reports', 'documents') that could not be fetched.
+  final Set<String> failed;
+
   const TokenPrivateData({
     required this.userInfo,
     required this.grades,
     required this.exams,
     required this.absences,
     required this.agenda,
-    this.failedSections = 0,
+    this.reports,
+    this.documents,
+    this.failed = const {},
   });
+
+  /// How many sections could not be fetched.
+  int get failedSections => failed.length;
 }

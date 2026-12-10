@@ -11,6 +11,7 @@ import 'package:schuly_api/schuly_api.dart';
 import '../../services/active_account_service.dart';
 import '../../services/api_client.dart';
 import '../../services/api_error.dart';
+import '../../services/backbone/school_backbone.dart';
 import '../../services/school_data_service.dart';
 
 class DocumentsScreen extends StatefulWidget {
@@ -72,12 +73,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     if (id == null) return;
     setState(() => _downloadingId = id);
     try {
-      final res = await ApiClient.instance.dio.get<List<int>>(
-        '/api/documents/$id',
-        options: Options(responseType: ResponseType.bytes),
-      );
-      final bytes = res.data;
-      if (bytes == null) throw Exception('The server returned an empty document.');
+      final bytes = await Backbone.current.downloadDocument(id);
       final dir = await getTemporaryDirectory();
       // The server-supplied name is untrusted - keep its last segment only.
       final base = p.basename(doc.fileName ?? '');

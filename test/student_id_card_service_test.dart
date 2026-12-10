@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schuly/domain/my_school.dart';
+import 'package:schuly/services/backbone/remote_target.dart';
 import 'package:schuly/services/private_account_store.dart';
 import 'package:schuly/services/secure_store.dart';
 import 'package:schuly/services/student_id_card_service.dart';
@@ -42,7 +43,7 @@ class MemoryCardCache implements StudentIdCardCache {
 }
 
 const _html = '<div style="position:absolute"><img src="data:image/png;base64,QR-FAKE"></div>';
-const _account = StudentIdCardTarget.account(path: '/api/plugins/schulware/accounts/a1/student-id-card', accountId: 'a1');
+const _account = RemoteTarget.account(basePath: '/api/plugins/schulware/accounts', accountId: 'a1');
 
 Map<String, dynamic> _body([String html = _html]) => {'html': html, 'fetchedAt': '2026-11-10T08:30:00Z', 'source': 'mobile'};
 
@@ -104,12 +105,12 @@ void main() {
 
       final target = await service.resolveTarget(isPrivate: false, active: school);
 
-      expect(target!.path, '/api/plugins/schulware/accounts/acc-1/student-id-card');
+      expect(target!.idCardPath, '/api/plugins/schulware/accounts/acc-1/student-id-card');
       expect(target.cacheKey, 'account:acc-1');
       expect(await service.resolveTarget(isPrivate: false, active: const MySchool(id: 's2', name: 'X', provider: '')), isNull);
 
-      final private = StudentIdCardTarget.private(const PrivateAccount(systemKey: 'schulnetz', loginMethod: 'oauth-webview', baseUrl: 'https://schulnetz.example.ch', displayName: 'X', statelessBasePath: '/api/plugins/schulware/stateless', accessToken: 'fake'));
-      expect(private.path, '/api/plugins/schulware/stateless/student-id-card');
+      final private = RemoteTarget.private(const PrivateAccount(systemKey: 'schulnetz', loginMethod: 'oauth-webview', baseUrl: 'https://schulnetz.example.ch', displayName: 'X', statelessBasePath: '/api/plugins/schulware/stateless', accessToken: 'fake'));
+      expect(private.idCardPath, '/api/plugins/schulware/stateless/student-id-card');
       expect(private.isPrivate, isTrue);
     });
   });
