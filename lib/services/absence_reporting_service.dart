@@ -6,6 +6,7 @@ import 'backbone/remote_target.dart';
 import 'backbone/school_backbone.dart';
 import 'linked_accounts_controller.dart';
 import 'token_proxy_client.dart';
+import '../utils/time_format.dart';
 
 /// Longest reason or comment the school accepts.
 const absenceTextLimit = 500;
@@ -27,8 +28,6 @@ class AbsenceDraft {
   const AbsenceDraft({required this.dateFrom, required this.dateTo, this.hourFrom, this.hourTo, this.reason = '', this.comment = '', this.customReason = false});
 
   static String formatDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-  static String formatTime(int hour, int minute) => '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
   /// The same rules the server applies, so the form can say what is wrong before sending.
   AbsenceDraftIssue? validate() {

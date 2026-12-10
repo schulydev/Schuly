@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import '../../l10n/app_localizations.dart';
 import '../../services/absence_reporting_service.dart';
 import '../../services/backbone/remote_target.dart';
 import '../../services/toast_service.dart';
+import '../../utils/time_format.dart';
+import '../core/dates.dart';
 import '../core/ui/kit.dart';
 import '../core/ui/sheet.dart';
 
@@ -91,8 +92,8 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
   AbsenceDraft _draft() => AbsenceDraft(
         dateFrom: _from,
         dateTo: _to,
-        hourFrom: _partial && _start != null ? AbsenceDraft.formatTime(_start!.hour, _start!.minute) : null,
-        hourTo: _partial && _end != null ? AbsenceDraft.formatTime(_end!.hour, _end!.minute) : null,
+        hourFrom: _partial && _start != null ? formatClock(_start!.hour, _start!.minute) : null,
+        hourTo: _partial && _end != null ? formatClock(_end!.hour, _end!.minute) : null,
         reason: _reasonChoice == _otherReason ? _reason.text : _reasonChoice,
         customReason: _reasonChoice == _otherReason,
         comment: _comment.text,
@@ -131,7 +132,7 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
     final today = DateTime.now();
     final first = DateTime(today.year - 1);
     final last = DateTime(today.year + 1, 12, 31);
-    final format = DateFormat('EEE, dd.MM.', Localizations.localeOf(context).languageCode);
+    final format = Dates(context).fieldFormat;
     Widget chevron(BuildContext _, Object _, Set<WidgetState> _) => Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 14), child: Icon(FIcons.chevronDown, size: 16, color: colors.mutedForeground));
     Widget pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]);
     return SchulySheet(

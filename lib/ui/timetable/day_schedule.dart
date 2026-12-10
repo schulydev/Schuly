@@ -12,10 +12,6 @@ sealed class DayItem {
   bool isCurrentAt(DateTime now) => !now.isBefore(start) && now.isBefore(end);
 
   Duration remainingAt(DateTime now) => end.difference(now);
-
-  // Only meaningful while isCurrentAt(now) is true, in which case now < end
-  // already guarantees the ceiling is at least 1 minute.
-  int remainingMinutesAt(DateTime now) => (remainingAt(now).inSeconds / 60).ceil();
 }
 
 final class LessonItem extends DayItem {
@@ -80,12 +76,6 @@ DayItem? currentItem(List<DayItem> items, DateTime now) {
     if (item.isCurrentAt(now)) return item;
   }
   return null;
-}
-
-String formatHm(DateTime d) {
-  final h = d.hour.toString().padLeft(2, '0');
-  final m = d.minute.toString().padLeft(2, '0');
-  return '$h:$m';
 }
 
 final RegExp _shortCodeSuffix = RegExp(r'\s*\([A-Za-z]{2,6}\)\s*$');

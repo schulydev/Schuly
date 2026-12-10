@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:schuly/services/absence_reporting_service.dart';
 import 'package:schuly/services/backbone/remote_target.dart';
 import 'package:schuly/services/private_account_store.dart';
+import 'package:schuly/utils/time_format.dart';
 
 DioException _error(int status, [Object? body]) {
   final req = RequestOptions(path: '/x');
@@ -21,7 +22,7 @@ void main() {
 
     test('formats single digits with padding', () {
       expect(AbsenceDraft.formatDate(DateTime(2026, 1, 5)), '2026-01-05');
-      expect(AbsenceDraft.formatTime(8, 5), '08:05');
+      expect(formatClock(8, 5), '08:05');
     });
 
     test('requires a typed reason only for a custom reason', () {
