@@ -26,6 +26,9 @@ class ToastService {
     duration: const Duration(seconds: 8),
   );
 
+  /// An incoming notification shown in-app; tapping it runs [onTap].
+  static void notice(String title, String? body, VoidCallback onTap) => _show(title, body, FIcons.bell, severity: _Severity.info, onTap: onTap);
+
   static String _clip(String s) => s.length > 140 ? '${s.substring(0, 139)}…' : s;
 
   static void success(String title, [String? description]) =>
@@ -34,15 +37,15 @@ class ToastService {
   static void info(String title, [String? description]) =>
       _show(title, description, FIcons.info, severity: _Severity.info);
 
-  static void _show(String title, String? description, IconData icon, {required _Severity severity, Duration? duration}) {
+  static void _show(String title, String? description, IconData icon, {required _Severity severity, Duration? duration, VoidCallback? onTap}) {
     final context = navigatorKey.currentContext;
     if (context == null) return;
     final colors = context.theme.colors;
     showFToast(
       context: context,
       icon: Icon(icon),
-      title: Text(title),
-      description: description == null || description.isEmpty ? null : Text(description),
+      title: onTap == null ? Text(title) : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Text(title)),
+      description: description == null || description.isEmpty ? null : (onTap == null ? Text(description) : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Text(description))),
       duration: duration ?? const Duration(seconds: 5),
       style: (style) => switch (severity) {
         _Severity.error => style.copyWith(

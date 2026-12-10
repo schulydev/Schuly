@@ -15,6 +15,7 @@ class FakePushMessaging implements PushMessaging {
   bool tokenDeleted = false;
 
   final _tokenRefreshController = StreamController<String>.broadcast();
+  final _messageController = StreamController<PushMessage>.broadcast();
   final _messageOpenedController = StreamController<Map<String, dynamic>>.broadcast();
 
   @override
@@ -39,7 +40,12 @@ class FakePushMessaging implements PushMessaging {
   Stream<Map<String, dynamic>> get onMessageOpenedApp => _messageOpenedController.stream;
 
   @override
+  Stream<PushMessage> get onMessage => _messageController.stream;
+
+  @override
   Future<Map<String, dynamic>?> initialMessage() async => initial;
+
+  void emitMessage(PushMessage message) => _messageController.add(message);
 
   void emitTokenRefresh(String newToken) => _tokenRefreshController.add(newToken);
 
@@ -48,6 +54,7 @@ class FakePushMessaging implements PushMessaging {
   void dispose() {
     _tokenRefreshController.close();
     _messageOpenedController.close();
+    _messageController.close();
   }
 }
 

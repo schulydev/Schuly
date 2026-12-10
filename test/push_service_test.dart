@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:schuly/services/app_mode_service.dart';
 import 'package:schuly/services/notification_api.dart';
 import 'package:schuly/services/push_messaging.dart';
 import 'package:schuly/services/push_service.dart';
 import 'package:schuly/ui/dashboard/tab_requests.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:schuly_api/schuly_api.dart';
 
 import 'fakes/push_fakes.dart';
@@ -191,6 +194,65 @@ void main() {
     messaging.emitMessageOpened({'type': 'grade'});
     await pumpEventQueue();
 
+    expect(TabRequests.pending.value, DashboardTab.grades);
+  });
+
+  group('one-time permission prompt', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      await AppModeService.instance.setMode(AppMode.account);
+    });
+
+    Future<PushService> build(FakePushMessaging messaging, {bool supported = true}) async {
+      final service = PushService.forTest(messaging: messaging, api: FakeNotificationApi(), supported: supported);
+      await service.attach(messaging);
+      return service;
+    }
+
+    test('is offered once while permission is undetermined', () async {
+      final service = await build(FakePushMessaging());
+      expect(await service.shouldPrompt(), isTrue);
+      await service.markPrompted();
+      expect(await service.shouldPrompt(), isFalse);
+    });
+
+    test('is not offered when permission is already decided', () async {
+      expect(await (await build(FakePushMessaging()..permissionResult = PushPermission.granted)).shouldPrompt(), isFalse);
+      expect(await (await build(FakePushMessaging()..permissionResult = PushPermission.denied)).shouldPrompt(), isFalse);
+    });
+
+    test('is not offered when push is unavailable', () async {
+      expect(await (await build(FakePushMessaging(), supported: false)).shouldPrompt(), isFalse);
+    });
+
+    test('is not offered in private mode', () async {
+      await AppModeService.instance.setMode(AppMode.private);
+      expect(await (await build(FakePushMessaging())).shouldPrompt(), isFalse);
+    });
+  });
+
+  test('a foreground message is shown in-app and tapping it opens the matching tab', () async {
+    final messaging = FakePushMessaging();
+    String? shownTitle;
+    String? shownBody;
+    VoidCallback? tap;
+    final service = PushService.forTest(
+      messaging: messaging,
+      api: FakeNotificationApi(),
+      showForeground: (title, body, onTap) {
+        shownTitle = title;
+        shownBody = body;
+        tap = onTap;
+      },
+    );
+    await service.attach(messaging);
+
+    messaging.emitMessage(const PushMessage(title: 'New grade', body: 'Maths', data: {'type': 'grade'}));
+    await pumpEventQueue();
+
+    expect(shownTitle, 'New grade');
+    expect(shownBody, 'Maths');
+    tap!();
     expect(TabRequests.pending.value, DashboardTab.grades);
   });
 }
