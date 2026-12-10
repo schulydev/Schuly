@@ -10,16 +10,20 @@ class PrivateLinkedAccount {
   /// The sign-in session as a JSON array of `{domain, name, path, value}` cookies.
   final String sessionCookies;
 
-  const PrivateLinkedAccount({required this.email, required this.sessionCookies, this.displayName});
+  /// The provider this account was linked at (as the school's login method named it); null for accounts linked before it was kept.
+  final String? provider;
+
+  const PrivateLinkedAccount({required this.email, required this.sessionCookies, this.displayName, this.provider});
 
   String get id => email.toLowerCase();
 
-  Map<String, dynamic> toJson() => {'email': email, 'displayName': displayName, 'sessionCookies': sessionCookies};
+  Map<String, dynamic> toJson() => {'email': email, 'displayName': displayName, 'sessionCookies': sessionCookies, 'provider': provider};
 
   factory PrivateLinkedAccount.fromJson(Map<String, dynamic> j) => PrivateLinkedAccount(
         email: j['email'] as String? ?? '',
         displayName: j['displayName'] as String?,
         sessionCookies: j['sessionCookies'] as String? ?? '[]',
+        provider: j['provider'] as String?,
       );
 }
 
@@ -55,7 +59,7 @@ class PrivateLinkedAccountStore {
 
   Future<void> updateSession(String id, String sessionCookies) async {
     final link = await get(id);
-    if (link != null) await save(PrivateLinkedAccount(email: link.email, displayName: link.displayName, sessionCookies: sessionCookies));
+    if (link != null) await save(PrivateLinkedAccount(email: link.email, displayName: link.displayName, sessionCookies: sessionCookies, provider: link.provider));
   }
 
   Future<void> remove(String id) async => _write((await list()).where((l) => l.id != id).toList());

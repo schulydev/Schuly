@@ -1,11 +1,11 @@
 import 'dart:convert';
-import '../ui/widgets/browser_sign_in.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/private_data.dart';
 import 'backend_dio.dart';
+import 'browser_sign_in_result.dart';
 import 'private_account_store.dart';
 import 'private_linked_account_store.dart';
 import 'totp_service.dart';
@@ -238,6 +238,7 @@ class TokenProxyClient {
 
   PrivateAccount _applied(PrivateAccount a, PrivateRefreshResult r) =>
       PrivateAccount(
+        id: a.id,
         systemKey: a.systemKey,
         loginMethod: a.loginMethod,
         baseUrl: a.baseUrl,

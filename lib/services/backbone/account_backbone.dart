@@ -1,12 +1,13 @@
 import 'package:built_collection/built_collection.dart';
 import 'package:dio/dio.dart';
-import 'package:schuly_api/schuly_api.dart';
+import 'package:schuly_api/schuly_api.dart' hide LinkingApi;
 
 import '../../domain/my_school.dart';
 import '../active_account_service.dart';
 import '../api_client.dart';
 import '../api_time.dart';
 import '../linked_accounts_controller.dart';
+import '../linking_service.dart';
 import 'remote_target.dart';
 import 'school_backbone.dart';
 import 'school_bundle.dart';
@@ -14,6 +15,11 @@ import 'school_bundle.dart';
 /// Account mode: the Schuly server keeps the school data and syncs it, so everything is read through [ApiClient].
 class AccountBackbone extends SchoolBackbone {
   const AccountBackbone();
+
+  static final LinkingApi _linking = HttpLinkingApi();
+
+  @override
+  LinkingApi get linking => _linking;
 
   static const _handled = <String, dynamic>{ApiClient.handlesErrors: true};
 

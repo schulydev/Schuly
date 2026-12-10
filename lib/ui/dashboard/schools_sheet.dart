@@ -5,7 +5,6 @@ import 'package:forui/forui.dart';
 import '../../domain/my_school.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
-import '../../services/app_mode_service.dart';
 import '../../services/linked_accounts_controller.dart';
 import '../../services/school_data_service.dart';
 import '../../services/toast_service.dart';
@@ -71,12 +70,6 @@ class _SchoolsSheet extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     final typography = context.theme.typography;
     final colors = context.theme.colors;
-    if (AppModeService.instance.isPrivate) {
-      return SchulySheet(
-        title: t.schoolsTitle,
-        body: Text(t.schoolsPrivateNote, style: typography.sm.copyWith(color: colors.mutedForeground)),
-      );
-    }
     return ListenableBuilder(
       listenable: ActiveAccountService.instance,
       builder: (context, _) {

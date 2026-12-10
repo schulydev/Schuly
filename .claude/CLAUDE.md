@@ -48,8 +48,9 @@ The app runs in one of two modes, chosen at the gate (`AppModeService`):
 
 Both modes render the system picker + login forms from the backend catalog
 (`GET /api/app/school-systems`) - systems, login fields, and stateless endpoint
-paths are **never hardcoded** in the client. The private connect flow is one generic
-screen that branches on the catalog `privateAuthStrategy` (`token` / `scrape`).
+paths are **never hardcoded** in the client. Private mode links schools through the same flow and screens as account mode:
+`PrivateLinkingApi` (a `LinkingApi` behind `Backbone.current.linking`) builds the providers and steps from the catalog and branches on
+`privateAuthStrategy` (`token` / `scrape`). `PrivateAccountStore` holds several schools and the active one.
 
 Account mode links accounts through the generic `/api/linking` flow (`LinkedAccountsController`, `LinkFlowScreen`): providers, steps and capabilities come from the server, and no provider is named in the app.
 

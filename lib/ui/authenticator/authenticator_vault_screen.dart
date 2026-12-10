@@ -50,12 +50,11 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
 
   Future<void> _load() async {
     final entries = await TotpVault.instance.load();
-    final private = await PrivateAccountStore.instance.load();
     final rows = <_Row>[];
 
-    final privateConfig = TotpConfig.tryParse(private?.totpSecret);
-    if (privateConfig != null) {
-      rows.add(_Row(id: null, title: private!.displayName, subtitle: 'Linked school', config: privateConfig));
+    for (final private in await PrivateAccountStore.instance.list()) {
+      final privateConfig = TotpConfig.tryParse(private.totpSecret);
+      if (privateConfig != null) rows.add(_Row(id: null, title: private.displayName, subtitle: 'Linked school', config: privateConfig));
     }
 
     for (final e in entries) {

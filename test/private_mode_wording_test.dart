@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const screens = [
     'lib/ui/onboarding/onboarding_screen.dart',
-    'lib/ui/private/private_connect_screen.dart',
+    'lib/ui/linking/schools_accounts_screen.dart',
     'lib/ui/dashboard/schools_sheet.dart',
     'lib/l10n/app_en.arb',
     'lib/l10n/app_de.arb',

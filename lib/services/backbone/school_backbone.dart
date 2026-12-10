@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../../domain/my_school.dart';
 import '../app_mode_service.dart';
 import '../linked_accounts_controller.dart';
+import '../linking_service.dart';
 import 'account_backbone.dart';
 import 'private_backbone.dart';
 import 'remote_target.dart';
@@ -17,6 +18,9 @@ abstract class SchoolBackbone {
   const SchoolBackbone();
 
   Set<BackboneCapability> get capabilities;
+
+  /// The linking surface behind the Schools & accounts screens: the Schuly server in account mode, this device in private mode.
+  LinkingApi get linking;
 
   bool can(BackboneCapability capability) => capabilities.contains(capability);
 

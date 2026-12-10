@@ -17,12 +17,12 @@ import '../../../services/school_data_service.dart';
 import '../../../services/secure_store.dart';
 import '../../../services/toast_service.dart';
 import '../../auth/sign_in_screen.dart';
+import '../../linking/add_account_flow.dart';
 import 'kit.dart';
 import 'sheet.dart';
 import '../../dashboard/dashboard_screen.dart';
 import '../../onboarding/onboarding_screen.dart';
 import '../../privacy/privacy_notice_screen.dart';
-import '../../private/private_connect_flow.dart';
 import '../../update/check_for_updates.dart';
 
 /// Full sign-out: clears tokens, the active school, cached school data, and
@@ -32,6 +32,8 @@ Future<void> signOutAndClear() async {
   if (AppModeService.instance.isPrivate) {
     await PrivateAccountStore.instance.clear();
     await PrivateLinkedAccountStore.instance.clear();
+    await ActiveAccountService.instance.clear();
+    LinkedAccountsController.instance.clear();
     await PrivacyNoticeService.clearDeviceRecord();
     await AppModeService.instance.setMode(AppMode.account);
   } else {
@@ -72,7 +74,8 @@ class _RootScreenState extends State<RootScreen> {
   void initState() {
     super.initState();
     AuthService.sessionEpoch.addListener(_refresh);
-    AppModeService.instance.addListener(_refresh);
+    AppModeService.instance.addListener(_onModeChanged);
+    ActiveAccountService.instance.addListener(_onSchoolsChanged);
     OnboardingService.seen().then((seen) {
       if (mounted) setState(() => _onboarded = seen);
     });
@@ -82,8 +85,21 @@ class _RootScreenState extends State<RootScreen> {
   @override
   void dispose() {
     AuthService.sessionEpoch.removeListener(_refresh);
-    AppModeService.instance.removeListener(_refresh);
+    AppModeService.instance.removeListener(_onModeChanged);
+    ActiveAccountService.instance.removeListener(_onSchoolsChanged);
     super.dispose();
+  }
+
+  /// The linked accounts and schools belong to one mode: forget them when the mode changes.
+  void _onModeChanged() {
+    LinkedAccountsController.instance.clear();
+    _refresh();
+  }
+
+  /// Private mode: removing the last school connection leaves nothing to show, so back to connecting one.
+  Future<void> _onSchoolsChanged() async {
+    if (!AppModeService.instance.isPrivate || _ready != true) return;
+    if ((await PrivateAccountStore.instance.list()).isEmpty) await _refresh();
   }
 
   /// Decides between the dashboard and the sign-in screen. Bounded by
@@ -203,8 +219,8 @@ class _RootScreenState extends State<RootScreen> {
   }
 
   Future<void> _connectPrivate() async {
-    final ok = await runPrivateConnectFlow(context);
-    if (ok) await _refresh();
+    final linked = await runAddAccountFlow(context);
+    if (linked != null) await _refresh();
   }
 
   Future<void> _onboardWithAccount() async {

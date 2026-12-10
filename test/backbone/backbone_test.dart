@@ -14,7 +14,7 @@ import 'package:schuly/services/school_data_service.dart';
 import 'package:schuly/services/scrape_proxy_client.dart';
 import 'package:schuly/services/secure_store.dart';
 import 'package:schuly/services/token_proxy_client.dart';
-import 'package:schuly_api/schuly_api.dart';
+import 'package:schuly_api/schuly_api.dart' hide LinkingApi;
 
 import '../fakes/fake_linking_api.dart';
 
@@ -38,6 +38,9 @@ class _FakeBackbone extends SchoolBackbone {
   _FakeBackbone(this.answers);
 
   final List<SchoolBundle?> answers;
+
+  @override
+  LinkingApi get linking => FakeLinkingApi();
 
   @override
   Set<BackboneCapability> get capabilities => const {};
@@ -96,9 +99,9 @@ void main() {
       expect(absences.absencesPath, '/api/plugins/schulware/stateless/absences');
       final card = await backbone.idCardTarget();
       expect(card!.idCardPath, '/api/plugins/schulware/stateless/student-id-card');
-      expect(card.cacheKey, 'private:https://schulnetz.example.ch');
+      expect(card.cacheKey, 'private:${card.privateAccount!.id}');
 
-      await PrivateAccountStore.instance.save(const PrivateAccount(systemKey: 's', loginMethod: 'm', baseUrl: 'https://x', displayName: 'X', statelessBasePath: '/p'));
+      await PrivateAccountStore.instance.save(PrivateAccount(id: card.privateAccount!.id, systemKey: 's', loginMethod: 'm', baseUrl: 'https://x', displayName: 'X', statelessBasePath: '/p'));
       expect(await backbone.idCardTarget(), isNull);
     });
 

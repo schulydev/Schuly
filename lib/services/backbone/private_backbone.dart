@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../domain/my_school.dart';
 import '../linked_accounts_controller.dart';
+import '../linking_service.dart';
+import '../private_linking_api.dart';
 import '../private_account_store.dart';
 import '../private_data_adapter.dart';
 import '../scrape_proxy_client.dart';
@@ -15,6 +17,9 @@ import 'school_bundle.dart';
 /// system's stateless routes offer them.
 class PrivateBackbone extends SchoolBackbone {
   const PrivateBackbone();
+
+  @override
+  LinkingApi get linking => PrivateLinkingApi.instance;
 
   @override
   Set<BackboneCapability> get capabilities => const {BackboneCapability.documents, BackboneCapability.teachers, BackboneCapability.reports, BackboneCapability.absences};

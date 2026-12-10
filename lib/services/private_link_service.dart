@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'backend_dio.dart';
 import 'private_linked_account_store.dart';
@@ -29,10 +30,13 @@ const privateCaptureCookieHosts = ['login.microsoftonline.com', 'login.microsoft
 /// the school's login-method answer, the session stays on this device. Account mode never uses
 /// this; it goes through the generic `/api/linking` flow.
 class PrivateLinkService {
-  PrivateLinkService._();
+  PrivateLinkService._() : _dio = backendDio(connectTimeout: const Duration(seconds: 15), receiveTimeout: const Duration(seconds: 60));
   static final PrivateLinkService instance = PrivateLinkService._();
 
-  final Dio _dio = backendDio(connectTimeout: const Duration(seconds: 15), receiveTimeout: const Duration(seconds: 60));
+  @visibleForTesting
+  PrivateLinkService.withDio(this._dio);
+
+  final Dio _dio;
 
   static String _base(String provider) => '/api/plugins/$provider/stateless/link';
 
@@ -49,7 +53,7 @@ class PrivateLinkService {
     final data = res.data ?? const {};
     if (data['status'] != 'complete') throw StateError(data['message'] as String? ?? 'Sign-in failed');
     if (sessionCookies.isEmpty) throw StateError('The sign-in session could not be captured. Try again.');
-    final link = PrivateLinkedAccount(email: data['email'] as String? ?? '', displayName: data['displayName'] as String?, sessionCookies: jsonEncode(sessionCookies));
+    final link = PrivateLinkedAccount(email: data['email'] as String? ?? '', displayName: data['displayName'] as String?, sessionCookies: jsonEncode(sessionCookies), provider: provider);
     await PrivateLinkedAccountStore.instance.save(link);
     return link;
   }
