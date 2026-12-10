@@ -113,7 +113,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     final active = ActiveAccountService.instance.active;
     if (!Backbone.current.can(BackboneCapability.serverAccount) && mounted && _privateTitle != active?.name) {
       setState(() {
-        _userName = active?.name;
         _privateTitle = active?.name;
       });
     }
@@ -132,7 +131,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       final active = ActiveAccountService.instance.active;
       if (mounted) {
         setState(() {
-          _userName = active?.name;
           _privateTitle = active?.name;
         });
       }
@@ -230,7 +228,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
         final t = AppLocalizations.of(context)!;
         final ink = context.tokens.ink;
-        final avatarName = _userName ?? SchoolDataService.instance.me?.firstName;
+        final avatarName = _userName ?? SchoolDataService.instance.meName ?? _privateTitle;
         final tabs = [
           (FIcons.house, t.tabHome),
           (FIcons.calendar, t.tabTimetable),

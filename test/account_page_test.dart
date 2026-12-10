@@ -5,7 +5,12 @@ import 'package:forui/forui.dart';
 import 'package:schuly/domain/my_school.dart';
 import 'package:schuly/l10n/app_localizations.dart';
 import 'package:schuly/services/active_account_service.dart';
+import 'package:schuly/services/backbone/school_backbone.dart';
+import 'package:schuly/services/backbone/school_bundle.dart';
+import 'package:schuly/services/school_data_service.dart';
 import 'package:schuly/services/secure_store.dart';
+import 'package:schuly_api/schuly_api.dart';
+import 'fakes/fake_backbone.dart';
 import 'package:schuly/ui/account/account_page.dart';
 
 class _EmptyStore implements SecureKeyValue {
@@ -42,9 +47,17 @@ Future<void> _pump(WidgetTester tester, Widget child) {
     );
 }
 
+class _LiveBackbone extends FakeBackbone {
+  const _LiveBackbone() : super(const {});
+
+  @override
+  Future<SchoolBundle?> fetch() async => SchoolBundle.empty;
+}
+
 void main() {
   // The authenticator count reads the keystore.
   setUp(() => SecureStore.useBackend(_EmptyStore()));
+  tearDown(() => Backbone.debugOverride = null);
 
   group('AccountPage', () {
     testWidgets('reloads version and sync status once plugin info arrives', (tester) async {
@@ -162,6 +175,35 @@ void main() {
       expect(find.textContaining('2.5.0'), findsOneWidget);
       // No last sync yet: the row says so.
       expect(find.textContaining('Never synced'), findsOneWidget);
+    });
+
+    testWidgets('private mode shows the student name from the school data, not the school', (tester) async {
+      Backbone.debugOverride = const FakeBackbone({});
+      final service = ActiveAccountService.forTest();
+      service.setSchoolsForTest(const [MySchool(id: 's-1', name: 'Beispielportal')], activeId: 's-1');
+      SchoolDataService.instance.setForTest(me: SchoolUserDto((b) => b..firstName = 'Mia'..lastName = 'Muster'..email = ''..role = Roles.student));
+      addTearDown(() => SchoolDataService.instance.setForTest());
+
+      await _pump(tester, AccountPage(pictureUrl: null, userName: null, onSignOut: () {}, accountService: service, fetchJson: (_) async => null));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mia Muster'), findsOneWidget);
+      expect(find.text('M'), findsOneWidget);
+    });
+
+    testWidgets('private mode shows the last refresh instead of "Never synced"', (tester) async {
+      Backbone.debugOverride = const _LiveBackbone();
+      final service = ActiveAccountService.forTest();
+      service.setSchoolsForTest(const [MySchool(id: 's-1', name: 'School', pluginBasePath: '/api/plugins/x', pluginAccountId: 'a-1')], activeId: 's-1');
+      await _pump(tester, AccountPage(pictureUrl: null, userName: null, onSignOut: () {}, accountService: service, fetchJson: (_) async => null));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Never synced'), findsNothing);
+      expect(find.textContaining('Updated'), findsNothing);
+
+      await SchoolDataService.instance.refresh();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Updated just now'), findsOneWidget);
+      expect(find.textContaining('Never synced'), findsNothing);
     });
   });
 }

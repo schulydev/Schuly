@@ -413,6 +413,8 @@ const routes: Record<string, (req: Request, url: URL) => any> = {
     req.headers.get("authorization") ? new Response(Bun.file(STATIC + "/mia.jpg"), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=3600" } }) : new Response("", { status: 401 }),
   "DELETE /api/me/avatar": () => { picture = null; uploaded = null; return null; },
   [`GET ${BASE}/accounts`]: () => [{ id: ACC, schoolUserId: ME }],
+  [`GET /api/plugins/demo-token/accounts`]: () => [],
+  [`GET /api/plugins/demo-scrape/accounts`]: () => [],
   [`GET ${BASE}/status`]: () => ({ version: "1.8.2" }),
   [`GET ${BASE}/accounts/${ACC}/sync`]: () => ({ lastSync: minutesAgo(12), syncStatus: "Up to date", syncError: null }),
   [`POST ${BASE}/accounts/${ACC}/sync`]: () => null,

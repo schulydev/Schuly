@@ -691,6 +691,14 @@
       }
     }
   },
+  "accountsUpdated": "Updated {when}",
+  "@accountsUpdated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "accountsNeverSynced": "Never synced",
   "accountsSyncing": "Syncing your data…",
   "accountsSyncingDetail": "Your school data appears here as soon as it arrives.",

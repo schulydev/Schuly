@@ -172,6 +172,8 @@ class _AccountPageState extends State<AccountPage> {
     if (_linked.syncing) return StatusLabel(t.accountsSyncing, color: colors.mutedForeground, dot: tokens.ink);
     if (_syncError?.isNotEmpty ?? false) return StatusLabel(_syncError!, color: tokens.bad);
     if (_lastSync != null) return StatusLabel(_syncStatus?.isNotEmpty == true ? '${t.accountsSynced(_ago(t, _lastSync!))} · $_syncStatus' : t.accountsSynced(_ago(t, _lastSync!)), color: colors.mutedForeground, dot: tokens.good);
+    final refreshed = SchoolDataService.instance.lastRefreshed;
+    if (!Backbone.current.can(BackboneCapability.crossDeviceSync)) return refreshed == null ? null : StatusLabel(t.accountsUpdated(_ago(t, refreshed)), color: colors.mutedForeground, dot: tokens.good);
     if (_pluginKey.$2 != null) return StatusLabel(t.accountsNeverSynced, color: colors.mutedForeground, dot: colors.mutedForeground);
     return null;
   }
@@ -212,7 +214,7 @@ class _AccountPageState extends State<AccountPage> {
     final scope = DashboardScope.maybeOf(context);
     final active = _accountService.active;
 
-    final name = hasAccount ? (widget.userName ?? scope?.userName) : (scope?.privateTitle ?? widget.userName);
+    final name = widget.userName ?? scope?.userName ?? svc.meName ?? scope?.privateTitle;
     final email = hasAccount ? (widget.userEmail ?? scope?.userEmail) : null;
     final schoolPicture = BackendConfig.resolveUrl(me?.profilePictureUrl);
     final linkedCount = _linked.accounts.where((a) => !a.isProviderError).length;

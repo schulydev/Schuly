@@ -209,6 +209,7 @@
   "accountsAdd": "Hinzufügen",
   "accountsNeedSignIn": "{count, plural, =1{1 braucht eine neue Anmeldung} other{{count} brauchen eine neue Anmeldung}}",
   "accountsSynced": "Synchronisiert {when}",
+  "accountsUpdated": "Aktualisiert {when}",
   "accountsNeverSynced": "Noch nie synchronisiert",
   "accountsSyncing": "Deine Daten werden synchronisiert…",
   "accountsSyncingDetail": "Deine Schuldaten erscheinen hier, sobald sie da sind.",
