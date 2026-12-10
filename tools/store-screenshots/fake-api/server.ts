@@ -251,9 +251,121 @@ const slow = () => Bun.sleep(Number(process.env.SLOW ?? 0));
 
 const tokens = () => ({ access_token: "fake-access-" + Date.now(), refresh_token: "fake-refresh", expires_in: 86400, token_type: "Bearer" });
 
+// ---- Private mode: anonymous stateless endpoints, same made-up data as account mode ----
+// Token system "demo-token" (/api/plugins/demo-token/stateless) and scrape system "demo-scrape" (.../demo-scrape/stateless).
+// Password "demo" signs in, any other password answers 401 login_failed.
+// EXPIRE_PRIVATE=1 answers data requests with 401 signin_expired; RATE_LIMIT=1 answers every 5th data request with 429.
+// Both can be flipped while running: GET /__fake/expire?on=1|0 and GET /__fake/rate?on=1|0.
+const TOKEN_BASE = "/api/plugins/demo-token/stateless";
+const SCRAPE_BASE = "/api/plugins/demo-scrape/stateless";
+let expirePrivate = process.env.EXPIRE_PRIVATE === "1";
+let rateLimit = process.env.RATE_LIMIT === "1";
+let dataRequests = 0;
+const userInfo = { firstName: "Mia", lastName: "Muster", email: "mia.muster@bfs-beispielstadt.ch", entryDate: "2025-08-11" };
+const className = (id: string) => classes.find((c) => c.id === id)!.name;
+const privGrades = examDefs.map(([id, cls, name, date, score, avg]) => ({ id: `g-${id}`, examId: id, subject: className(cls), score, date, comment: name, classAverage: avg }));
+const upcoming = Object.entries(tests).map(([k, t]) => {
+  const [date, from] = k.split("|");
+  const lesson = agenda.find((a) => a.date === at(date, from));
+  return { id: `up-${k}`, name: t.title, subject: className(lesson?.classId ?? "cls-mat"), startDate: at(date, from), endDate: at(date, from), room: lesson?.place ?? null, comment: t.description ?? null, type: "Exam" };
+});
+const privAgenda = agenda.map((a) => ({
+  id: a.id, title: a.title, startDate: a.date, endDate: a.endDate, room: a.place ?? null,
+  type: a.entryType === "Test" ? "Exam" : a.entryType === "Lesson" ? "Timetable" : "Event",
+  comment: null, teachers: a.entryType === "Lesson" || a.entryType === "Test" ? "Anna Beispiel, Marco Muster" : null,
+}));
+const privAbsences = absences.map((a) => ({ id: a.id, from: a.from, to: a.until, reason: a.reason, excused: a.isExcused }));
+const subjectRows = (rows: [string, string, number][]) => rows.map(([code, name, grade]) => ({ code, name, type: "S", grade, gradeText: String(grade) }));
+const semesterReports = [
+  { id: "rep-25-2", profile: "INF-EFZ", yearStart: 2025, half: 2, className: "INF24a", promotionDecision: "Promoted", average: 5.0, absenceExcused: 9, absenceUnexcused: 0,
+    subjects: subjectRows([["MAT", "Mathematik", 4.75], ["ENG", "Englisch", 4.75], ["ABU", "Allgemeinbildung", 5.0], ["M162", "Modul 162 Daten analysieren", 5.0], ["SPO", "Sport", 5.5]]) },
+  { id: "rep-25-1", profile: "INF-EFZ", yearStart: 2025, half: 1, className: "INF24a", promotionDecision: "Promoted", average: 4.9, absenceExcused: 5, absenceUnexcused: 1,
+    subjects: subjectRows([["MAT", "Mathematik", 4.5], ["ENG", "Englisch", 4.5], ["ABU", "Allgemeinbildung", 5.5], ["SPO", "Sport", 5.0]]) },
+];
+const privDocuments = documents.map((d) => ({ id: d.id, title: d.title, comment: null, category: d.category, fileName: d.fileName, date: d.createdAt }));
+// A one-page PDF with the title on it.
+const pdf = (title: string) => {
+  const stream = `BT /F1 20 Tf 60 740 Td (${title.replace(/[()\\]/g, "")}) Tj ET`;
+  const objs = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>", "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>", `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
+  let out = "%PDF-1.4\n";
+  const offs: number[] = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(out);
+};
+const jsonErr = (status: number, body: any, headers: Record<string, string> = {}) => Response.json(body, { status, headers });
+const loginFailed = () => jsonErr(401, { code: "login_failed", message: "Login failed. Check your username and password." });
+// Wraps a data endpoint: rate limit, expired sign-in, then the token check.
+const priv = (h: (req: Request, url: URL) => any, tokenCheck = true) => async (req: Request, url: URL) => {
+  if (rateLimit && ++dataRequests % 5 === 0) return jsonErr(429, { code: "rate_limited", message: "Too many requests" }, { "Retry-After": "2" });
+  if (expirePrivate) return jsonErr(401, { code: "signin_expired", message: "The school sign-in has expired." });
+  if (tokenCheck && !(req.headers.get("x-plugin-token") ?? "").startsWith("demo-token-")) return jsonErr(401, { code: "invalid_token", message: "Missing or invalid token." });
+  return h(req, url);
+};
+const privTokens = () => ({ success: true, message: null, accessToken: "demo-token-" + Date.now(), refreshToken: "demo-refresh", webSessionId: null, webSessionUserId: null, webSessionTransId: null, contextState: { session: "demo", at: Date.now() } });
+const reportedPriv = [...reported];
+const privateRoutes: Record<string, (req: Request, url: URL) => any> = {
+  "GET /__fake/expire": (_r, u) => { expirePrivate = u.searchParams.get("on") !== "0"; return { expirePrivate }; },
+  "GET /__fake/rate": (_r, u) => { rateLimit = u.searchParams.get("on") !== "0"; dataRequests = 0; return { rateLimit }; },
+  [`POST ${TOKEN_BASE}/login`]: async (req) => {
+    const b: any = await req.json().catch(() => ({}));
+    return b.password === "demo" ? privTokens() : loginFailed();
+  },
+  [`POST ${TOKEN_BASE}/refresh`]: () => (expirePrivate ? { success: false, message: "Session expired" } : privTokens()),
+  [`GET ${TOKEN_BASE}/userinfo`]: priv(() => userInfo),
+  [`GET ${TOKEN_BASE}/grades`]: priv(() => privGrades),
+  [`GET ${TOKEN_BASE}/exams`]: priv(() => upcoming),
+  [`GET ${TOKEN_BASE}/absences`]: priv(() => privAbsences),
+  [`GET ${TOKEN_BASE}/agenda`]: priv(() => privAgenda),
+  [`GET ${TOKEN_BASE}/semester-reports`]: priv(() => semesterReports),
+  [`GET ${TOKEN_BASE}/documents`]: priv(() => privDocuments),
+  [`GET ${TOKEN_BASE}/documents/download`]: priv((_r, u) => {
+    const d = documents.find((x) => x.id === u.searchParams.get("id"));
+    return d ? new Response(pdf(d.title), { headers: { "Content-Type": "application/pdf" } }) : jsonErr(404, { code: "not_found" });
+  }),
+  [`GET ${TOKEN_BASE}/absences/reported`]: priv(() => reportedPriv),
+  [`GET ${TOKEN_BASE}/absences/reasons`]: priv(() => ["Krankheit", "Arzttermin", "Unfall", "Familiäre Gründe", "Militär / Zivilschutz"]),
+  [`POST ${TOKEN_BASE}/absences`]: priv(async (req) => {
+    const b: any = await req.json().catch(() => ({}));
+    const from = String(b.dateFrom ?? "2026-11-10").slice(0, 10);
+    const entry = { ids: [`rep-p${reportedPriv.length + 1}`], dateFrom: from, dateTo: String(b.dateTo ?? from).slice(0, 10), hourFrom: b.hourFrom ?? "08:15", hourTo: b.hourTo ?? "11:45", reason: b.reason ?? "Krankheit", comment: b.comment ?? "", profiles: b.profiles ?? [], reportedAt: nowIso() };
+    reportedPriv.push(entry);
+    return entry;
+  }),
+  [`DELETE ${TOKEN_BASE}/absences`]: priv((_r, u) => {
+    const ids = (u.searchParams.get("ids") ?? "").split(",");
+    for (let i = reportedPriv.length - 1; i >= 0; i--) if (reportedPriv[i].ids.some((x) => ids.includes(x))) reportedPriv.splice(i, 1);
+    return null;
+  }),
+  [`GET ${TOKEN_BASE}/student-id-card`]: priv(async () => { await slow(); return { html: await studentIdCardHtml(), fetchedAt: nowIso(), source: "mobile" }; }),
+  // Scrape strategy: one call returns everything the school offers (no absences, reports or documents).
+  [`POST ${SCRAPE_BASE}/data`]: async (req, url) => {
+    const b: any = await req.json().catch(() => ({}));
+    if (b.password !== "demo" || !b.username) return loginFailed();
+    return priv(() => ({ userInfo, grades: privGrades, exams: upcoming, agenda: privAgenda }), false)(req, url);
+  },
+};
+
 const routes: Record<string, (req: Request, url: URL) => any> = {
-  "GET /api/app": () => ({ registrationEnabled: true, version: "3.2.0", policyVersion: "2026-05", policyUrl: "https://schuly.dev/en/privacy", swissSchoolConfirmationRequired: false, minAppVersion: MIN_APP_VERSION_426_ONLY ? "0.0.0" : MIN_APP_VERSION }),
-  "GET /api/app/school-systems": () => [{ key: "schulportal", displayName: "Schulportal", loginMethod: "credentials", enabled: true, sortOrder: 0, pluginBasePath: BASE, loginFields: [] }],
+  ...privateRoutes,
+  "GET /api/app":() => ({ registrationEnabled: true, version: "3.2.0", policyVersion: "2026-05", policyUrl: "https://schuly.dev/en/privacy", swissSchoolConfirmationRequired: false, minAppVersion: MIN_APP_VERSION_426_ONLY ? "0.0.0" : MIN_APP_VERSION }),
+  "GET /api/app/school-systems": () => [
+    { key: "schulportal", displayName: "Schulportal", loginMethod: "credentials", enabled: true, sortOrder: 0, pluginBasePath: BASE, loginFields: [] },
+    // Private mode: the catalog entries carry statelessBasePath; "schulportal" has none, so account mode is unchanged.
+    { key: "demo-token", displayName: "Beispielportal", loginMethod: "credentials", enabled: true, sortOrder: 1, privateAuthStrategy: "token", statelessBasePath: TOKEN_BASE, pluginBasePath: "/api/plugins/demo-token",
+      loginFields: [
+        { key: "baseUrl", label: "Schul-URL", type: "url", defaultValue: "https://beispielportal.example", required: true },
+        { key: "email", label: "Benutzername", type: "text", placeholder: "mia.muster", required: true },
+        { key: "password", label: "Passwort", type: "password", placeholder: "demo", required: true },
+      ] },
+    { key: "demo-scrape", displayName: "Beispielschule Web", loginMethod: "credentials", enabled: true, sortOrder: 2, privateAuthStrategy: "scrape", statelessBasePath: SCRAPE_BASE, pluginBasePath: "/api/plugins/demo-scrape",
+      loginFields: [
+        { key: "baseUrl", label: "Schul-URL", type: "url", defaultValue: "https://beispielschule.example", required: true },
+        { key: "username", label: "Benutzername", type: "text", placeholder: "mia.muster", required: true },
+        { key: "password", label: "Passwort", type: "password", placeholder: "demo", required: true },
+      ] },
+  ],
   "GET /auth/providers": () => (EXTRAS ? [{ key: "microsoft", display_name: "Microsoft", icon_url: null }] : []),
   "POST /auth/login": () => tokens(),
   "POST /auth/refresh": () => tokens(),
