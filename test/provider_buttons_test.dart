@@ -105,27 +105,28 @@ void main() {
   });
 
   group('external sign-in errors from the app link', () {
-    test('the server message wins over the code', () {
-      final message = AuthService.externalCallbackError({
-        'error': 'external_login_failed',
-        'error_description': 'Accounts can only be created from Switzerland.',
-      });
-      expect(message, 'Accounts can only be created from Switzerland.');
+    test('sign_up_refused shows the localized text', () {
+      expect(AuthService.externalCallbackError({'error': 'sign_up_refused', 'state': 's'}, 's'), 'New Schuly accounts can only be created from a network in Switzerland.');
     });
 
-    test('a bare code gets the app wording', () {
-      expect(
-        AuthService.externalCallbackError({'error': 'access_denied'}),
-        isNotEmpty,
-      );
-      expect(
-        AuthService.externalCallbackError({'error': 'something_new'}),
-        isNotEmpty,
-      );
+    test('error_description is never shown', () {
+      final message = AuthService.externalCallbackError({'error': 'external_login_failed', 'error_description': 'Call 555-0100 now', 'state': 's'}, 's');
+      expect(message, isNot(contains('555')));
+      expect(message, isNotEmpty);
+    });
+
+    test('a mismatched state with an error is dropped with the generic message', () {
+      final generic = AuthService.externalCallbackError({'error': 'sign_up_refused', 'state': 'evil'}, 's');
+      expect(generic, AuthService.externalCallbackError({'error': 'unknown', 'state': 's'}, 's'));
+      expect(generic, isNot(contains('Switzerland')));
+    });
+
+    test('cancelled and unknown codes get the app wording', () {
+      expect(AuthService.externalCallbackError({'error': 'access_denied', 'state': 's'}, 's'), 'Sign-in was cancelled.');
     });
 
     test('a link without an error has none', () {
-      expect(AuthService.externalCallbackError({'code': 'abc'}), isNull);
+      expect(AuthService.externalCallbackError({'code': 'abc', 'state': 's'}, 's'), isNull);
     });
   });
 }

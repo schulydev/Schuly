@@ -155,23 +155,22 @@ class AuthService {
     final t = deviceStrings();
     return {
       'access_denied': t.authExternalCancelled,
+      'sign_up_refused': t.authExternalSignUpRefused,
       'account_not_found': t.authExternalNoAccount,
       'account_exists': t.authExternalExists,
       'external_login_failed': t.authExternalFailed,
     };
   }
 
-  /// The message for an error the server sent back on the app link, or null when the link carries none. The
-  /// server's own words win (for example the refusal from a non-Swiss network); a bare code gets our wording.
+  /// The message for an error on the app link, or null when the link carries none. A link whose state is not ours is
+  /// dropped with the generic message, and only known codes are worded (never text from the URL).
   @visibleForTesting
-  static String? externalCallbackError(Map<String, String> query) {
+  static String? externalCallbackError(Map<String, String> query, String expectedState) {
+    final failed = _externalErrors['external_login_failed']!;
+    if (query['state'] != expectedState) return failed;
     final error = query['error'];
     if (error == null) return null;
-    for (final key in ['error_description', 'message']) {
-      final text = query[key]?.trim();
-      if (text != null && text.isNotEmpty) return text;
-    }
-    return _externalErrors[error] ?? _externalErrors['external_login_failed']!;
+    return _externalErrors[error] ?? failed;
   }
 
   static String get _callbackScheme => appFlavor == 'dev' ? 'schuly-dev' : 'schuly';
@@ -212,10 +211,10 @@ class AuthService {
     }
 
     final query = Uri.parse(result).queryParameters;
-    final error = externalCallbackError(query);
+    final error = externalCallbackError(query, state);
     if (error != null) throw AuthException(error);
     final code = query['code'];
-    if (code == null || query['state'] != state) throw AuthException(_externalErrors['external_login_failed']!);
+    if (code == null) throw AuthException(_externalErrors['external_login_failed']!);
 
     final response = await _post('/auth/external/exchange', {'code': code, 'codeVerifier': verifier});
     if (response.statusCode != 200) throw _refusal(response, _externalErrors['external_login_failed']!);

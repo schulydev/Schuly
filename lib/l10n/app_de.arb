@@ -411,6 +411,7 @@
   "authExternalCancelled": "Du hast die Anmeldung abgebrochen.",
   "authExternalNoAccount": "Noch kein Schuly-Konto nutzt diese Anmeldung. Erstelle zuerst ein Konto und verknüpfe sie dann im Web.",
   "authExternalExists": "Ein Konto mit dieser E-Mail existiert bereits. Melde dich mit deinem Passwort an und verknüpfe diesen Anbieter dann im Web.",
+  "authExternalSignUpRefused": "Neue Schuly-Konten können nur aus einem Netzwerk in der Schweiz erstellt werden.",
   "authExternalFailed": "Die Anmeldung mit diesem Anbieter hat nicht funktioniert. Versuche es erneut.",
   "updateNoPackage": "Dieses Release hat noch kein Android-Paket.",
   "updateDownloadFailed": "Der Download ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
