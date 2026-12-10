@@ -759,6 +759,18 @@
   "accountsSyncFailed": "Sync failed",
   "accountsSignIn": "Sign in",
   "accountsSignInAgain": "Sign in again",
+  "reauthBannerTitle": "Your school sign-in has expired",
+  "reauthBannerDetail": "Showing your last data. Sign in to {account} again to update it.",
+  "@reauthBannerDetail": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "serverChangeConfirmTitle": "Change the server?",
+  "serverChangeConfirmBody": "This signs you out and removes the schools, logins and saved data stored on this device.",
+  "serverChangeConfirm": "Change server",
   "accountsExpired": "Sign-in expired",
   "accountsError": "Something is wrong with this account.",
   "accountsProviderFailed": "Couldn't load {provider} accounts",

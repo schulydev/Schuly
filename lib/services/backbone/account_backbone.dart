@@ -6,8 +6,10 @@ import '../../domain/my_school.dart';
 import '../active_account_service.dart';
 import '../api_client.dart';
 import '../api_time.dart';
+import '../auth_service.dart';
 import '../linked_accounts_controller.dart';
 import '../linking_service.dart';
+import '../reauth_request.dart';
 import 'remote_target.dart';
 import 'school_backbone.dart';
 import 'school_bundle.dart';
@@ -75,6 +77,22 @@ class AccountBackbone extends SchoolBackbone {
 
     return SchoolBundle(me: mine, exams: exams, agenda: agenda, absences: absences, classes: classes, reports: reports, teachers: teachers, documents: documents);
   }
+
+  /// The server marks a linked account whose school login stopped working as expired (or in error and re-signable), and keeps
+  /// serving its last data meanwhile. The account feeding the active school comes first.
+  @override
+  Future<ReauthRequest?> reauthRequest(Object? fetchError, {LinkedAccountsController? accounts}) async {
+    final controller = accounts ?? LinkedAccountsController.instance;
+    await controller.reloadAccounts();
+    final needing = [for (final a in controller.accounts) if (!a.isProviderError && (a.status == LinkedAccountStatus.expired || (a.status == LinkedAccountStatus.error && a.canReauth)) && a.hasCapability(schoolDataCapability)) a];
+    if (needing.isEmpty) return null;
+    final activeAccountId = ActiveAccountService.instance.active?.pluginAccountId;
+    final account = needing.firstWhere((a) => a.id == activeAccountId, orElse: () => needing.first);
+    return ReauthRequest(providerId: account.providerId, accountId: account.id, title: account.title);
+  }
+
+  @override
+  Future<void> signOut() => AuthService.signOut();
 
   @override
   Future<List<int>> downloadDocument(String id) async {

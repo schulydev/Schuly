@@ -23,6 +23,7 @@ import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
 import 'dashboard_scope.dart';
 import '../linking/add_account_flow.dart';
+import '../linking/reauth_banner.dart';
 import '../linking/schools_accounts_screen.dart';
 import '../../services/linked_accounts_controller.dart';
 
@@ -66,6 +67,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    // The school data refreshes on return in both modes once it is old enough.
+    unawaited(SchoolDataService.instance.refreshOnResume());
     if (AppModeService.instance.isPrivate) return;
     final requested = ProfileRefreshRequests.pending.value;
     final stale = _lastClaimsRead == null ||
@@ -192,6 +195,13 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         if (!AppModeService.instance.isPrivate && LinkedAccountsController.instance.syncing) {
           body = Column(children: [
             const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0), child: SyncingBanner()),
+            Expanded(child: body),
+          ]);
+        }
+        final reauth = data.reauth;
+        if (reauth != null) {
+          body = Column(children: [
+            Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: ReauthBanner(request: reauth)),
             Expanded(child: body),
           ]);
         }

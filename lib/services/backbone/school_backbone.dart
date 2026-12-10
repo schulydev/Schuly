@@ -4,6 +4,7 @@ import '../../domain/my_school.dart';
 import '../app_mode_service.dart';
 import '../linked_accounts_controller.dart';
 import '../linking_service.dart';
+import '../reauth_request.dart';
 import 'account_backbone.dart';
 import 'private_backbone.dart';
 import 'remote_target.dart';
@@ -27,6 +28,14 @@ abstract class SchoolBackbone {
   /// Fetches every section. Throws when nothing could be fetched; a section that is unavailable is null in the bundle.
   /// Null when there is nothing to fetch for (no active school, no private account).
   Future<SchoolBundle?> fetch();
+
+  /// The linked account whose school login has to be entered again, or null while every login still works. [fetchError] is
+  /// what the latest [fetch] threw, if it did; account mode asks the server for its accounts' state instead.
+  Future<ReauthRequest?> reauthRequest(Object? fetchError, {LinkedAccountsController? accounts});
+
+  /// Ends the session of this mode. Called when the server changes: private mode forgets every school, login and
+  /// saved snapshot on the device; account mode signs out of Schuly.
+  Future<void> signOut();
 
   /// The bytes of one document.
   Future<List<int>> downloadDocument(String id);

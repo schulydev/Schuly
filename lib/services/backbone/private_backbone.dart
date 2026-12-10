@@ -3,7 +3,10 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../../domain/my_school.dart';
 import '../linked_accounts_controller.dart';
 import '../linking_service.dart';
+import '../private_linked_account_store.dart';
 import '../private_linking_api.dart';
+import '../reauth_request.dart';
+import '../school_data_service.dart';
 import '../private_account_store.dart';
 import '../private_data_adapter.dart';
 import '../scrape_proxy_client.dart';
@@ -65,6 +68,24 @@ class PrivateBackbone extends SchoolBackbone {
         reports: const [],
         documents: const [],
       );
+
+  /// A refused login (token mode: 401 even after the refresh and credential relogin failed; scrape: the credentials were
+  /// rejected) points at the active school's device-held account.
+  @override
+  Future<ReauthRequest?> reauthRequest(Object? fetchError, {LinkedAccountsController? accounts}) async {
+    if (!isSignInFailure(fetchError)) return null;
+    final account = await PrivateAccountStore.instance.load();
+    if (account == null) return null;
+    return ReauthRequest(providerId: account.systemKey, accountId: account.id, title: account.displayName);
+  }
+
+  /// Forgets every school, login and saved snapshot kept on this device.
+  @override
+  Future<void> signOut() async {
+    await PrivateLinkedAccountStore.instance.clear();
+    await PrivateAccountStore.instance.clear();
+    await SchoolDataService.instance.clearCache();
+  }
 
   @override
   Future<List<int>> downloadDocument(String id) async {

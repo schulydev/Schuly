@@ -9,6 +9,7 @@ import 'backbone/school_bundle.dart';
 import 'school_data_snapshot.dart';
 import 'student_id_card_service.dart';
 import 'private_account_store.dart';
+import 'reauth_request.dart';
 import 'toast_service.dart';
 
 class SchoolDataService extends ChangeNotifier {
@@ -28,6 +29,19 @@ class SchoolDataService extends ChangeNotifier {
   int _generation = 0;
   bool _hasLoaded = false;
   String? _snapshotKey;
+  ReauthRequest? _reauth;
+  DateTime? _lastSuccess;
+  DateTime? _lastAttempt;
+
+  /// How long after the last successful refresh a return to the foreground refreshes again.
+  Duration resumeThreshold = const Duration(minutes: 5);
+
+  /// The shortest time between two refreshes that a return to the foreground starts, so a failing refresh is not retried on every resume.
+  Duration resumeRetryGap = const Duration(seconds: 30);
+
+  /// Where the clock comes from; tests replace it.
+  @visibleForTesting
+  DateTime Function() clock = DateTime.now;
 
   SchoolUserDto? get me => _me;
   List<ExamDto> get exams => _exams;
@@ -40,6 +54,9 @@ class SchoolDataService extends ChangeNotifier {
   bool get loading => _loading;
   Object? get error => _error;
   bool get hasLoaded => _hasLoaded;
+
+  /// The account whose school login has to be entered again, or null. The data shown stays the last known state meanwhile.
+  ReauthRequest? get reauth => _reauth;
 
   /// Test-only: sets the data directly and notifies, as a finished refresh does.
   @visibleForTesting
@@ -111,6 +128,19 @@ class SchoolDataService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Refreshes after the app returned to the foreground, but only when the data is older than [resumeThreshold] and no refresh is
+  /// running or was just tried. Returns whether a refresh ran.
+  Future<bool> refreshOnResume() async {
+    if (_loading || _currentKey == null) return false;
+    final now = clock();
+    final last = _lastSuccess;
+    if (last != null && now.difference(last) < resumeThreshold) return false;
+    final attempt = _lastAttempt;
+    if (attempt != null && now.difference(attempt) < resumeRetryGap) return false;
+    await refresh();
+    return true;
+  }
+
   /// The one refresh path for both modes: asks the current [SchoolBackbone], keeps what it could not fetch, and only
   /// saves the snapshot when every section arrived.
   Future<void> refresh() async {
@@ -121,6 +151,7 @@ class SchoolDataService extends ChangeNotifier {
 
     _loading = true;
     _error = null;
+    _lastAttempt = clock();
     notifyListeners();
     try {
       final fetched = await Backbone.current.fetch();
@@ -132,6 +163,8 @@ class SchoolDataService extends ChangeNotifier {
       }
       final merged = fetched.mergedOnto(bundle);
       _apply(merged);
+      _lastSuccess = clock();
+      _reauth = await _reauthFor(null);
       // A partial answer is shown, but the last complete snapshot stays on disk for the next launch.
       if (merged.complete) {
         if (key != null) await SchoolDataSnapshotStore.instance.save(key, SchoolDataSnapshot(me: _me, exams: _exams, agenda: _agenda, absences: _absences, classes: _classes, reports: _reports, teachers: _teachers, documents: _documents));
@@ -142,12 +175,22 @@ class SchoolDataService extends ChangeNotifier {
     } catch (e) {
       if (gen != _generation) return;
       _error = e;
-      if (_me != null) ToastService.error('Could not refresh', e);
+      _reauth = await _reauthFor(e);
+      if (gen != _generation) return;
+      if (_me != null && _reauth == null) ToastService.error('Could not refresh', e);
     } finally {
       if (gen == _generation) {
         _loading = false;
         notifyListeners();
       }
+    }
+  }
+
+  Future<ReauthRequest?> _reauthFor(Object? error) async {
+    try {
+      return await Backbone.current.reauthRequest(error);
+    } catch (_) {
+      return _reauth;
     }
   }
 
@@ -176,6 +219,8 @@ class SchoolDataService extends ChangeNotifier {
     _documents = const [];
     _error = null;
     _hasLoaded = false;
+    _reauth = null;
+    _lastSuccess = null;
   }
 
   void clear() {

@@ -7,7 +7,7 @@ import '../../config/backend_config.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
 import '../../services/app_mode_service.dart';
-import '../../services/auth_service.dart';
+import '../../services/backbone/school_backbone.dart';
 import '../../services/private_account_store.dart';
 import '../../services/profile_refresh_requests.dart';
 import '../../services/school_data_service.dart';
@@ -204,12 +204,36 @@ class _ServerDialogState extends State<_ServerDialog> {
       setState(() => _busy = true);
     }
 
-    await AuthService.signOut();
+    final confirmed = await _confirmChange();
+    if (!mounted) return;
+    if (!confirmed) {
+      setState(() => _busy = false);
+      return;
+    }
+
+    await Backbone.current.signOut();
     await BackendConfig.setUrl(url);
     await PrivateAccountStore.instance.clear();
     await ActiveAccountService.instance.clear();
     SchoolDataService.instance.clear();
     if (mounted) Navigator.of(context).pop(true);
+  }
+
+  /// Changing the server signs out, which in private mode also removes what the device holds, so it is asked first.
+  Future<bool> _confirmChange() async {
+    final t = AppLocalizations.of(context)!;
+    final ok = await showSchulySheet<bool>(
+      context,
+      builder: (sheetCtx) => SchulySheet(
+        title: t.serverChangeConfirmTitle,
+        body: Text(t.serverChangeConfirmBody),
+        footer: SheetButtons(
+          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.cancel)),
+          right: FButton(style: blockButton(FButtonStyle.destructive), onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.serverChangeConfirm)),
+        ),
+      ),
+    );
+    return ok == true;
   }
 
   @override

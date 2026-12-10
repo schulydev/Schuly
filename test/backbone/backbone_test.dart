@@ -10,6 +10,7 @@ import 'package:schuly/services/backbone/school_bundle.dart';
 import 'package:schuly/services/linked_accounts_controller.dart';
 import 'package:schuly/services/linking_service.dart';
 import 'package:schuly/services/private_account_store.dart';
+import 'package:schuly/services/reauth_request.dart';
 import 'package:schuly/services/school_data_service.dart';
 import 'package:schuly/services/scrape_proxy_client.dart';
 import 'package:schuly/services/secure_store.dart';
@@ -47,6 +48,12 @@ class _FakeBackbone extends SchoolBackbone {
 
   @override
   Future<SchoolBundle?> fetch() async => answers.removeAt(0);
+
+  @override
+  Future<ReauthRequest?> reauthRequest(Object? fetchError, {LinkedAccountsController? accounts}) async => null;
+
+  @override
+  Future<void> signOut() async {}
 
   @override
   Future<List<int>> downloadDocument(String id) async => const [];
