@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../config/backend_config.dart';
+import 'rate_limit_retry.dart';
 import 'update/required_update_service.dart';
 
 Dio backendDio({Duration? connectTimeout, Duration? receiveTimeout, Duration? sendTimeout}) {
@@ -27,5 +28,6 @@ Dio backendDio({Duration? connectTimeout, Duration? receiveTimeout, Duration? se
       handler.next(e);
     },
   ));
+  dio.interceptors.add(RateLimitRetry(dio));
   return dio;
 }

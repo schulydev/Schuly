@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'rate_limit_retry.dart';
+
 /// A pending "confirm your email" step: the server mailed a code (or link) and
 /// answered with this instead of tokens.
 class EmailVerificationChallenge {
@@ -79,8 +81,8 @@ EmailCodeException mapEmailCodeError(int statusCode, String body, {String? retry
   } catch (_) {}
 
   if (statusCode == 429) {
-    final seconds = int.tryParse((retryAfterHeader ?? '').trim());
-    return EmailCodeException(EmailCodeErrorKind.rateLimited, retryAfter: seconds != null && seconds > 0 ? Duration(seconds: seconds) : _defaultRetryAfter, statusCode: statusCode);
+    final wait = parseRetryAfter(retryAfterHeader);
+    return EmailCodeException(EmailCodeErrorKind.rateLimited, retryAfter: wait != null && wait > Duration.zero ? wait : _defaultRetryAfter, statusCode: statusCode);
   }
   bool has(String code) => codes.any((c) => c.contains(code));
   final kind = has('invalid_code')
