@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../domain/school_system.dart';
 import '../../services/totp_vault.dart';
 import 'add_totp_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/ui/kit.dart';
 
 class TotpFieldPicker extends StatefulWidget {
   final TextEditingController controller;
@@ -88,7 +89,7 @@ class _TotpFieldPickerState extends State<TotpFieldPicker> {
         _select(action.entry);
       case _PickerKind.add:
         final added = await Navigator.of(context).push<TotpEntry>(
-          MaterialPageRoute(builder: (_) => const AddTotpScreen()),
+          SchulyRoute(builder: (_) => const AddTotpScreen()),
         );
         if (added == null || !mounted) return;
         await _load();

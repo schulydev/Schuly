@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ui/core/theme/schuly_theme.dart';
 
+export 'package:flutter/material.dart' show ThemeMode;
+
 /// Light, dark or system, and the accent colour. Both are kept per device.
 class ThemeService extends ChangeNotifier {
   ThemeService._();

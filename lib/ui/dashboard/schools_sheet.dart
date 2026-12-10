@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -62,7 +61,7 @@ class _SchoolsSheet extends StatelessWidget {
   void _manage(BuildContext context) {
     Navigator.of(context).pop();
     TabRequests.request(DashboardTab.account);
-    parentNavigator.push(MaterialPageRoute(builder: (_) => const SchoolsAccountsScreen()));
+    parentNavigator.push(SchulyRoute(builder: (_) => const SchoolsAccountsScreen()));
   }
 
   @override

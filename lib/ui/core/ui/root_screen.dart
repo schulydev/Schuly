@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -221,7 +221,7 @@ class _RootScreenState extends State<RootScreen> {
   Future<void> _signIn({bool register = false}) async {
     setState(() => _busy = true);
     try {
-      final signedIn = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => SignInScreen(register: register)));
+      final signedIn = await Navigator.of(context).push<bool>(SchulyRoute(builder: (_) => SignInScreen(register: register)));
       if (signedIn == true) await _refresh();
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -5,11 +5,13 @@ import '../theme/schuly_theme.dart';
 
 /// Opens a bottom sheet in the mockup's style: grab handle, title with an optional line below and a "Done" (or other)
 /// action on the right in the accent, a scrolling body and an optional footer above the home indicator.
-Future<T?> showSchulySheet<T>(BuildContext context, {required WidgetBuilder builder, bool useRootNavigator = true}) => showFSheet<T>(
+Future<T?> showSchulySheet<T>(BuildContext context, {required WidgetBuilder builder, bool useRootNavigator = true, bool dismissible = true}) => showFSheet<T>(
       context: context,
       side: FLayout.btt,
       mainAxisMaxRatio: null,
       useRootNavigator: useRootNavigator,
+      barrierDismissible: dismissible,
+      draggable: dismissible,
       builder: builder,
     );
 

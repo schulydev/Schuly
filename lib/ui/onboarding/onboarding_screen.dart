@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -84,9 +84,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return true;
     }
     final raw = _urlCtrl.text.trim();
-    final uri = Uri.tryParse(raw);
-    final valid = raw.isNotEmpty && uri != null && (uri.isScheme('http') || uri.isScheme('https')) && uri.host.isNotEmpty;
-    if (!valid) {
+    if (!BackendConfig.isValidUrl(raw)) {
       setState(() {
         _serverError = t.serverInvalidUrlExample;
         _serverOk = null;
@@ -455,14 +453,7 @@ class _ModeCard extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
-  const _ModeCard({
-    required this.icon,
-    required this.title,
-    required this.body,
-    this.tag,
-    this.selected = false,
-    this.onTap,
-  });
+  const _ModeCard({required this.icon, required this.title, required this.body, this.tag, this.selected = false, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -470,81 +461,77 @@ class _ModeCard extends StatelessWidget {
     final typography = context.theme.typography;
     final radius = BorderRadius.circular(14);
 
-    return Material(
-      color: selected ? colors.primary.withValues(alpha: 0.08) : colors.secondary,
-      borderRadius: radius,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border.all(
-              color: selected ? colors.primary : colors.border,
-              width: selected ? 2 : 1,
-            ),
+    return FTappable(
+      onPress: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        decoration: BoxDecoration(
+          color: selected ? colors.primary.withValues(alpha: 0.08) : colors.secondary,
+          borderRadius: radius,
+          border: Border.all(
+            color: selected ? colors.primary : colors.border,
+            width: selected ? 2 : 1,
           ),
-          child: Stack(
-            children: [
-              Positioned(
-                top: 0,
-                right: 0,
-                child: selected
-                    ? Icon(FIcons.circleCheck, size: 22, color: colors.primary)
-                    : Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: colors.border, width: 2),
-                        ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              right: 0,
+              child: selected
+                  ? Icon(FIcons.circleCheck, size: 22, color: colors.primary)
+                  : Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.border, width: 2),
                       ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 30, color: colors.primary),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      children: [
-                        Text(
-                          title,
-                          style: typography.base.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        if (tag != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: colors.primary,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              tag!,
-                              style: typography.xs.copyWith(
-                                color: colors.primaryForeground,
-                                fontWeight: FontWeight.w600,
-                              ),
+                    ),
+            ),
+            SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 30, color: colors.primary),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Text(
+                        title,
+                        style: typography.base.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      if (tag != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: colors.primary,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            tag!,
+                            style: typography.xs.copyWith(
+                              color: colors.primaryForeground,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      body,
-                      textAlign: TextAlign.center,
-                      style: typography.sm.copyWith(color: colors.mutedForeground),
-                    ),
-                  ],
-                ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    body,
+                    textAlign: TextAlign.center,
+                    style: typography.sm.copyWith(color: colors.mutedForeground),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

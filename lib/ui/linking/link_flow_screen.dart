@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show MaterialPageRoute, SelectableText;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,6 +9,7 @@ import '../../services/linking_service.dart';
 import 'capture_browser_screen.dart';
 import 'link_step_view.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/ui/kit.dart';
 
 /// What a finished link flow reports back.
 class LinkResult {
@@ -33,7 +33,7 @@ class LinkFlowScreen extends StatefulWidget {
 
   /// Pushes the flow and resolves with its result.
   static Future<LinkResult?> open(BuildContext context, {required String providerId, String? flowId, String? reauthAccountId, String? title, LinkedAccountsController? controller}) {
-    return Navigator.of(context).push<LinkResult>(MaterialPageRoute(builder: (_) => LinkFlowScreen(providerId: providerId, flowId: flowId, reauthAccountId: reauthAccountId, title: title, controller: controller)));
+    return Navigator.of(context).push<LinkResult>(SchulyRoute(builder: (_) => LinkFlowScreen(providerId: providerId, flowId: flowId, reauthAccountId: reauthAccountId, title: title, controller: controller)));
   }
 
   @override
@@ -165,7 +165,7 @@ class _LinkFlowScreenState extends State<LinkFlowScreen> {
     final redirect = s?.step.redirect;
     if (s == null || redirect == null || !mounted) return;
     if (redirect.capture) {
-      final result = await Navigator.of(context).push<CaptureResult>(MaterialPageRoute(
+      final result = await Navigator.of(context).push<CaptureResult>(SchulyRoute(
         builder: (_) => CaptureBrowserScreen(url: redirect.url, callbackPrefix: redirect.callbackPrefix, cookieDomains: redirect.captureCookieDomains, title: s.step.title ?? widget.title ?? AppLocalizations.of(context)!.signIn),
       ));
       if (result == null || !mounted) return;
@@ -193,7 +193,7 @@ class _LinkFlowScreenState extends State<LinkFlowScreen> {
       child: s == null
           ? (_error != null
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, spacing: 16, children: [
-                  SelectableText(_error!, textAlign: TextAlign.center, style: TextStyle(color: context.theme.colors.destructive)),
+                  SelectableLabel(_error!, textAlign: TextAlign.center, style: TextStyle(color: context.theme.colors.destructive)),
                   FButton(onPress: _close, child: Text(AppLocalizations.of(context)!.close)),
                 ]))
               : const Center(child: FCircularProgress()))

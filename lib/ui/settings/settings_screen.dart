@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show MaterialPageRoute, showLicensePage, ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -67,7 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: Text(t.accountsTitle),
               subtitle: Text(t.settingsAccountsDetail),
               suffix: chevron(),
-              onPress: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SchoolsAccountsScreen())),
+              onPress: () => Navigator.of(context).push(SchulyRoute(builder: (_) => const SchoolsAccountsScreen())),
             ),
           ],
         ),
@@ -93,7 +92,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             FTile(
               title: Text(t.settingsLicences),
               suffix: chevron(),
-              onPress: () => showLicensePage(context: context, applicationName: t.appTitle),
+              onPress: () => openLicensePage(context, t.appTitle),
             ),
           ],
         ),
@@ -160,24 +159,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _openServerDialog() async {
-    final changed = await showFDialog<bool>(
-      context: context,
-      builder: (ctx, style, animation) => _ServerDialog(animation: animation),
-    );
+    final changed = await showSchulySheet<bool>(context, builder: (_) => const _ServerSheet());
     if (changed != true || !mounted) return;
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 }
 
-class _ServerDialog extends StatefulWidget {
-  final Animation<double> animation;
-  const _ServerDialog({required this.animation});
+class _ServerSheet extends StatefulWidget {
+  const _ServerSheet();
 
   @override
-  State<_ServerDialog> createState() => _ServerDialogState();
+  State<_ServerSheet> createState() => _ServerSheetState();
 }
 
-class _ServerDialogState extends State<_ServerDialog> {
+class _ServerSheetState extends State<_ServerSheet> {
   bool _custom = BackendConfig.isCustom;
   late final _urlCtrl =
       TextEditingController(text: BackendConfig.isCustom ? BackendConfig.url : '');
@@ -201,12 +196,7 @@ class _ServerDialogState extends State<_ServerDialog> {
     String? url; // null = hosted
     if (_custom) {
       final raw = _urlCtrl.text.trim();
-      final uri = Uri.tryParse(raw);
-      final valid = raw.isNotEmpty &&
-          uri != null &&
-          (uri.isScheme('http') || uri.isScheme('https')) &&
-          uri.host.isNotEmpty;
-      if (!valid) {
+      if (!BackendConfig.isValidUrl(raw)) {
         setState(() => _error = AppLocalizations.of(context)!.serverInvalidUrl);
         return;
       }
@@ -303,9 +293,8 @@ class _ServerDialogState extends State<_ServerDialog> {
       );
     }
 
-    return FDialog(
-      animation: widget.animation,
-      title: Text(t.settingsBackend),
+    return SchulySheet(
+      title: t.settingsBackend,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -342,17 +331,10 @@ class _ServerDialogState extends State<_ServerDialog> {
               style: typography.xs.copyWith(color: colors.mutedForeground)),
         ],
       ),
-      actions: [
-        FButton(
-          style: FButtonStyle.outline(),
-          onPress: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(t.cancel),
-        ),
-        FButton(
-          onPress: _busy ? null : _save,
-          child: Text(_busy ? t.serverChecking : t.save),
-        ),
-      ],
+      footer: SheetButtons(
+        left: FButton(style: blockButton(FButtonStyle.outline), onPress: _busy ? null : () => Navigator.of(context).pop(false), child: Text(t.cancel)),
+        right: FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _save, child: Text(_busy ? t.serverChecking : t.save)),
+      ),
     );
   }
 }

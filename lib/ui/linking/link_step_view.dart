@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart' show SelectableText;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -11,6 +10,7 @@ import '../../services/linking_service.dart';
 import '../authenticator/totp_field_picker.dart';
 import '../widgets/suggestion_picker.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/ui/kit.dart';
 
 /// Renders one [LinkStep] with Forui widgets. It owns no network state: the flow screen hands it
 /// the step and reacts to the callbacks.
@@ -49,7 +49,7 @@ class LinkStepView extends StatelessWidget {
         children: [
           if (step.description != null && step.kind != LinkStepKind.error) Text(step.description!, style: typography.sm.copyWith(color: colors.mutedForeground)),
           body,
-          if (message != null && step.kind != LinkStepKind.error) SelectableText(message, style: typography.sm.copyWith(color: colors.destructive)),
+          if (message != null && step.kind != LinkStepKind.error) SelectableLabel(message, style: typography.sm.copyWith(color: colors.destructive)),
           if (step.kind != LinkStepKind.error && step.kind != LinkStepKind.done)
             for (final action in step.actions) FButton(style: FButtonStyle.secondary(), onPress: busy ? null : () => onAction(action.id), child: Text(action.label)),
         ],
@@ -387,7 +387,7 @@ class _ErrorStep extends StatelessWidget {
       spacing: 16,
       children: [
         Icon(FIcons.circleAlert, size: 40, color: colors.destructive),
-        SelectableText(step.error ?? step.description ?? AppLocalizations.of(context)!.errSomethingWrong, textAlign: TextAlign.center, style: context.theme.typography.base),
+        SelectableLabel(step.error ?? step.description ?? AppLocalizations.of(context)!.errSomethingWrong, textAlign: TextAlign.center, style: context.theme.typography.base),
         FButton(onPress: onClose, child: Text(AppLocalizations.of(context)!.close)),
       ],
     );

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,6 +10,7 @@ import '../../services/totp_service.dart';
 import '../../services/totp_vault.dart';
 import 'add_totp_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/ui/kit.dart';
 
 class _Row {
   final String? id;
@@ -76,7 +77,7 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
 
   Future<void> _add() async {
     final added = await Navigator.of(context).push<TotpEntry>(
-      MaterialPageRoute(builder: (_) => const AddTotpScreen()),
+      SchulyRoute(builder: (_) => const AddTotpScreen()),
     );
     if (added != null) await _load();
   }
@@ -262,11 +263,14 @@ class _CodeCard extends StatelessWidget {
               const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: fraction,
-                  minHeight: 4,
-                  backgroundColor: colors.muted,
-                  valueColor: AlwaysStoppedAnimation(accent),
+                child: FDeterminateProgress(
+                  value: fraction.clamp(0.0, 1.0).toDouble(),
+                  style: (s) => s.copyWith(
+                    constraints: const BoxConstraints.tightFor(height: 4),
+                    trackDecoration: BoxDecoration(color: colors.muted),
+                    fillDecoration: BoxDecoration(color: accent),
+                    motion: (m) => m.copyWith(duration: Duration.zero),
+                  ),
                 ),
               ),
             ],

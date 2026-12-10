@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import '../../services/active_account_service.dart';
 import '../../services/linked_accounts_controller.dart';
 import '../../services/linking_service.dart';
+import '../core/ui/sheet.dart';
 import 'link_flow_screen.dart';
 import 'provider_icon.dart';
 import '../../l10n/app_localizations.dart';
@@ -44,11 +45,11 @@ Future<LinkResult?> startProviderFlow(BuildContext context, LinkProvider provide
 }
 
 Future<LinkProvider?> pickProvider(BuildContext context, List<LinkProvider> providers) {
-  return showFDialog<LinkProvider>(
-    context: context,
-    builder: (ctx, style, animation) => FDialog(
-      animation: animation,
-      title: Text(AppLocalizations.of(ctx)!.addAccountTitle),
+  return showSchulySheet<LinkProvider>(
+    context,
+    builder: (ctx) => SchulySheet(
+      title: AppLocalizations.of(ctx)!.addAccountTitle,
+      action: AppLocalizations.of(ctx)!.cancel,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,17 +65,16 @@ Future<LinkProvider?> pickProvider(BuildContext context, List<LinkProvider> prov
             ),
         ],
       ),
-      actions: [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx)!.cancel))],
     ),
   );
 }
 
 Future<String?> _pickFlow(BuildContext context, LinkProvider provider) {
-  return showFDialog<String>(
-    context: context,
-    builder: (ctx, style, animation) => FDialog(
-      animation: animation,
-      title: Text(provider.displayName),
+  return showSchulySheet<String>(
+    context,
+    builder: (ctx) => SchulySheet(
+      title: provider.displayName,
+      action: AppLocalizations.of(ctx)!.cancel,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,7 +89,6 @@ Future<String?> _pickFlow(BuildContext context, LinkProvider provider) {
             ),
         ],
       ),
-      actions: [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx)!.cancel))],
     ),
   );
 }
