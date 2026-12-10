@@ -37,28 +37,36 @@ widgets where Forui has nothing (timeline, week lanes, grade dot line, ID card).
 
 ## App modes (account vs private)
 
-The app runs in one of two modes, chosen at the gate (`AppModeService`):
+One app, two **backbones**. The mode is chosen first in onboarding ("Schuly account" or "Private mode"; the server URL is a collapsed
+"Advanced" option on that screen) and changed later in Settings > Mode, which signs out through `Backbone.current.signOut()` after a
+confirm `SchulySheet`. Everything above the backbone is the same: same screens, same add-school flow, same data model.
 
-- **Account mode** - native sign-in against the Schuly server (`AuthService`, `/auth/*`) via `ApiClient`; data lives server-side
-  and the backend syncs it. The normal flow.
-- **Private / secure mode** - **no Schuly login**. Credentials live only in
-  the device keystore (`PrivateAccountStore`); data is fetched live from the backend's
-  **anonymous** stateless proxy endpoints with **clean `Dio`** clients
-  (`TokenProxyClient`, `ScrapeProxyClient`) and never persisted server-side.
+- **Account backbone** (`AccountBackbone`) - native sign-in against the Schuly server (`AuthService`, `/auth/*`) via `ApiClient`; schools
+  are linked through the generic `/api/linking` flow (`LinkedAccountsController`); data lives server-side and the backend syncs it.
+- **Private backbone** (`PrivateBackbone`) - **no Schuly login**. Credentials live only in the device keystore (`PrivateAccountStore`,
+  several schools plus the active one; `PrivateLinkedAccountStore`); data is fetched live from the backend's **anonymous** stateless proxy
+  endpoints with **clean `Dio`** clients (`TokenProxyClient`, `ScrapeProxyClient`) and never persisted server-side. Nothing is stored on the server.
 
-Both modes render the system picker + login forms from the backend catalog
-(`GET /api/app/school-systems`) - systems, login fields, and stateless endpoint
-paths are **never hardcoded** in the client. Private mode links schools through the same flow and screens as account mode:
-`PrivateLinkingApi` (a `LinkingApi` behind `Backbone.current.linking`) builds the providers and steps from the catalog and branches on
-`privateAuthStrategy` (`token` / `scrape`). `PrivateAccountStore` holds several schools and the active one.
+`Backbone.current` (`lib/services/backbone/school_backbone.dart`) is the only seam. A `SchoolBackbone` provides: `capabilities`, `linking`
+(a `LinkingApi`), `fetch()` (a `SchoolBundle`), `reauthRequest()`, `signOut()`, `downloadDocument()`, `absenceTarget()`, `idCardTarget()`.
 
-Account mode links accounts through the generic `/api/linking` flow (`LinkedAccountsController`, `LinkFlowScreen`): providers, steps and capabilities come from the server, and no provider is named in the app.
+- **Capabilities** (`BackboneCapability`: push, crossDeviceSync, serverAccount, accountConsole, profilePicture, accountDeletion, dataExport,
+  outlookCalendar, documents, teachers, reports, absences) drive what shows. Screens and non-backbone services never check the app mode:
+  they ask `Backbone.current.can(BackboneCapability.x)` and show the same screen with the feature absent.
+- **Unified linking**: both modes link schools through `runAddAccountFlow` / `LinkFlowScreen`. `PrivateLinkingApi` builds the providers and
+  steps from the backend catalog (`GET /api/app/school-systems`) and branches on `privateAuthStrategy` (`token` / `scrape`). No school
+  system is hardcoded; provider names come from the catalog or `LinkedAccountsController.providerName`.
+- **Data**: `SchoolDataService.refresh()` is the one refresh path; it merges a partial `SchoolBundle` onto what it holds. A null section was
+  unavailable this time; a section in `SchoolBundle.notOffered` is empty by design (the school system does not offer it, e.g. absences for
+  a scrape school), and the screen says "Not offered by your school" instead of "no absences". Never name a system to decide this.
+- **Reauth**: when a school login is refused, `Backbone.reauthRequest()` points at the account and the dashboard shows a banner that
+  reopens the same link flow for it (private: from the keystore credentials).
+- **Privacy notice**: resolved in `RootScreen` before the dashboard mounts, in both modes (recorded on the server in account mode, on the
+  device in private mode).
 
-Screens and non-backbone services never check the app mode: they ask `Backbone.current.can(BackboneCapability.x)` and show the same
-screen with the feature absent. Only `lib/main.dart`, `root_screen.dart` and `lib/services/backbone/` may import `app_mode_service.dart`
-(`test/guard/architecture_guard_test.dart` enforces it, and keeps Material imports from growing). Provider names always come from the
-catalog or the linking provider list (`LinkedAccountsController.providerName`), and every user-facing string is localized (de + en);
-code without a `BuildContext` uses `deviceStrings()`.
+Guard tests (`test/guard/architecture_guard_test.dart`): only `lib/main.dart`, `lib/ui/core/ui/root_screen.dart` and `lib/services/backbone/*`
+may import `app_mode_service.dart`; no new file may import Material or build a Material widget. Every user-facing string is localized
+(de + en); code without a `BuildContext` uses `deviceStrings()`.
 
 See `docs/architecture-modes.md` for the full diagram.
 

@@ -20,6 +20,7 @@ import 'accent_wheel.dart';
 import 'settings_card.dart';
 import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/root_screen.dart';
 import '../core/ui/sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -67,6 +68,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: Text(t.settingsAccountsDetail),
               suffix: chevron(),
               onPress: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SchoolsAccountsScreen())),
+            ),
+          ],
+        ),
+        SettingsCard(
+          title: t.settingsMode,
+          children: [
+            FTile(
+              title: Text(backbone.can(BackboneCapability.serverAccount) ? t.settingsModeAccount : t.settingsModePrivate),
+              suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _switchMode, child: Text(t.settingsChange)),
+              onPress: _switchMode,
             ),
           ],
         ),
@@ -125,6 +136,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (choice == null) return;
     final changed = choice ? await uploadProfilePicture(t) : await removeProfilePicture(t);
     if (changed) ProfileRefreshRequests.request();
+  }
+
+  /// Leaving a mode signs out of it, which in private mode also removes what the device holds, so it is asked first.
+  Future<void> _switchMode() async {
+    final t = AppLocalizations.of(context)!;
+    final toPrivate = Backbone.current.can(BackboneCapability.serverAccount);
+    final navigator = Navigator.of(context);
+    final ok = await showSchulySheet<bool>(
+      context,
+      builder: (sheetCtx) => SchulySheet(
+        title: toPrivate ? t.modeSwitchToPrivateTitle : t.modeSwitchToAccountTitle,
+        body: Text(toPrivate ? t.modeSwitchToPrivateBody : t.modeSwitchToAccountBody),
+        footer: SheetButtons(
+          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.cancel)),
+          right: FButton(style: blockButton(FButtonStyle.destructive), onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.modeSwitchConfirm)),
+        ),
+      ),
+    );
+    if (ok != true) return;
+    await switchAppMode();
+    navigator.popUntil((route) => route.isFirst);
   }
 
   Future<void> _openServerDialog() async {

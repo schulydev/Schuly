@@ -7,11 +7,11 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/active_account_service.dart';
 import '../../../services/app_mode_service.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/backbone/school_backbone.dart';
 import '../../../services/linked_accounts_controller.dart';
 import '../../../services/onboarding_service.dart';
 import '../../../services/privacy_notice_service.dart';
 import '../../../services/private_account_store.dart';
-import '../../../services/private_linked_account_store.dart';
 import '../../../services/push_service.dart';
 import '../../../services/school_data_service.dart';
 import '../../../services/secure_store.dart';
@@ -26,28 +26,31 @@ import '../../privacy/privacy_notice_screen.dart';
 import '../../update/check_for_updates.dart';
 import '../../../utils/device_strings.dart';
 
-/// Full sign-out: clears tokens, the active school, cached school data, and
-/// any on-disk private-mode credentials, then drops the app back to account
-/// mode. Shared by the sign-out action and account deletion.
-Future<void> signOutAndClear() async {
+/// Full sign-out through the current backbone: clears the session, the active school, cached school data, and
+/// any on-device private-mode credentials. Private mode drops back to account mode afterwards, unless [switchTo]
+/// names the mode to continue in. Shared by the sign-out action, account deletion and the mode switch.
+Future<void> signOutAndClear({AppMode? switchTo}) async {
   if (AppModeService.instance.isPrivate) {
-    await PrivateAccountStore.instance.clear();
-    await PrivateLinkedAccountStore.instance.clear();
+    await Backbone.current.signOut();
     await ActiveAccountService.instance.clear();
     LinkedAccountsController.instance.clear();
     await PrivacyNoticeService.clearDeviceRecord();
-    await AppModeService.instance.setMode(AppMode.account);
+    await AppModeService.instance.setMode(switchTo ?? AppMode.account);
   } else {
     // Delete the device on the backend before signing out, while the access
     // token is still valid.
     await PushService.instance.onSignOut();
-    await AuthService.signOut();
+    await Backbone.current.signOut();
     await ActiveAccountService.instance.clear();
     LinkedAccountsController.instance.clear();
+    if (switchTo != null) await AppModeService.instance.setMode(switchTo);
   }
   SchoolDataService.instance.clear();
   await SchoolDataService.instance.clearCache();
 }
+
+/// Signs out of the current mode and continues in the other one. The settings screen confirms first.
+Future<void> switchAppMode() => signOutAndClear(switchTo: AppModeService.instance.isPrivate ? AppMode.account : AppMode.private);
 
 class RootScreen extends StatefulWidget {
   const RootScreen({super.key});
@@ -55,6 +58,9 @@ class RootScreen extends StatefulWidget {
   /// The longest the startup session check may take. After that the app shows
   /// the sign-in screen instead of a spinner, whatever is still pending.
   static Duration bootstrapTimeout = const Duration(seconds: 15);
+
+  /// The longest the privacy notice check may hold the dashboard back. After that the app starts, as a failed check asks nothing.
+  static Duration noticeTimeout = const Duration(seconds: 6);
 
   @override
   State<RootScreen> createState() => _RootScreenState();
@@ -115,20 +121,18 @@ class _RootScreenState extends State<RootScreen> {
       ready = false;
       SecureStore.wasReset.value = true;
     }
+    // The notice is resolved before the dashboard can mount, in both modes, so nothing flashes behind it.
+    final open = ready ? await _pendingNotice() : null;
     if (!mounted) return;
     // Say it once: the next sign-out is an ordinary one.
     final lostSession = !ready && SecureStore.wasReset.value;
     SecureStore.wasReset.value = false;
     setState(() {
       _ready = ready;
+      _openNotice = open;
       _notice = lostSession ? deviceStrings().toastSessionExpiredBody : null;
     });
     if (ready && !AppModeService.instance.isPrivate) unawaited(_announceSignedIn());
-    if (ready) {
-      unawaited(_checkPrivacyNotice());
-    } else if (_openNotice != null) {
-      setState(() => _openNotice = null);
-    }
   }
 
   /// Reads only the device: no network call decides whether the app starts.
@@ -150,9 +154,14 @@ class _RootScreenState extends State<RootScreen> {
     return signedIn;
   }
 
-  Future<void> _checkPrivacyNotice() async {
-    final open = await PrivacyNoticeService.instance.pending();
-    if (mounted) setState(() => _openNotice = open);
+  /// The notice still to confirm, or null. Bounded by [RootScreen.noticeTimeout] so a slow server cannot keep anyone from their data.
+  Future<PrivacyNoticeInfo?> _pendingNotice() async {
+    try {
+      return await PrivacyNoticeService.instance.pending().timeout(RootScreen.noticeTimeout);
+    } catch (e) {
+      debugPrint('RootScreen: privacy notice check skipped ($e)');
+      return null;
+    }
   }
 
   Future<void> _announceSignedIn() async {

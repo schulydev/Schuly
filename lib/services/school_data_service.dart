@@ -24,6 +24,7 @@ class SchoolDataService extends ChangeNotifier {
   List<SemesterReportDto> _reports = const [];
   List<TeacherDto> _teachers = const [];
   List<StudentDocumentDto> _documents = const [];
+  Set<BundleSection> _notOffered = const {};
   bool _loading = false;
   Object? _error;
   int _generation = 0;
@@ -51,6 +52,9 @@ class SchoolDataService extends ChangeNotifier {
   List<SemesterReportDto> get reports => _reports;
   List<TeacherDto> get teachers => _teachers;
   List<StudentDocumentDto> get documents => _documents;
+  /// Whether the school system leaves [section] out by design, so an empty list means "not offered" rather than "nothing yet".
+  bool notOffered(BundleSection section) => _notOffered.contains(section);
+
   bool get loading => _loading;
   Object? get error => _error;
   bool get hasLoaded => _hasLoaded;
@@ -60,12 +64,13 @@ class SchoolDataService extends ChangeNotifier {
 
   /// Test-only: sets the data directly and notifies, as a finished refresh does.
   @visibleForTesting
-  void setForTest({SchoolUserDto? me, List<ExamDto> exams = const [], List<AgendaEntryDto> agenda = const [], List<AbsenceDto> absences = const [], List<ClassDto> classes = const []}) {
+  void setForTest({SchoolUserDto? me, List<ExamDto> exams = const [], List<AgendaEntryDto> agenda = const [], List<AbsenceDto> absences = const [], List<ClassDto> classes = const [], Set<BundleSection> notOffered = const {}}) {
     _me = me;
     _exams = exams;
     _agenda = agenda;
     _absences = absences;
     _classes = classes;
+    _notOffered = notOffered;
     _hasLoaded = true;
     notifyListeners();
   }
@@ -207,6 +212,7 @@ class SchoolDataService extends ChangeNotifier {
     _reports = b.reports ?? _reports;
     _teachers = b.teachers ?? _teachers;
     _documents = b.documents ?? _documents;
+    _notOffered = b.notOffered;
   }
 
   void _resetData() {
@@ -218,6 +224,7 @@ class SchoolDataService extends ChangeNotifier {
     _reports = const [];
     _teachers = const [];
     _documents = const [];
+    _notOffered = const {};
     _error = null;
     _hasLoaded = false;
     _reauth = null;

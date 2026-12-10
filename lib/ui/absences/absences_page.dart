@@ -11,6 +11,7 @@ import '../../services/api_client.dart';
 import '../../services/api_error.dart';
 import '../../services/api_time.dart';
 import '../../services/reported_absences.dart';
+import '../../services/backbone/school_bundle.dart';
 import '../../services/school_data_service.dart';
 import '../../services/toast_service.dart';
 import '../core/dates.dart';
@@ -64,6 +65,7 @@ class _AbsencesPageState extends State<AbsencesPage> {
     final dates = Dates(context);
     final svc = SchoolDataService.instance;
     final reported = _reports.reported;
+    final notOffered = svc.notOffered(BundleSection.absences);
     final all = svc.absences.toList()..sort((a, b) => b.from.compareTo(a.from));
 
     final periods = periodsFor(all.map((a) => semesterKey(a.from.toLocal())));
@@ -114,7 +116,7 @@ class _AbsencesPageState extends State<AbsencesPage> {
     }
     flush();
 
-    final canReport = _reports.target != null || svc.me != null;
+    final canReport = !notOffered && (_reports.target != null || svc.me != null);
 
     return Stack(
       children: [
@@ -149,15 +151,21 @@ class _AbsencesPageState extends State<AbsencesPage> {
                   ),
                 ),
             ],
-            Padding(
-              padding: const EdgeInsets.only(top: 20),
-              child: Segmented<_Filter>(
-                value: _filter,
-                onChange: (f) => setState(() => _filter = f),
-                segments: [(_Filter.all, t.absenceFilterAll), (_Filter.absences, t.absenceFilterAbsences), (_Filter.delays, t.absenceFilterDelays)],
+            if (!notOffered)
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: Segmented<_Filter>(
+                  value: _filter,
+                  onChange: (f) => setState(() => _filter = f),
+                  segments: [(_Filter.all, t.absenceFilterAll), (_Filter.absences, t.absenceFilterAbsences), (_Filter.delays, t.absenceFilterDelays)],
+                ),
               ),
-            ),
-            if (absences.isEmpty) EmptyNote(t.absencesEmpty) else ...rows,
+            if (notOffered)
+              EmptyNote(t.absencesNotOffered, detail: t.absencesNotOfferedDetail)
+            else if (absences.isEmpty)
+              EmptyNote(t.absencesEmpty)
+            else
+              ...rows,
           ],
         ),
         if (canReport)

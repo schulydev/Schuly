@@ -56,7 +56,7 @@ class PrivateBackbone extends SchoolBackbone {
     );
   }
 
-  /// The scrape answer has no absences, reports or documents; those are empty, as the school gives none.
+  /// The scrape answer has no absences, reports or documents; those are empty and marked as not offered.
   @visibleForTesting
   static SchoolBundle fromScrape(ScrapeData d) => SchoolBundle(
         me: PrivateDataAdapter.schoolUser(d.userInfo, d.grades, const [], d.exams),
@@ -67,6 +67,7 @@ class PrivateBackbone extends SchoolBackbone {
         teachers: PrivateDataAdapter.teachers(d.agenda),
         reports: const [],
         documents: const [],
+        notOffered: const {BundleSection.absences, BundleSection.reports, BundleSection.documents},
       );
 
   /// A refused login (token mode: 401 even after the refresh and credential relogin failed; scrape: the credentials were

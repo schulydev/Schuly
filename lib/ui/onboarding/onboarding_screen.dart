@@ -7,12 +7,13 @@ import '../../services/privacy_notice_service.dart';
 
 import '../../config/backend_config.dart';
 
-/// First-run onboarding: three intro slides, then a server step (hosted vs
-/// self-hosted), then the Account-vs-Private mode choice. Forui has no carousel
-/// widget, so the swipe is a plain [PageView]; everything else is Forui.
+/// First-run onboarding: three intro slides, then the Account-vs-Private mode
+/// choice. The server (hosted vs self-hosted) is an "Advanced" option on that
+/// last page, collapsed by default. Forui has no carousel widget, so the swipe is
+/// a plain [PageView]; everything else is Forui.
 ///
 /// All selection state lives here so a single bottom "Next" button drives every
-/// page: intro -> next, server -> validate + next, mode -> commit.
+/// page: intro -> next, mode -> check the server if one was chosen, then commit.
 class OnboardingScreen extends StatefulWidget {
   final Future<void> Function() onChooseAccount;
   final Future<void> Function() onChoosePrivate;
@@ -32,14 +33,14 @@ enum _Server { hosted, custom }
 enum _Mode { account, private }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const _pageCount = 5;
-  static const _serverPage = 3;
-  static const _modePage = 4;
+  static const _pageCount = 4;
+  static const _modePage = 3;
 
   final _controller = PageController();
   final _urlCtrl = TextEditingController();
   int _page = 0;
 
+  bool _advancedOpen = false;
   _Server _server = _Server.hosted;
   String? _serverError;
   String? _serverOk;
@@ -74,33 +75,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         curve: Curves.easeOut,
       );
 
-  Future<void> _confirmServer() async {
-    if (_probing) return;
+  /// Applies the server chosen under Advanced. Without opening it the server stays as it is. False when the address is not usable.
+  Future<bool> _applyServer() async {
+    if (!_advancedOpen) return true;
+    final t = AppLocalizations.of(context)!;
     if (_server == _Server.hosted) {
       await BackendConfig.setUrl(null);
-      _next();
-      return;
+      return true;
     }
     final raw = _urlCtrl.text.trim();
     final uri = Uri.tryParse(raw);
-    final valid = raw.isNotEmpty &&
-        uri != null &&
-        (uri.isScheme('http') || uri.isScheme('https')) &&
-        uri.host.isNotEmpty;
+    final valid = raw.isNotEmpty && uri != null && (uri.isScheme('http') || uri.isScheme('https')) && uri.host.isNotEmpty;
     if (!valid) {
       setState(() {
-        _serverError =
-            AppLocalizations.of(context)!.serverInvalidUrlExample;
+        _serverError = t.serverInvalidUrlExample;
         _serverOk = null;
       });
-      return;
+      return false;
     }
     if (BackendConfig.isInsecure(raw)) {
       setState(() {
         _serverError = null;
         _serverOk = null;
       });
-      return;
+      return false;
     }
     setState(() {
       _probing = true;
@@ -108,31 +106,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _serverOk = null;
     });
     final version = await BackendConfig.probe(raw);
-    if (!mounted) return;
+    if (!mounted) return false;
     if (version == null) {
       setState(() {
         _probing = false;
-        _serverError = AppLocalizations.of(context)!.serverUnreachableCheck;
+        _serverError = t.serverUnreachableCheck;
       });
-      return;
+      return false;
     }
     await BackendConfig.setUrl(raw);
-    if (!mounted) return;
+    if (!mounted) return false;
     setState(() {
       _probing = false;
-      _serverOk = AppLocalizations.of(context)!.onbServerConnected(version);
+      _serverOk = t.onbServerConnected(version);
     });
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (mounted) _next();
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    return mounted;
   }
 
   Future<void> _commitMode() async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await (_mode == _Mode.account
-          ? widget.onChooseAccount()
-          : widget.onChoosePrivate());
+      if (!await _applyServer()) return;
+      await (_mode == _Mode.account ? widget.onChooseAccount() : widget.onChoosePrivate());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -140,22 +137,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   String get _buttonLabel {
     final t = AppLocalizations.of(context)!;
-    if (_page == _serverPage && _probing) return t.serverChecking;
+    if (_probing) return t.serverChecking;
     if (_page == _modePage && _busy) return t.onbPleaseWait;
     return t.onbNext;
   }
 
   VoidCallback? get _buttonAction {
     if (_probing || _busy) return null;
-    if (_page == _serverPage) return _confirmServer;
     if (_page == _modePage) return _commitMode;
     return _next;
   }
-
-  // Block swiping past the server page until a self-hosted URL is verified;
-  // the Next button still advances (it probes first).
-  bool get _serverLocked =>
-      _page == _serverPage && _server == _Server.custom && _serverOk == null;
 
   @override
   Widget build(BuildContext context) {
@@ -170,9 +161,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Expanded(
               child: PageView(
                 controller: _controller,
-                physics: _serverLocked
-                    ? const NeverScrollableScrollPhysics()
-                    : null,
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
                   _IntroPage(
@@ -190,20 +178,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     title: t.onbProgressTitle,
                     body: t.onbProgressBody,
                   ),
-                  _ServerPage(
-                    selected: _server,
+                  _ModeChoicePage(
+                    selected: _mode,
+                    onSelect: (m) => setState(() => _mode = m),
+                    advancedOpen: _advancedOpen,
+                    onToggleAdvanced: () => setState(() => _advancedOpen = !_advancedOpen),
+                    server: _server,
                     urlController: _urlCtrl,
-                    error: _serverError,
-                    okMessage: _serverOk,
-                    onSelect: (s) => setState(() {
+                    serverError: _serverError,
+                    serverOk: _serverOk,
+                    onSelectServer: (s) => setState(() {
                       _server = s;
                       _serverError = null;
                       _serverOk = null;
                     }),
-                  ),
-                  _ModeChoicePage(
-                    selected: _mode,
-                    onSelect: (m) => setState(() => _mode = m),
                   ),
                 ],
               ),
@@ -310,111 +298,28 @@ class _IntroPage extends StatelessWidget {
   }
 }
 
-class _ServerPage extends StatelessWidget {
-  final _Server selected;
-  final TextEditingController urlController;
-  final String? error;
-  final String? okMessage;
-  final ValueChanged<_Server> onSelect;
-
-  const _ServerPage({
-    required this.selected,
-    required this.urlController,
-    required this.error,
-    required this.okMessage,
-    required this.onSelect,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.theme.colors;
-    final typography = context.theme.typography;
-    final t = AppLocalizations.of(context)!;
-
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight - 32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                t.onbWhichServer,
-                textAlign: TextAlign.center,
-                style: typography.xl2
-                    .copyWith(fontWeight: FontWeight.w700, height: 1.1),
-              ),
-              const SizedBox(height: 28),
-              _ModeCard(
-                icon: FIcons.cloud,
-                title: t.serverCloud,
-                tag: t.onbRecommended,
-                body: t.onbCloudBody,
-                selected: selected == _Server.hosted,
-                onTap: () => onSelect(_Server.hosted),
-              ),
-              const SizedBox(height: 14),
-              _ModeCard(
-                icon: FIcons.server,
-                title: t.serverSelfHosted,
-                body: t.onbSelfHostedBody,
-                selected: selected == _Server.custom,
-                onTap: () => onSelect(_Server.custom),
-              ),
-              if (selected == _Server.custom) ...[
-                const SizedBox(height: 14),
-                FTextField(
-                  control: FTextFieldControl.managed(controller: urlController),
-                  label: Text(t.serverUrl),
-                  hint: 'https://schuly.example.com',
-                  autocorrect: false,
-                ),
-                if (BackendConfig.isInsecure(urlController.text)) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    t.serverHttps,
-                    textAlign: TextAlign.center,
-                    style: typography.xs.copyWith(color: colors.destructive),
-                  ),
-                ],
-              ],
-              if (error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  error!,
-                  textAlign: TextAlign.center,
-                  style: typography.sm.copyWith(color: colors.error),
-                ),
-              ],
-              if (okMessage != null) ...[
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(FIcons.circleCheck, size: 16, color: colors.primary),
-                    const SizedBox(width: 6),
-                    Text(
-                      okMessage!,
-                      style: typography.sm.copyWith(color: colors.primary),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ModeChoicePage extends StatelessWidget {
   final _Mode selected;
   final ValueChanged<_Mode> onSelect;
+  final bool advancedOpen;
+  final VoidCallback onToggleAdvanced;
+  final _Server server;
+  final TextEditingController urlController;
+  final String? serverError;
+  final String? serverOk;
+  final ValueChanged<_Server> onSelectServer;
 
-  const _ModeChoicePage({required this.selected, required this.onSelect});
+  const _ModeChoicePage({
+    required this.selected,
+    required this.onSelect,
+    required this.advancedOpen,
+    required this.onToggleAdvanced,
+    required this.server,
+    required this.urlController,
+    required this.serverError,
+    required this.serverOk,
+    required this.onSelectServer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -478,6 +383,62 @@ class _ModeChoicePage extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: typography.xs.copyWith(color: colors.mutedForeground),
               ),
+              const SizedBox(height: 8),
+              Align(
+                child: FButton(
+                  style: FButtonStyle.ghost(),
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: onToggleAdvanced,
+                  suffix: Icon(advancedOpen ? FIcons.chevronUp : FIcons.chevronDown),
+                  child: Text(t.onbAdvanced),
+                ),
+              ),
+              if (advancedOpen) ...[
+                const SizedBox(height: 8),
+                _ModeCard(
+                  icon: FIcons.cloud,
+                  title: t.serverCloud,
+                  body: t.onbCloudBody,
+                  selected: server == _Server.hosted,
+                  onTap: () => onSelectServer(_Server.hosted),
+                ),
+                const SizedBox(height: 14),
+                _ModeCard(
+                  icon: FIcons.server,
+                  title: t.serverSelfHosted,
+                  body: t.onbSelfHostedBody,
+                  selected: server == _Server.custom,
+                  onTap: () => onSelectServer(_Server.custom),
+                ),
+                if (server == _Server.custom) ...[
+                  const SizedBox(height: 14),
+                  FTextField(
+                    control: FTextFieldControl.managed(controller: urlController),
+                    label: Text(t.serverUrl),
+                    hint: 'https://schuly.example.com',
+                    autocorrect: false,
+                  ),
+                  if (BackendConfig.isInsecure(urlController.text)) ...[
+                    const SizedBox(height: 8),
+                    Text(t.serverHttps, textAlign: TextAlign.center, style: typography.xs.copyWith(color: colors.destructive)),
+                  ],
+                ],
+                if (serverError != null) ...[
+                  const SizedBox(height: 12),
+                  Text(serverError!, textAlign: TextAlign.center, style: typography.sm.copyWith(color: colors.error)),
+                ],
+                if (serverOk != null) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(FIcons.circleCheck, size: 16, color: colors.primary),
+                      const SizedBox(width: 6),
+                      Text(serverOk!, style: typography.sm.copyWith(color: colors.primary)),
+                    ],
+                  ),
+                ],
+              ],
             ],
           ),
         ),
