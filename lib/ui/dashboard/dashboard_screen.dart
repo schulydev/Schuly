@@ -8,7 +8,6 @@ import '../../config/backend_config.dart';
 import '../../services/active_account_service.dart';
 import '../../services/api_client.dart';
 import '../../services/app_mode_service.dart';
-import '../../services/private_account_store.dart';
 import '../../services/profile_refresh_requests.dart';
 import '../../services/school_data_service.dart';
 import '../absences/absences_page.dart';
@@ -108,7 +107,14 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
   String? _lastSchoolId;
   void _onActiveChanged() {
-    final id = ActiveAccountService.instance.active?.id;
+    final active = ActiveAccountService.instance.active;
+    if (AppModeService.instance.isPrivate && mounted && _privateTitle != active?.name) {
+      setState(() {
+        _userName = active?.name;
+        _privateTitle = active?.name;
+      });
+    }
+    final id = active?.id;
     if (id != _lastSchoolId) {
       _lastSchoolId = id;
       SchoolDataService.instance.refresh();
@@ -117,11 +123,13 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
   Future<void> _bootstrap() async {
     if (AppModeService.instance.isPrivate) {
-      final account = await PrivateAccountStore.instance.load();
+      unawaited(LinkedAccountsController.instance.load());
+      await ActiveAccountService.instance.refresh();
+      final active = ActiveAccountService.instance.active;
       if (mounted) {
         setState(() {
-          _userName = account?.displayName;
-          _privateTitle = account?.displayName;
+          _userName = active?.name;
+          _privateTitle = active?.name;
         });
       }
       await SchoolDataService.instance.refresh();

@@ -3,7 +3,6 @@ import 'package:forui/forui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
-import '../../services/app_mode_service.dart';
 import 'schools_sheet.dart';
 
 /// What every tab needs from the dashboard: the Schuly account's name, email and picture, the private-mode title and
@@ -34,8 +33,7 @@ class SchoolHeader extends StatelessWidget {
     return ListenableBuilder(
       listenable: ActiveAccountService.instance,
       builder: (context, _) {
-        final isPrivate = AppModeService.instance.isPrivate;
-        final name = isPrivate ? DashboardScope.maybeOf(context)?.privateTitle : ActiveAccountService.instance.active?.name;
+        final name = ActiveAccountService.instance.active?.name;
         return SizedBox(
           height: 48,
           child: Align(

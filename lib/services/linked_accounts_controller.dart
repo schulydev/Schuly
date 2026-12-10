@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import 'active_account_service.dart';
+import 'backbone/school_backbone.dart';
 import 'linking_service.dart';
 import 'school_data_service.dart';
 
@@ -18,17 +19,20 @@ const absenceReportingCapability = 'absence_reporting';
 /// documents) are invalidated and reloaded straight away instead of at the next app start.
 class LinkedAccountsController extends ChangeNotifier with WidgetsBindingObserver {
   LinkedAccountsController({LinkingApi? api, Future<void> Function()? refreshDependents, Future<void> Function()? clearCaches, this.pollInterval = const Duration(seconds: 3), this.pollLimit = const Duration(minutes: 3)})
-      : api = api ?? HttpLinkingApi(),
+      : _api = api,
         _refreshDependents = refreshDependents ?? _defaultRefreshDependents,
         _clearCaches = clearCaches ?? SchoolDataService.instance.clearCache;
 
   static final LinkedAccountsController instance = LinkedAccountsController();
 
-  final LinkingApi api;
+  final LinkingApi? _api;
   final Future<void> Function() _refreshDependents;
   final Future<void> Function() _clearCaches;
   final Duration pollInterval;
   final Duration pollLimit;
+
+  /// The linking surface of the current app mode, unless one was injected.
+  LinkingApi get api => _api ?? Backbone.current.linking;
 
   List<LinkProvider> _providers = const [];
   List<LinkedAccount> _accounts = const [];

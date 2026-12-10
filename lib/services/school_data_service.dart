@@ -8,6 +8,7 @@ import 'backbone/school_backbone.dart';
 import 'backbone/school_bundle.dart';
 import 'school_data_snapshot.dart';
 import 'student_id_card_service.dart';
+import 'private_account_store.dart';
 import 'toast_service.dart';
 
 class SchoolDataService extends ChangeNotifier {
@@ -72,9 +73,9 @@ class SchoolDataService extends ChangeNotifier {
   }
 
   String? get _currentKey {
-    if (AppModeService.instance.isPrivate) return 'private';
     final id = ActiveAccountService.instance.active?.id;
-    return id == null ? null : 'account.$id';
+    if (id == null) return null;
+    return AppModeService.instance.isPrivate ? 'private.$id' : 'account.$id';
   }
 
   /// Loads the last successful snapshot from disk so the first frame shows real
@@ -84,7 +85,9 @@ class SchoolDataService extends ChangeNotifier {
     if (_hasLoaded) return;
     String? key;
     if (AppModeService.instance.isPrivate) {
-      key = 'private';
+      final id = await PrivateAccountStore.instance.activeId();
+      if (id == null) return;
+      key = 'private.$id';
     } else {
       final id = await ActiveAccountService.persistedActiveId();
       if (id == null) return;

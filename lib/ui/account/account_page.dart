@@ -300,14 +300,13 @@ class _AccountPageState extends State<AccountPage> {
         FTileGroup(
           divider: FItemDivider.full,
           children: [
-            if (!isPrivate)
-              FTile(
-                title: Text(t.accountsTitle),
-                subtitle: _accountsStatus(t),
-                details: linkedCount == 0 ? null : Text('$linkedCount'),
-                suffix: chevron(),
-                onPress: () => _push(const SchoolsAccountsScreen()),
-              ),
+            FTile(
+              title: Text(t.accountsTitle),
+              subtitle: _accountsStatus(t),
+              details: linkedCount == 0 ? null : Text('$linkedCount'),
+              suffix: chevron(),
+              onPress: () => _push(const SchoolsAccountsScreen()),
+            ),
             FTile(
               title: Text(t.authenticatorTitle),
               details: _codes == null || _codes == 0 ? null : Text(t.authenticatorCodes(_codes!)),

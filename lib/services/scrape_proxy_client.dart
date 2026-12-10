@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../domain/private_data.dart';
 import 'backend_dio.dart';
@@ -22,13 +23,13 @@ class ScrapeData {
 /// the data; nothing is stored server-side. The system's stateless route comes
 /// from the catalog.
 class ScrapeProxyClient {
-  ScrapeProxyClient._();
+  ScrapeProxyClient._() : _dio = backendDio(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 90));
   static final ScrapeProxyClient instance = ScrapeProxyClient._();
 
-  final Dio _dio = backendDio(
-    connectTimeout: const Duration(seconds: 10),
-    receiveTimeout: const Duration(seconds: 90),
-  );
+  @visibleForTesting
+  ScrapeProxyClient.withDio(this._dio);
+
+  final Dio _dio;
 
   Future<ScrapeData> data(PrivateAccount account) async {
     final res = await _dio.post<Map<String, dynamic>>(

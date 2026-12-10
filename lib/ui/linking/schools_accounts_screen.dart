@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
+import '../../services/app_mode_service.dart';
 import '../../services/api_client.dart';
 import '../../services/linked_accounts_controller.dart';
 import '../../services/linking_service.dart';
@@ -189,7 +190,7 @@ class _SchoolsAccountsScreenState extends State<SchoolsAccountsScreen> {
               ),
             ],
             if (_c.loaded && groups.isEmpty) EmptyNote(t.accountsEmpty),
-            Padding(padding: const EdgeInsets.only(top: 12), child: Text(t.accountsNote, style: typography.xs.copyWith(color: colors.mutedForeground))),
+            Padding(padding: const EdgeInsets.only(top: 12), child: Text(AppModeService.instance.isPrivate ? t.accountsNotePrivate : t.accountsNote, style: typography.xs.copyWith(color: colors.mutedForeground))),
           ],
         );
       },

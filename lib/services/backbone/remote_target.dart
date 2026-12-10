@@ -13,7 +13,7 @@ class RemoteTarget {
   RemoteTarget.private(PrivateAccount account)
       : root = account.statelessBasePath,
         privateAccount = account,
-        cacheKey = 'private:${account.baseUrl}';
+        cacheKey = 'private:${account.id.isEmpty ? account.baseUrl : account.id}';
 
   /// Path every feature route hangs off, relative to the backend.
   final String root;

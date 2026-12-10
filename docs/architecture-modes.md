@@ -39,10 +39,11 @@ Both modes show the privacy notice once, and again when `Privacy:PolicyVersion` 
 
 - The app writes the school login to the device keystore. The login leaves the device only when the
   app sends it to the school system through the backend's anonymous proxy endpoints.
-- The connect screen is generic. It renders the login fields the catalog lists for your school and
-  follows the catalog's `privateAuthStrategy`:
+- Connecting a school uses the same screens as account mode (Schools & accounts, add, switch, remove). The device builds the
+  steps from the login fields the catalog lists for your school and follows the catalog's `privateAuthStrategy`:
   - `token`: a headless login creates a bearer token and a refreshable session.
   - `scrape`: the app sends the credentials again on each fetch.
+- You can keep several schools on the device and switch between them; the active one feeds the app.
 - If your school uses a one-time code, the app stores its seed with the login. The **Authenticator**
   screen generates codes on the device.
 - When a session expires, the app reconnects from the keystore without asking you to sign in.

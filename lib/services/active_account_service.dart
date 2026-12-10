@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/school_system.dart';
 import '../domain/my_school.dart';
 import 'api_client.dart';
+import 'app_mode_service.dart';
+import 'private_account_store.dart';
 import 'school_systems_service.dart';
 
 class ActiveAccountService extends ChangeNotifier {
@@ -46,11 +48,26 @@ class ActiveAccountService extends ChangeNotifier {
     return _schools.first;
   }
 
+  /// Private mode: the school connections kept on this device, the active one being the store's.
+  Future<void> _refreshPrivate() async {
+    final store = PrivateAccountStore.instance;
+    final accounts = await store.list();
+    _schools = [
+      for (final a in accounts)
+        MySchool(id: a.id, name: a.displayName, email: a.username, provider: a.systemKey, pluginAccountId: a.id, schoolSystemKey: a.systemKey),
+    ];
+    _activeId = await store.activeId();
+  }
+
   Future<void> refresh() async {
     _loading = true;
     _error = null;
     notifyListeners();
     try {
+      if (AppModeService.instance.isPrivate) {
+        await _refreshPrivate();
+        return;
+      }
       final api = ApiClient.instance.api;
       final res = await api.getSchoolsApi().apiSchoolsMySchoolsGet();
       final data = res.data;
@@ -140,8 +157,12 @@ class ActiveAccountService extends ChangeNotifier {
   Future<void> setActive(String id) async {
     if (_activeId == id) return;
     _activeId = id;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_activeIdKey, id);
+    if (AppModeService.instance.isPrivate) {
+      await PrivateAccountStore.instance.setActive(id);
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_activeIdKey, id);
+    }
     notifyListeners();
   }
 
