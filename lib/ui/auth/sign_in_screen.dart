@@ -7,8 +7,7 @@ import 'package:forui/forui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/auth_service.dart';
 import '../update/check_for_updates.dart';
-import '../linking/provider_icon.dart';
-import '../widgets/remote_icon.dart';
+import 'provider_buttons.dart';
 import '../privacy/privacy_notice_screen.dart';
 import '../../utils/device_strings.dart';
 
@@ -388,18 +387,11 @@ class _SignInScreenState extends State<SignInScreen> {
                     child: _busy ? const SizedBox(width: 16, height: 16, child: FCircularProgress()) : Text(_action),
                   ),
                   if (_step == _Step.signIn) ...[
-                    for (final provider in _providers)
-
-                      FButton(
-                        style: FButtonStyle.outline(),
-                        onPress: _busy ? null : () => _signInWith(provider),
-                        // A bundled logo first: before sign-in there is no token to fetch one with.
-                        prefix: hasBundledLogo(provider.key) ? ProviderIcon(id: provider.key, size: 18) : (provider.iconUrl == null ? null : RemoteIcon(provider.iconUrl!, size: 18)),
-                        child: Text(t.signInContinueWith(provider.displayName)),
-                      ),
+                    if (_providers.isNotEmpty) ProviderButtons(providers: _providers, busy: _busy, onSelect: _signInWith),
                     FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.forgot), child: Text(t.signInForgotLink)),
                     FButton(style: FButtonStyle.outline(), onPress: () => _go(_Step.register), child: Text(t.signInCreateLink)),
                   ],
+                  if (_step == _Step.register && _providers.isNotEmpty) ProviderButtons(providers: _providers, busy: _busy, onSelect: _signInWith),
                   if (_step == _Step.register) const PrivacyNoticeText(),
                   if (_step == _Step.register) FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.signIn), child: Text(t.signInHaveAccount)),
                   if (_step == _Step.signIn || _step == _Step.register) const CheckForUpdatesLink(),

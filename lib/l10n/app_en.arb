@@ -1047,9 +1047,10 @@
   "authCodeRejected": "That code didn't work. Wait for the next code in your app and enter that one.",
   "authNameTaken": "That username or email is already taken.",
   "authTryAgainLater": "That did not work. Try again in a moment.",
-  "authExternalCancelled": "You cancelled the sign-in.",
+  "authExternalCancelled": "Sign-in was cancelled.",
   "authExternalNoAccount": "No Schuly account uses that sign-in yet. Create an account first, then link it on the web.",
   "authExternalExists": "An account with that email already exists. Sign in with your password, then link this provider on the web.",
+  "authExternalSignUpRefused": "New Schuly accounts can only be created from a network in Switzerland.",
   "authExternalFailed": "Signing in with that provider did not work. Try again.",
   "updateNoPackage": "This release has no Android package yet.",
   "updateDownloadFailed": "The download failed. Check your connection and try again.",
@@ -1121,6 +1122,8 @@
   "signInRecoveryCode": "Recovery code",
   "signInAuthCode": "Authentication code",
   "signInRemember": "Remember this device for 30 days",
+  "signInContinueWithApple": "Continue with Apple",
+  "signInMoreOptions": "More sign-in options",
   "signInContinueWith": "Continue with {provider}",
   "@signInContinueWith": {
     "placeholders": {
