@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:schuly/l10n/app_localizations.dart';
+import 'package:schuly/services/backbone/remote_target.dart';
 import 'package:schuly/services/student_id_card_service.dart';
 import 'package:schuly/ui/account/student_id_page.dart';
 import 'package:schuly/ui/core/theme/schuly_theme.dart';
@@ -26,7 +27,7 @@ class _FakeScreen extends StudentIdScreen {
   Future<void> leave({required bool wasAwake}) async => left++;
 }
 
-const _target = StudentIdCardTarget.account(path: '/api/plugins/schulware/accounts/a1/student-id-card', accountId: 'a1');
+const _target = RemoteTarget.account(basePath: '/api/plugins/schulware/accounts', accountId: 'a1');
 const _fallback = StudentId(firstName: 'Max', lastName: 'Muster', schoolName: 'Fake School');
 
 Map<String, dynamic> _body(String html, String at) => {'html': html, 'fetchedAt': at, 'source': 'mobile'};

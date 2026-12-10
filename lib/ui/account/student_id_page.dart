@@ -15,6 +15,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
 import '../../services/app_mode_service.dart';
+import '../../services/backbone/remote_target.dart';
 import '../../services/student_id_card_service.dart';
 import '../core/dates.dart';
 import '../core/theme/schuly_theme.dart';
@@ -121,7 +122,7 @@ class StudentIdPage extends StatefulWidget {
   final StudentIdCardService? service;
 
   /// Where the card comes from; resolved from the app mode and the active school when not given.
-  final StudentIdCardTarget? target;
+  final RemoteTarget? target;
   final StudentIdScreen screen;
 
   /// Draws the card HTML; the WebView by default (widget tests have no platform WebView).
@@ -135,7 +136,7 @@ class _StudentIdPageState extends State<StudentIdPage> {
   StudentIdCardService get _service =>
       widget.service ?? StudentIdCardService.instance;
 
-  StudentIdCardTarget? _target;
+  RemoteTarget? _target;
   StudentIdCard? _card;
   StudentIdCardFailure? _failure;
   bool _loading = true;

@@ -1,25 +1,18 @@
-import 'package:built_collection/built_collection.dart';
-import 'package:dio/dio.dart' show Response;
 import 'package:flutter/foundation.dart';
 import 'package:schuly_api/schuly_api.dart';
 
 import 'active_account_service.dart';
-import 'api_client.dart';
 import 'api_time.dart';
 import 'app_mode_service.dart';
-import 'private_account_store.dart';
-import 'private_data_adapter.dart';
+import 'backbone/school_backbone.dart';
+import 'backbone/school_bundle.dart';
 import 'school_data_snapshot.dart';
-import 'scrape_proxy_client.dart';
 import 'student_id_card_service.dart';
 import 'toast_service.dart';
-import 'token_proxy_client.dart';
 
 class SchoolDataService extends ChangeNotifier {
   SchoolDataService._();
   static final SchoolDataService instance = SchoolDataService._();
-
-  static const _handled = <String, dynamic>{ApiClient.handlesErrors: true};
 
   SchoolUserDto? _me;
   List<ExamDto> _exams = const [];
@@ -66,8 +59,6 @@ class SchoolDataService extends ChangeNotifier {
     }
     return out;
   }
-
-  SchulyApi get _api => ApiClient.instance.api;
 
   Map<String, GradeDto> get myGradesByExam {
     final out = <String, GradeDto>{};
@@ -117,163 +108,30 @@ class SchoolDataService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The one refresh path for both modes: asks the current [SchoolBackbone], keeps what it could not fetch, and only
+  /// saves the snapshot when every section arrived.
   Future<void> refresh() async {
     final gen = ++_generation;
     final key = _currentKey;
     if (_snapshotKey != null && _snapshotKey != key) _resetData();
     _snapshotKey = key;
 
-    if (AppModeService.instance.isPrivate) {
-      await _refreshPrivate(gen);
-      return;
-    }
-
-    final schoolId = ActiveAccountService.instance.active?.id;
-    if (schoolId == null) {
-      _resetData();
-      _hasLoaded = true;
-      notifyListeners();
-      return;
-    }
-
     _loading = true;
     _error = null;
     notifyListeners();
     try {
-      final me = await _api.getAuthApi().apiAuthMeGet(extra: _handled);
-      final appUserId = me.data?.id;
-      SchoolUserDto? mine;
-      if (appUserId != null) {
-        final users = await _api
-            .getSchoolUsersApi()
-            .apiSchoolUsersGet(extra: _handled);
-        mine = (users.data ?? BuiltList<SchoolUserDto>())
-            .where((u) => u.schoolId == schoolId)
-            .cast<SchoolUserDto?>()
-            .firstWhere((_) => true, orElse: () => null);
-      }
-
-      final myClassIds = {
-        for (final c in (mine?.classes ?? const <UserClassDto>[])) c.classId,
-      };
-      final meId = mine?.id;
-
-      final responses = await Future.wait<Response<dynamic>>([
-        _api.getExamsApi().apiExamsGet(extra: _handled),
-        _api.getAgendasApi().apiAgendasGet(extra: _handled),
-        _api.getAbsencesApi().apiAbsencesGet(extra: _handled),
-        _api.getClassApi().apiClassGet(extra: _handled),
-        _api.getSemesterReportsApi().apiSemesterReportsGet(extra: _handled),
-        _api.getTeachersApi().apiTeachersGet(extra: _handled),
-        _api.getStudentDocumentsApi().apiDocumentsGet(extra: _handled),
-      ]);
-
-      final exams = ((responses[0].data as BuiltList<ExamDto>?) ?? BuiltList<ExamDto>())
-          .where((e) => e.schoolId == schoolId)
-          .toList(growable: false);
-
-      final agenda = ApiTime.agenda(((responses[1].data as BuiltList<AgendaEntryDto>?) ?? BuiltList<AgendaEntryDto>())
-          .where((a) =>
-              (meId != null && a.schoolUserId == meId) ||
-              a.entryType == AgendaEntryType.holiday ||
-              myClassIds.isEmpty ||
-              myClassIds.contains(a.classId)));
-
-      final absences = ApiTime.absences(((responses[2].data as BuiltList<AbsenceDto>?) ?? BuiltList<AbsenceDto>())
-          .where((a) => a.schoolId == schoolId));
-
-      final classes = ApiTime.classes(((responses[3].data as BuiltList<ClassDto>?) ?? BuiltList<ClassDto>())
-          .where((c) => c.schoolId == schoolId));
-
-      final reports = ((responses[4].data as BuiltList<SemesterReportDto>?) ?? BuiltList<SemesterReportDto>())
-          .where((r) => meId == null || r.schoolUserId == meId)
-          .toList(growable: false);
-
-      final teachers = ((responses[5].data as BuiltList<TeacherDto>?) ?? BuiltList<TeacherDto>())
-          .where((t) => t.schoolId == schoolId)
-          .toList(growable: false);
-
-      final documents = ApiTime.documents(((responses[6].data as BuiltList<StudentDocumentDto>?) ?? BuiltList<StudentDocumentDto>())
-          .where((d) => meId == null || d.schoolUserId == meId));
-
+      final fetched = await Backbone.current.fetch();
       if (gen != _generation) return;
-      _me = mine;
-      _exams = exams;
-      _agenda = agenda;
-      _absences = absences;
-      _classes = classes;
-      _reports = reports;
-      _teachers = teachers;
-      _documents = documents;
-      if (key != null) {
-        await SchoolDataSnapshotStore.instance.save(
-            key,
-            SchoolDataSnapshot(me: _me, exams: _exams, agenda: _agenda, absences: _absences, classes: _classes, reports: _reports, teachers: _teachers, documents: _documents));
+      if (fetched == null) {
+        _resetData();
+        _hasLoaded = true;
+        return;
       }
-      _hasLoaded = true;
-    } catch (e) {
-      if (gen != _generation) return;
-      _error = e;
-      if (_me != null) ToastService.error('Could not refresh', e);
-    } finally {
-      if (gen == _generation) {
-        _loading = false;
-        notifyListeners();
-      }
-    }
-  }
-
-  Future<void> _refreshPrivate(int gen) async {
-    final account = await PrivateAccountStore.instance.load();
-    if (account == null) {
-      _resetData();
-      _hasLoaded = true;
-      _snapshotKey = null;
-      notifyListeners();
-      return;
-    }
-
-    _loading = true;
-    _error = null;
-    notifyListeners();
-    try {
-      SchoolUserDto? mine;
-      List<ExamDto> exams;
-      List<AbsenceDto> absences;
-      List<AgendaEntryDto> agenda;
-      List<ClassDto> classes;
-      var complete = true;
-      if (account.accessToken != null) {
-        final d = await TokenProxyClient.instance.fetchAll(account);
-        complete = d.failedSections == 0;
-        mine = PrivateDataAdapter.schoolUser(d.userInfo, d.grades, d.absences, d.exams);
-        exams = PrivateDataAdapter.exams(d.exams, d.grades);
-        absences = PrivateDataAdapter.absencesList(d.absences);
-        agenda = PrivateDataAdapter.agenda(d.agenda, exams: d.exams, grades: d.grades);
-        classes = PrivateDataAdapter.classes(d.grades, d.exams);
-      } else {
-        final d = await ScrapeProxyClient.instance.data(account);
-        mine = PrivateDataAdapter.schoolUser(d.userInfo, d.grades, const [], d.exams);
-        exams = PrivateDataAdapter.exams(d.exams, d.grades);
-        absences = const [];
-        agenda = PrivateDataAdapter.agenda(d.agenda, exams: d.exams, grades: d.grades);
-        classes = PrivateDataAdapter.classes(d.grades, d.exams);
-      }
-
-      if (gen != _generation) return;
-      _me = mine;
-      _exams = exams;
-      _absences = absences;
-      _agenda = agenda;
-      _classes = classes;
-      _reports = const [];
-      _teachers = const [];
-      _documents = const [];
+      final merged = fetched.mergedOnto(bundle);
+      _apply(merged);
       // A partial answer is shown, but the last complete snapshot stays on disk for the next launch.
-      if (complete) {
-        await SchoolDataSnapshotStore.instance.save(
-            'private',
-            SchoolDataSnapshot(me: _me, exams: _exams, agenda: _agenda, absences: _absences, classes: _classes, reports: _reports, teachers: _teachers, documents: _documents));
+      if (merged.complete) {
+        if (key != null) await SchoolDataSnapshotStore.instance.save(key, SchoolDataSnapshot(me: _me, exams: _exams, agenda: _agenda, absences: _absences, classes: _classes, reports: _reports, teachers: _teachers, documents: _documents));
       } else {
         ToastService.error('Some data could not be refreshed', 'Your school did not answer every request. Pull down to try again.');
       }
@@ -288,6 +146,20 @@ class SchoolDataService extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  /// What is held now, as a complete bundle: the base a partial fetch is merged onto.
+  SchoolBundle get bundle => SchoolBundle(me: _me, exams: _exams, agenda: _agenda, absences: _absences, classes: _classes, reports: _reports, teachers: _teachers, documents: _documents);
+
+  void _apply(SchoolBundle b) {
+    _me = b.me;
+    _exams = b.exams ?? _exams;
+    _agenda = b.agenda ?? _agenda;
+    _absences = b.absences ?? _absences;
+    _classes = b.classes ?? _classes;
+    _reports = b.reports ?? _reports;
+    _teachers = b.teachers ?? _teachers;
+    _documents = b.documents ?? _documents;
   }
 
   void _resetData() {

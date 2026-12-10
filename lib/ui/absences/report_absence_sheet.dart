@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../../l10n/app_localizations.dart';
 import '../../services/absence_reporting_service.dart';
+import '../../services/backbone/remote_target.dart';
 import '../../services/toast_service.dart';
 import '../core/ui/kit.dart';
 import '../core/ui/sheet.dart';
@@ -37,7 +38,7 @@ const _otherReason = '__other__';
 
 /// The "Report absence" sheet that sends the report to the school.
 class ReportAbsenceSheet extends StatefulWidget {
-  final AbsenceReportTarget target;
+  final RemoteTarget target;
 
   /// The day to start from, such as the day of an absence that still needs an excuse; today when null.
   final DateTime? initialFrom;

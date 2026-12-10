@@ -1,10 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-import 'active_account_service.dart';
 import 'api_client.dart';
+import 'app_mode_service.dart';
+import 'backbone/remote_target.dart';
+import 'backbone/school_backbone.dart';
 import 'linked_accounts_controller.dart';
-import 'private_account_store.dart';
 import 'token_proxy_client.dart';
 
 /// Longest reason or comment the school accepts.
@@ -124,59 +125,21 @@ class AbsenceReportException implements Exception {
   String toString() => 'AbsenceReportException($kind, $serverMessage)';
 }
 
-/// Where absence reports for the current school connection go.
-class AbsenceReportTarget {
-  /// Account mode: the capability base path and the connected account.
-  final String? basePath;
-  final String? accountId;
-
-  /// Private mode: the device-held school account.
-  final PrivateAccount? privateAccount;
-
-  const AbsenceReportTarget.account({required String this.basePath, required String this.accountId}) : privateAccount = null;
-  const AbsenceReportTarget.private(PrivateAccount this.privateAccount)
-      : basePath = null,
-        accountId = null;
-
-  bool get isPrivate => privateAccount != null;
-
-  /// Path of the absences collection, relative to the backend.
-  String get absencesPath => isPrivate ? '${privateAccount!.statelessBasePath}/absences' : '$basePath/$accountId/absences';
-}
-
 /// Reports absences to the school and lists the reports it has not processed yet.
 class AbsenceReportingService {
   AbsenceReportingService._() : _fetcher = null;
   static final AbsenceReportingService instance = AbsenceReportingService._();
 
   @visibleForTesting
-  AbsenceReportingService.withFetcher(Future<Object?> Function(AbsenceReportTarget target) fetcher) : _fetcher = fetcher;
+  AbsenceReportingService.withFetcher(Future<Object?> Function(RemoteTarget target) fetcher) : _fetcher = fetcher;
 
-  final Future<Object?> Function(AbsenceReportTarget target)? _fetcher;
+  final Future<Object?> Function(RemoteTarget target)? _fetcher;
   final Map<String, List<String>> _reasonCache = {};
 
-  /// The account of the current mode that reports to the school, or null when there is none (then absences stay in Schuly only).
-  /// Account mode: an account whose provider has the `absence_reporting` capability, preferring the active school's own account;
-  /// the path comes from the capability's base path. Private mode: the device-held token account (the endpoints answer 404
-  /// when the school cannot take reports, which the page treats as "not available").
-  Future<AbsenceReportTarget?> resolveTarget({required bool isPrivate, LinkedAccountsController? accounts}) async {
-    if (isPrivate) {
-      final account = await PrivateAccountStore.instance.load();
-      if (account == null || account.accessToken == null || account.statelessBasePath.isEmpty) return null;
-      return AbsenceReportTarget.private(account);
-    }
-    final controller = accounts ?? LinkedAccountsController.instance;
-    if (!controller.loaded) await controller.load();
-    final candidates = controller.withCapability(absenceReportingCapability);
-    if (candidates.isEmpty) return null;
-    final activeAccountId = ActiveAccountService.instance.active?.pluginAccountId;
-    final account = candidates.firstWhere((a) => a.id == activeAccountId, orElse: () => candidates.first);
-    final basePath = account.capability(absenceReportingCapability)?.basePath;
-    if (basePath == null || basePath.isEmpty) return null;
-    return AbsenceReportTarget.account(basePath: basePath, accountId: account.id);
-  }
+  /// Where reports go in the current mode, or null when there is none (then absences stay in Schuly only); see [SchoolBackbone.absenceTarget].
+  Future<RemoteTarget?> resolveTarget({required bool isPrivate, LinkedAccountsController? accounts}) => Backbone.forMode(isPrivate ? AppMode.private : AppMode.account).absenceTarget(accounts: accounts);
 
-  Future<List<ReportedAbsence>> reported(AbsenceReportTarget target) async {
+  Future<List<ReportedAbsence>> reported(RemoteTarget target) async {
     final res = await _send<List<dynamic>>(target, 'GET', '${target.absencesPath}/reported');
     return [for (final e in (res.data ?? const [])) ReportedAbsence.fromJson(e as Map<String, dynamic>)];
   }
@@ -189,7 +152,7 @@ class AbsenceReportingService {
 
   /// The reasons the school offers, in server order; cached per connection for the app session.
   /// Any failure (including a 404) yields an empty list, and is not cached so the next open retries.
-  Future<List<String>> reasons(AbsenceReportTarget target) async {
+  Future<List<String>> reasons(RemoteTarget target) async {
     final key = target.absencesPath;
     final cached = _reasonCache[key];
     if (cached != null) return cached;
@@ -203,11 +166,11 @@ class AbsenceReportingService {
     }
   }
 
-  Future<void> create(AbsenceReportTarget target, AbsenceDraft draft) => _send<dynamic>(target, 'POST', target.absencesPath, data: draft.toJson());
+  Future<void> create(RemoteTarget target, AbsenceDraft draft) => _send<dynamic>(target, 'POST', target.absencesPath, data: draft.toJson());
 
-  Future<void> withdraw(AbsenceReportTarget target, List<String> ids) => _send<dynamic>(target, 'DELETE', target.absencesPath, query: {'ids': ids.join(',')});
+  Future<void> withdraw(RemoteTarget target, List<String> ids) => _send<dynamic>(target, 'DELETE', target.absencesPath, query: {'ids': ids.join(',')});
 
-  Future<Response<T>> _send<T>(AbsenceReportTarget target, String method, String path, {Object? data, Map<String, dynamic>? query}) async {
+  Future<Response<T>> _send<T>(RemoteTarget target, String method, String path, {Object? data, Map<String, dynamic>? query}) async {
     try {
       final account = target.privateAccount;
       if (account != null) return await TokenProxyClient.instance.send<T>(account, method, path, data: data, query: query);

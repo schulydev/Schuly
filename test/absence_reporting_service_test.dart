@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schuly/services/absence_reporting_service.dart';
+import 'package:schuly/services/backbone/remote_target.dart';
 import 'package:schuly/services/private_account_store.dart';
 
 DioException _error(int status, [Object? body]) {
@@ -120,7 +121,7 @@ void main() {
   });
 
   group('reasons', () {
-    const target = AbsenceReportTarget.account(basePath: '/api/plugins/x/accounts', accountId: 'acc1');
+    const target = RemoteTarget.account(basePath: '/api/plugins/x/accounts', accountId: 'acc1');
 
     test('parses the string array in server order and drops junk', () {
       expect(AbsenceReportingService.parseReasons(['Krankheit', ' Unfall ', '', 3, null, 'Urlaubsgesuch']), ['Krankheit', 'Unfall', 'Urlaubsgesuch']);
@@ -137,7 +138,7 @@ void main() {
       expect(await service.reasons(target), ['Krankheit', 'Unfall']);
       expect(await service.reasons(target), ['Krankheit', 'Unfall']);
       expect(calls, 1);
-      await service.reasons(const AbsenceReportTarget.account(basePath: '/api/plugins/schulware', accountId: 'acc2'));
+      await service.reasons(const RemoteTarget.account(basePath: '/api/plugins/schulware', accountId: 'acc2'));
       expect(calls, 2);
     });
 
@@ -153,15 +154,15 @@ void main() {
     });
   });
 
-  group('AbsenceReportTarget', () {
+  group('RemoteTarget', () {
     test('account mode uses the capability base path', () {
-      const t = AbsenceReportTarget.account(basePath: '/api/plugins/x/accounts', accountId: 'acc1');
+      const t = RemoteTarget.account(basePath: '/api/plugins/x/accounts', accountId: 'acc1');
       expect(t.isPrivate, isFalse);
       expect(t.absencesPath, '/api/plugins/x/accounts/acc1/absences');
     });
 
     test('private mode uses the stateless route from the catalog', () {
-      const t = AbsenceReportTarget.private(PrivateAccount(
+      final t = RemoteTarget.private(const PrivateAccount(
         systemKey: 'schulnetz',
         loginMethod: 'oauth-webview',
         baseUrl: 'https://schulnetz.example.ch',

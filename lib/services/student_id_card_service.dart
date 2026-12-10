@@ -10,8 +10,10 @@ import 'package:path_provider/path_provider.dart';
 
 import '../domain/my_school.dart';
 import 'api_client.dart';
+import 'app_mode_service.dart';
+import 'backbone/remote_target.dart';
+import 'backbone/school_backbone.dart';
 import 'backend_dio.dart';
-import 'private_account_store.dart';
 import 'secure_store.dart';
 
 /// The official Lernendenausweis as Schulnetz renders it: sanitized HTML with inline CSS and `data:` images.
@@ -53,25 +55,6 @@ class StudentIdCardException implements Exception {
 
   @override
   String toString() => 'StudentIdCardException($kind)';
-}
-
-/// Where the card of the current school connection comes from.
-class StudentIdCardTarget {
-  const StudentIdCardTarget.account({required this.path, required String accountId})
-      : privateAccount = null,
-        cacheKey = 'account:$accountId';
-
-  StudentIdCardTarget.private(PrivateAccount this.privateAccount)
-      : path = '${privateAccount.statelessBasePath}/student-id-card',
-        cacheKey = 'private:${privateAccount.baseUrl}';
-
-  final String path;
-  final PrivateAccount? privateAccount;
-
-  /// One offline copy per account.
-  final String cacheKey;
-
-  bool get isPrivate => privateAccount != null;
 }
 
 /// The offline copy of the card, one per account.
@@ -171,34 +154,24 @@ class StudentIdCardService {
   static final StudentIdCardService instance = StudentIdCardService._();
 
   @visibleForTesting
-  StudentIdCardService.withDeps({required Future<Map<String, dynamic>?> Function(StudentIdCardTarget target) get, required StudentIdCardCache cache})
+  StudentIdCardService.withDeps({required Future<Map<String, dynamic>?> Function(RemoteTarget target) get, required StudentIdCardCache cache})
       : _get = get,
         _cache = cache;
 
-  final Future<Map<String, dynamic>?> Function(StudentIdCardTarget target)? _get;
+  final Future<Map<String, dynamic>?> Function(RemoteTarget target)? _get;
   final StudentIdCardCache _cache;
 
   final Dio _privateDio = backendDio(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 60));
 
   /// Account mode: the active school's plugin account. Private mode: the device-held account, at its catalog stateless path.
-  Future<StudentIdCardTarget?> resolveTarget({required bool isPrivate, MySchool? active}) async {
-    if (isPrivate) {
-      final account = await PrivateAccountStore.instance.load();
-      if (account == null || account.accessToken == null || account.statelessBasePath.isEmpty) return null;
-      return StudentIdCardTarget.private(account);
-    }
-    final base = active?.pluginBasePath;
-    final accountId = active?.pluginAccountId;
-    if (base == null || base.isEmpty || accountId == null || accountId.isEmpty) return null;
-    return StudentIdCardTarget.account(path: '$base/accounts/$accountId/student-id-card', accountId: accountId);
-  }
+  Future<RemoteTarget?> resolveTarget({required bool isPrivate, MySchool? active}) => Backbone.forMode(isPrivate ? AppMode.private : AppMode.account).idCardTarget(active: active);
 
   /// The offline copy, for showing something at once.
-  Future<StudentIdCard?> cached(StudentIdCardTarget target) => _cache.read(target.cacheKey);
+  Future<StudentIdCard?> cached(RemoteTarget target) => _cache.read(target.cacheKey);
 
   /// Always asks the backend (which always asks Schulnetz). Keeps the result as the new offline copy; a card the school
   /// no longer offers also drops the old copy.
-  Future<StudentIdCard> fetch(StudentIdCardTarget target) async {
+  Future<StudentIdCard> fetch(RemoteTarget target) async {
     Map<String, dynamic>? data;
     try {
       data = await (_get ?? _send)(target);
@@ -216,14 +189,14 @@ class StudentIdCardService {
   /// Drops every offline copy and its key; on sign-out and when an account is unlinked.
   Future<void> clearCache() => _cache.clear();
 
-  Future<Map<String, dynamic>?> _send(StudentIdCardTarget target) async {
+  Future<Map<String, dynamic>?> _send(RemoteTarget target) async {
     final options = Options(headers: {'Cache-Control': 'no-cache'});
     final account = target.privateAccount;
     if (account != null) {
-      final res = await _privateDio.get<Map<String, dynamic>>(target.path, options: options.copyWith(headers: {...?options.headers, 'X-Plugin-Token': account.accessToken ?? '', 'X-Provider-Base-Url': account.baseUrl}));
+      final res = await _privateDio.get<Map<String, dynamic>>(target.idCardPath, options: options.copyWith(headers: {...?options.headers, 'X-Plugin-Token': account.accessToken ?? '', 'X-Provider-Base-Url': account.baseUrl}));
       return res.data;
     }
-    final res = await ApiClient.instance.dio.get<Map<String, dynamic>>(target.path, options: ApiClient.handled(options));
+    final res = await ApiClient.instance.dio.get<Map<String, dynamic>>(target.idCardPath, options: ApiClient.handled(options));
     return res.data;
   }
 }

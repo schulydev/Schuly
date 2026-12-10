@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:schuly/domain/grade_math.dart';
 import 'package:schuly/domain/private_data.dart';
 import 'package:schuly/services/private_data_adapter.dart';
 import 'package:schuly_api/schuly_api.dart';
@@ -78,5 +79,75 @@ void main() {
     final absence = PrivateDataAdapter.absence(const PrivateAbsence(id: 'a', from: '2026-01-05', subject: 'Maths', excused: true));
     expect(absence.isExcused, isTrue);
     expect(absence.reason, 'Maths');
+  });
+
+  group('class average', () {
+    test('an exam takes the average of its grade when the school sends one', () {
+      const graded = PrivateGrade(id: 'g', examId: 'past', subject: 'Maths', score: 5, classAverage: 4.4);
+      const exam = PrivateExam(id: 'past', name: 'Fractions', subject: 'Maths');
+
+      expect(PrivateDataAdapter.exams(const [exam], const [graded]).single.classAverage, 4.4);
+    });
+
+    test('an exam made from a grade carries the grade average', () {
+      const graded = PrivateGrade(id: 'g', subject: 'Maths', score: 5, date: '2026-03-12', classAverage: 4.8);
+
+      expect(PrivateDataAdapter.exams(const [], const [graded]).single.classAverage, 4.8);
+    });
+
+    test('no average, zero or garbage degrades to not graded', () {
+      const none = PrivateGrade(id: 'a', subject: 'Maths', score: 5, date: '2026-03-12');
+      const zero = PrivateGrade(id: 'b', subject: 'Maths', score: 5, date: '2026-03-13', classAverage: 0);
+      const nan = PrivateGrade(id: 'c', subject: 'Maths', score: 5, date: '2026-03-14', classAverage: double.nan);
+
+      final averages = PrivateDataAdapter.exams(const [], const [none, zero, nan]).map((e) => e.classAverage);
+      expect(averages, everyElement(0));
+      expect(averages.every((a) => !isGradedScore(a)), isTrue);
+    });
+
+    test('the grade reads the average from json, or null when it is absent', () {
+      expect(PrivateGrade.fromJson(const {'id': 'g', 'classAverage': 4}).classAverage, 4.0);
+      expect(PrivateGrade.fromJson(const {'id': 'g'}).classAverage, isNull);
+    });
+  });
+
+  group('teachers', () {
+    test('are built from the agenda events, once each', () {
+      final events = [
+        PrivateAgendaEvent.fromJson(const {'id': '1', 'teachers': [{'firstName': 'Anna', 'lastName': 'Mueller', 'code': 'MUE'}, 'Keller']}),
+        PrivateAgendaEvent.fromJson(const {'id': '2', 'teachers': [{'lastName': 'Mueller', 'code': 'mue'}]}),
+        PrivateAgendaEvent.fromJson(const {'id': '3'}),
+      ];
+
+      final teachers = PrivateDataAdapter.teachers(events);
+
+      expect(teachers.map((t) => t.code), ['MUE', '']);
+      expect(teachers.first.firstName, 'Anna');
+      expect(teachers.last.lastName, 'Keller');
+    });
+
+    test('are empty when no event names one', () {
+      expect(PrivateDataAdapter.teachers([PrivateAgendaEvent.fromJson(const {'id': '1'})]), isEmpty);
+    });
+  });
+
+  test('semester reports and documents are mapped', () {
+    final reports = PrivateDataAdapter.semesterReports([
+      PrivateSemesterReport.fromJson(const {
+        'id': 'r',
+        'className': '4a',
+        'schoolYearStart': 2025,
+        'semesterHalf': 1,
+        'gradeAverage': 4.9,
+        'subjects': [{'subjectCode': 'M', 'subjectName': 'Maths', 'grade': 5.5}],
+      }),
+    ]);
+    expect(reports.single.className, '4a');
+    expect(reports.single.subjects!.single.grade, 5.5);
+
+    final documents = PrivateDataAdapter.documents([PrivateDocument.fromJson(const {'id': 'd', 'title': 'Zeugnis', 'fileName': 'z.pdf', 'fileSizeBytes': 10, 'createdAt': '2026-01-01T10:00:00Z'})]);
+    expect(documents.single.title, 'Zeugnis');
+    expect(documents.single.fileSizeBytes, 10);
+    expect(documents.single.createdAt, isNotNull);
   });
 }

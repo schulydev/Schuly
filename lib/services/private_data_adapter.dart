@@ -29,10 +29,14 @@ class PrivateDataAdapter {
     ..examId = _examIdOf(g)
     ..schoolUserId = privateSchoolUserId);
 
-  static ExamDto exam(PrivateExam e) => ExamDto((b) => b
+  /// The class average of an exam. The DTO has no "unknown", so a missing, non-finite or non-positive average
+  /// is 0, which every averages view already treats as "not graded" (`isGradedScore`).
+  static double averageOf(double? v) => v != null && v.isFinite && v > 0 ? v : 0;
+
+  static ExamDto exam(PrivateExam e, [double? classAverage]) => ExamDto((b) => b
     ..id = e.id
     ..name = (e.name?.isNotEmpty == true ? e.name! : e.subject) ?? 'Exam'
-    ..classAverage = 0
+    ..classAverage = averageOf(classAverage)
     ..date = _dateOnly(e.startDate)
     ..classId = _classIdOrNull(e.subject)
     ..description = e.comment);
@@ -44,7 +48,7 @@ class PrivateDataAdapter {
     return ExamDto((b) => b
       ..id = _examIdOf(g)
       ..name = g.comment?.isNotEmpty == true ? g.comment! : (date == null ? (g.subject ?? 'Grade') : 'Grade ${date.day}.${date.month}.${date.year}')
-      ..classAverage = 0
+      ..classAverage = averageOf(g.classAverage)
       ..date = date
       ..classId = _classIdOrNull(g.subject));
   }
@@ -112,12 +116,75 @@ class PrivateDataAdapter {
   /// The school's exams, plus one for every grade that has none in that list.
   static List<ExamDto> exams(List<PrivateExam> e, [List<PrivateGrade> grades = const []]) {
     final known = {for (final x in e) x.id};
+    final averages = <String, double>{
+      for (final g in grades)
+        if (g.classAverage != null) _examIdOf(g): g.classAverage!,
+    };
     return [
-      ...e.map(exam),
+      ...e.map((x) => exam(x, averages[x.id])),
       for (final g in grades)
         if (known.add(_examIdOf(g))) _examFromGrade(g),
     ];
   }
+
+  /// The teachers named on the agenda events, once each. Empty when the school names none.
+  static List<TeacherDto> teachers(List<PrivateAgendaEvent> events) {
+    final seen = <String>{};
+    final out = <TeacherDto>[];
+    for (final event in events) {
+      for (final t in event.teachers) {
+        final key = (t.code.isNotEmpty ? t.code : '${t.firstName} ${t.lastName}').trim().toLowerCase();
+        if (key.isEmpty || !seen.add(key)) continue;
+        out.add(TeacherDto((b) => b
+          ..id = t.id ?? 'private-teacher-$key'
+          ..firstName = t.firstName
+          ..lastName = t.lastName
+          ..code = t.code));
+      }
+    }
+    return out;
+  }
+
+  static List<SemesterReportDto> semesterReports(List<PrivateSemesterReport> reports) => [
+        for (final r in reports)
+          SemesterReportDto((b) => b
+            ..id = r.id
+            ..schoolUserId = privateSchoolUserId
+            ..programCode = r.programCode
+            ..schoolYearStart = r.schoolYearStart
+            ..semesterHalf = r.semesterHalf
+            ..className = r.className
+            ..promotionDecision = r.promotionDecision
+            ..gradeAverage = r.gradeAverage
+            ..insufficientGradeCount = r.insufficientGradeCount
+            ..deficiencyPoints = r.deficiencyPoints
+            ..excusedAbsences = r.excusedAbsences
+            ..unexcusedAbsences = r.unexcusedAbsences
+            ..totalAbsences = r.totalAbsences
+            ..subjects = ListBuilder<SemesterSubjectGradeDto>(r.subjects.map((s) => SemesterSubjectGradeDto((x) => x
+              ..subjectCode = s.subjectCode
+              ..subjectName = s.subjectName
+              ..subjectTypeMarker = s.subjectTypeMarker
+              ..grade = s.grade
+              ..marker = s.marker)))),
+      ];
+
+  static List<StudentDocumentDto> documents(List<PrivateDocument> documents) => [
+        for (final d in documents)
+          StudentDocumentDto((b) => b
+            ..id = d.id
+            ..schoolUserId = privateSchoolUserId
+            ..title = d.title
+            ..comment = d.comment
+            ..category = d.category
+            ..enteredBy = d.enteredBy
+            ..fileName = d.fileName
+            ..fileSizeBytes = d.fileSizeBytes
+            ..followUpAction = d.followUpAction
+            ..followUpDate = _dateOnly(d.followUpDate)
+            ..completedDate = _dateOnly(d.completedDate)
+            ..createdAt = _date(d.createdAt)),
+      ];
 
   static List<AbsenceDto> absencesList(List<PrivateAbsence> a) =>
       a.map(absence).toList(growable: false);
