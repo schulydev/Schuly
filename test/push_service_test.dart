@@ -216,6 +216,13 @@ void main() {
       expect(await service.shouldPrompt(), isFalse);
     });
 
+    test('is claimed by exactly one of several concurrent callers', () async {
+      final service = await build(FakePushMessaging());
+      final claims = await Future.wait([service.claimPrompt(), service.claimPrompt(), service.claimPrompt()]);
+      expect(claims.where((c) => c), hasLength(1));
+      expect(await service.claimPrompt(), isFalse);
+    });
+
     test('is not offered when permission is already decided', () async {
       expect(await (await build(FakePushMessaging()..permissionResult = PushPermission.granted)).shouldPrompt(), isFalse);
       expect(await (await build(FakePushMessaging()..permissionResult = PushPermission.denied)).shouldPrompt(), isFalse);

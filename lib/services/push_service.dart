@@ -100,6 +100,21 @@ class PushService extends ChangeNotifier {
     return await messaging.permission() == PushPermission.notDetermined;
   }
 
+  bool _promptClaimed = false;
+
+  /// Claims the one-time prompt: true for exactly one caller, however many ask at once. The flag is set before any await,
+  /// so a concurrent caller cannot pass the same checks; the claim is persisted so it holds across launches.
+  Future<bool> claimPrompt() async {
+    if (_promptClaimed) return false;
+    _promptClaimed = true;
+    if (!await shouldPrompt()) {
+      _promptClaimed = false;
+      return false;
+    }
+    await markPrompted();
+    return true;
+  }
+
   Future<void> markPrompted() async => (await SharedPreferences.getInstance()).setBool(_promptedKey, true);
 
   Future<bool> enable() async {

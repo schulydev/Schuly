@@ -76,6 +76,7 @@ class _RootScreenState extends State<RootScreen> {
 
   /// Shown above the sign-in buttons when startup had to give up on the stored session.
   String? _notice;
+  bool _announced = false;
 
   @override
   void initState() {
@@ -132,7 +133,12 @@ class _RootScreenState extends State<RootScreen> {
       _openNotice = open;
       _notice = lostSession ? deviceStrings().toastSessionExpiredBody : null;
     });
-    if (ready && !AppModeService.instance.isPrivate) unawaited(_announceSignedIn());
+    if (!ready) _announced = false;
+    // Storing the session and the sign-in screen's return both refresh: announce once per sign-in.
+    if (ready && !AppModeService.instance.isPrivate && !_announced) {
+      _announced = true;
+      unawaited(_announceSignedIn());
+    }
   }
 
   /// Reads only the device: no network call decides whether the app starts.
@@ -193,8 +199,7 @@ class _RootScreenState extends State<RootScreen> {
         data.removeListener(listener);
       }
     }
-    if (!mounted || !await PushService.instance.shouldPrompt() || !mounted) return;
-    await PushService.instance.markPrompted();
+    if (!mounted || !await PushService.instance.claimPrompt() || !mounted) return;
     final navContext = ToastService.navigatorKey.currentContext;
     if (navContext == null || !navContext.mounted) return;
     final t = AppLocalizations.of(navContext)!;
