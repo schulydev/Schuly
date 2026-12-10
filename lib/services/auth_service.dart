@@ -161,6 +161,19 @@ class AuthService {
     };
   }
 
+  /// The message for an error the server sent back on the app link, or null when the link carries none. The
+  /// server's own words win (for example the refusal from a non-Swiss network); a bare code gets our wording.
+  @visibleForTesting
+  static String? externalCallbackError(Map<String, String> query) {
+    final error = query['error'];
+    if (error == null) return null;
+    for (final key in ['error_description', 'message']) {
+      final text = query[key]?.trim();
+      if (text != null && text.isNotEmpty) return text;
+    }
+    return _externalErrors[error] ?? _externalErrors['external_login_failed']!;
+  }
+
   static String get _callbackScheme => appFlavor == 'dev' ? 'schuly-dev' : 'schuly';
 
   /// The single sign-on providers the server offers; empty when it offers none.
@@ -199,8 +212,8 @@ class AuthService {
     }
 
     final query = Uri.parse(result).queryParameters;
-    final error = query['error'];
-    if (error != null) throw AuthException(_externalErrors[error] ?? _externalErrors['external_login_failed']!);
+    final error = externalCallbackError(query);
+    if (error != null) throw AuthException(error);
     final code = query['code'];
     if (code == null || query['state'] != state) throw AuthException(_externalErrors['external_login_failed']!);
 

@@ -1113,6 +1113,8 @@
   "signInRecoveryCode": "Recovery code",
   "signInAuthCode": "Authentication code",
   "signInRemember": "Remember this device for 30 days",
+  "signInContinueWithApple": "Continue with Apple",
+  "signInMoreOptions": "More sign-in options",
   "signInContinueWith": "Continue with {provider}",
   "@signInContinueWith": {
     "placeholders": {

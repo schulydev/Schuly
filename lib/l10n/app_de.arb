@@ -482,6 +482,8 @@
   "signInRecoveryCode": "Wiederherstellungscode",
   "signInAuthCode": "Authentifizierungscode",
   "signInRemember": "Dieses Gerät 30 Tage merken",
+  "signInContinueWithApple": "Mit Apple fortfahren",
+  "signInMoreOptions": "Weitere Anmeldeoptionen",
   "signInContinueWith": "Weiter mit {provider}",
   "@signInContinueWith": {
     "placeholders": {
