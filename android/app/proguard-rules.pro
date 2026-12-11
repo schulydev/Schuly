@@ -3,11 +3,6 @@
 -keep class androidx.core.app.NotificationCompat { *; }
 -keep class androidx.core.app.NotificationCompat$* { *; }
 
-# Timezone
--keep class com.google.android.gms.** { *; }
--keep class net.fortuna.ical4j.** { *; }
--keep class org.apache.commons.** { *; }
-
 # Keep notification channels
 -keep class android.app.NotificationChannel { *; }
 -keep class android.app.NotificationChannelGroup { *; }
@@ -37,3 +32,6 @@
 -keep public class * extends android.content.BroadcastReceiver
 -keep public class * extends android.app.Service
 -keep public class * extends android.app.Activity
+
+# Flutter's deferred components refer to the Play Core library, which the app does not use or ship.
+-dontwarn com.google.android.play.core.**
