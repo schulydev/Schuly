@@ -63,6 +63,8 @@ dependencies:
   firebase_messaging: ^16.6.0
   flutter_web_auth_2: ^5.1.0
   package_info_plus: ^9.0.1
+  # Google Play's immediate in-app update on the required update screen (Play builds on Android only).
+  in_app_update: ^5.0.0
   markdown: ^7.3.1
   flutter_svg: ^2.2.0
   image_picker: ^1.2.4
