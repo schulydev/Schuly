@@ -32,3 +32,6 @@
 -keep public class * extends android.content.BroadcastReceiver
 -keep public class * extends android.app.Service
 -keep public class * extends android.app.Activity
+
+# Flutter's deferred components refer to the Play Core library, which the app does not use or ship.
+-dontwarn com.google.android.play.core.**
