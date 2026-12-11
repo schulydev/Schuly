@@ -3,11 +3,6 @@
 -keep class androidx.core.app.NotificationCompat { *; }
 -keep class androidx.core.app.NotificationCompat$* { *; }
 
-# Timezone
--keep class com.google.android.gms.** { *; }
--keep class net.fortuna.ical4j.** { *; }
--keep class org.apache.commons.** { *; }
-
 # Keep notification channels
 -keep class android.app.NotificationChannel { *; }
 -keep class android.app.NotificationChannelGroup { *; }
