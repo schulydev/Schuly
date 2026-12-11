@@ -7,10 +7,13 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  # The tag on a release, dev-<run> on a manual run (a branch name has slashes, which break the artifact paths).
+  VERSION: ${{ github.event_name == 'release' && github.ref_name || format('dev-{0}', github.run_number) }}
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -20,6 +23,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
+          cache: gradle
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -72,7 +76,7 @@ jobs:
         working-directory: .
         run: |
           flutter build apk --release --flavor prod \
-            --build-name="${{ github.ref_name }}" \
+            --build-name="${{ env.VERSION }}" \
             --build-number="${{ github.run_number }}" \
             --dart-define=BACKEND_BASE_URL="${{ vars.BACKEND_BASE_URL || 'https://app.schuly.dev' }}" \
             --dart-define=FIREBASE_API_KEY="${{ vars.FIREBASE_API_KEY }}" \
@@ -88,7 +92,7 @@ jobs:
         run: |
           flutter build appbundle --release --flavor prod \
             --dart-define=STORE_BUILD=true \
-            --build-name="${{ github.ref_name }}" \
+            --build-name="${{ env.VERSION }}" \
             --build-number="${{ github.run_number }}" \
             --dart-define=BACKEND_BASE_URL="${{ vars.BACKEND_BASE_URL || 'https://app.schuly.dev' }}" \
             --dart-define=FIREBASE_API_KEY="${{ vars.FIREBASE_API_KEY }}" \
@@ -100,10 +104,10 @@ jobs:
         working-directory: .
         run: |
           mkdir -p artifacts
-          cp build/app/outputs/flutter-apk/app-prod-release.apk artifacts/schuly-${{ github.ref_name }}.apk
-          cp build/app/outputs/bundle/prodRelease/app-prod-release.aab artifacts/schuly-${{ github.ref_name }}.aab
+          cp build/app/outputs/flutter-apk/app-prod-release.apk artifacts/schuly-${{ env.VERSION }}.apk
+          cp build/app/outputs/bundle/prodRelease/app-prod-release.aab artifacts/schuly-${{ env.VERSION }}.aab
           # The in-app updater verifies the downloaded APK against this checksum.
-          (cd artifacts && sha256sum schuly-${{ github.ref_name }}.apk > schuly-${{ github.ref_name }}.apk.sha256)
+          (cd artifacts && sha256sum schuly-${{ env.VERSION }}.apk > schuly-${{ env.VERSION }}.apk.sha256)
 
       - name: Upload to Google Play
         if: github.event_name == 'release' && env.PLAY_SERVICE_ACCOUNT_JSON != ''
@@ -123,66 +127,11 @@ jobs:
           name: android-build
           path: ./artifacts/
 
+  # One macOS job: the signed App Store build, uploaded to App Store Connect on a release, and the .ipa for the GitHub
+  # release taken from the same archive. Runs once APPLE_TEAM_ID and the API key are set.
   build-ios:
     runs-on: xcode-27
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.x'
-          channel: 'stable'
-          cache: true
-
-      - name: Get dependencies
-        working-directory: .
-        run: flutter pub get
-
-      - name: Generate app icons
-        working-directory: .
-        run: dart run flutter_launcher_icons
-
-      - name: Build iOS (unsigned)
-        working-directory: .
-        run: |
-          flutter build ios --release --no-codesign \
-            --build-name="${{ github.ref_name }}" \
-            --build-number="${{ github.run_number }}" \
-            --dart-define=BACKEND_BASE_URL="${{ vars.BACKEND_BASE_URL || 'https://app.schuly.dev' }}" \
-            --dart-define=FIREBASE_API_KEY="${{ vars.FIREBASE_API_KEY }}" \
-            --dart-define=FIREBASE_APP_ID="${{ vars.FIREBASE_APP_ID }}" \
-            --dart-define=FIREBASE_SENDER_ID="${{ vars.FIREBASE_SENDER_ID }}" \
-            --dart-define=FIREBASE_PROJECT_ID="${{ vars.FIREBASE_PROJECT_ID }}" \
-            --dart-define=FIREBASE_IOS_API_KEY="${{ vars.FIREBASE_IOS_API_KEY }}" \
-            --dart-define=FIREBASE_IOS_APP_ID="${{ vars.FIREBASE_IOS_APP_ID }}"
-
-      - name: Create iOS Archive
-        working-directory: .
-        run: |
-          cd ios
-          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -destination generic/platform=iOS -archivePath build/Runner.xcarchive archive CODE_SIGNING_ALLOWED=NO
-
-      - name: Export iOS IPA
-        working-directory: .
-        run: |
-          cd ios
-          mkdir -p artifacts
-          mkdir -p build/ipa
-          cp -r build/Runner.xcarchive/Products/Applications/Runner.app build/ipa/
-          cd build/ipa
-          zip -r ../../artifacts/schuly-${{ github.ref_name }}.ipa Runner.app
-
-      - name: Upload iOS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-build
-          path: ./ios/artifacts/
-
-  # Signed App Store build, uploaded to App Store Connect (TestFlight). Runs once APPLE_TEAM_ID and the API key are set.
-  appstore-ios:
-    runs-on: xcode-27
+    timeout-minutes: 45
     if: vars.APPLE_TEAM_ID != ''
     steps:
       - name: Checkout code
@@ -200,6 +149,14 @@ jobs:
 
       - name: Generate app icons
         run: dart run flutter_launcher_icons
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'ios/Podfile') }}
 
       - name: App Store Connect API key
         env:
@@ -257,17 +214,31 @@ jobs:
           TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           KEY_ID: ${{ vars.APPSTORE_API_KEY_ID }}
           ISSUER_ID: ${{ vars.APPSTORE_API_ISSUER_ID }}
+          DESTINATION: ${{ github.event_name == 'release' && 'upload' || 'export' }}
         run: |
           xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -destination generic/platform=iOS             -archivePath build/Runner.xcarchive archive
-          /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload"             -c "Add :teamID string $TEAM_ID" -c "Add :signingStyle string manual"             -c "Add :signingCertificate string Apple Distribution"             -c "Add :provisioningProfiles dict" -c "Add :provisioningProfiles:com.schuly.app string Schuly App Store"             build/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string $DESTINATION"             -c "Add :teamID string $TEAM_ID" -c "Add :signingStyle string manual"             -c "Add :signingCertificate string Apple Distribution"             -c "Add :provisioningProfiles dict" -c "Add :provisioningProfiles:com.schuly.app string Schuly App Store"             build/ExportOptions.plist
           xcodebuild -exportArchive -archivePath build/Runner.xcarchive -exportOptionsPlist build/ExportOptions.plist -exportPath build/export             -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+
+      # The GitHub download: the app from the same archive, zipped as before.
+      - name: Package IPA for the GitHub release
+        working-directory: ios
+        run: |
+          mkdir -p artifacts
+          (cd build/Runner.xcarchive/Products/Applications && zip -qr "$GITHUB_WORKSPACE/ios/artifacts/schuly-${{ env.VERSION }}.ipa" Runner.app)
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build
+          path: ./ios/artifacts/
 
   upload-to-release:
     needs: [build-android, build-ios]
     permissions:
       contents: write
     runs-on: ubuntu-latest
-    if: github.event_name == 'release'
+    if: always() && github.event_name == 'release' && needs.build-android.result == 'success'
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -276,10 +247,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            android-build/schuly-${{ github.ref_name }}.apk
-            android-build/schuly-${{ github.ref_name }}.aab
-            android-build/schuly-${{ github.ref_name }}.apk.sha256
-            ios-build/schuly-${{ github.ref_name }}.ipa
+            android-build/schuly-${{ env.VERSION }}.apk
+            android-build/schuly-${{ env.VERSION }}.aab
+            android-build/schuly-${{ env.VERSION }}.apk.sha256
+            ios-build/schuly-${{ env.VERSION }}.ipa
+          fail_on_unmatched_files: false
           append_body: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
