@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/distribution.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/update/play_update.dart';
 import '../../services/update/release_info.dart';
 import '../../services/update/required_update_service.dart';
 import '../../services/update/update_service.dart';
@@ -53,6 +54,14 @@ class _RequiredUpdateScreenState extends State<RequiredUpdateScreen> with Widget
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // In a Play build, Google Play's own update screen opens right away; the button below tries again.
+    if (storePage != null) WidgetsBinding.instance.addPostFrameCallback((_) => startPlayImmediateUpdate());
+  }
+
+  /// Back in the app: an immediate update that stalled is resumed, as Google asks.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && storePage != null) startPlayImmediateUpdate(onlyStalled: true);
   }
 
   @override
@@ -65,10 +74,16 @@ class _RequiredUpdateScreenState extends State<RequiredUpdateScreen> with Widget
   @override
   Future<bool> didPopRoute() async => true;
 
-  /// The in-app install when there is one (Android), else the release page the update dialog also links to.
+  /// The in-app install when there is one (Android), else the release page the update dialog also links to. In a
+  /// store build: Google Play's immediate update when Play has one, else the store page.
   Future<void> _update() async {
     if (storePage case final page?) {
-      await launchUrl(page, mode: LaunchMode.externalApplication);
+      setState(() => _updating = true);
+      try {
+        if (!await startPlayImmediateUpdate()) await launchUrl(page, mode: LaunchMode.externalApplication);
+      } finally {
+        if (mounted) setState(() => _updating = false);
+      }
       return;
     }
     setState(() {
