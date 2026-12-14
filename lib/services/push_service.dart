@@ -196,7 +196,12 @@ class PushService extends ChangeNotifier {
   }
 
   Future<void> _registerAndLoad(PushMessaging messaging) async {
-    final token = await messaging.getToken();
+    String? token;
+    try {
+      token = await messaging.getToken();
+    } catch (_) {
+      // No token from the platform (e.g. APNs unreachable): push stays off instead of an unhandled error.
+    }
     if (token == null || !await _registerToken(token)) {
       _status = PushStatus.off;
       return;

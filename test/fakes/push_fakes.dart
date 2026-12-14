@@ -11,6 +11,7 @@ class FakePushMessaging implements PushMessaging {
   PushPermission permissionResult = PushPermission.notDetermined;
   PushPermission requestPermissionResult = PushPermission.granted;
   String? token = 'initial-token';
+  Object? tokenError;
   Map<String, dynamic>? initial;
   bool tokenDeleted = false;
 
@@ -28,7 +29,7 @@ class FakePushMessaging implements PushMessaging {
   }
 
   @override
-  Future<String?> getToken() async => token;
+  Future<String?> getToken() async => tokenError != null ? throw tokenError! : token;
 
   @override
   Future<void> deleteToken() async => tokenDeleted = true;
