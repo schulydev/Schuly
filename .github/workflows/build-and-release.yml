@@ -164,8 +164,13 @@ jobs:
         run: printf '%s' "$APPSTORE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
 
       - name: Configure Flutter for the store build
+        # The release tag (v1.2.3 -> 1.2.3) sets the version; pubspec.yaml is only bumped after the release.
+        # Manual runs (dev-<n>) keep the pubspec version, since Apple only takes numbers.
         run: |
+          BUILD_NAME=()
+          if [[ "${VERSION#v}" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then BUILD_NAME=(--build-name="${VERSION#v}"); fi
           flutter build ios --release --config-only --no-codesign \
+            "${BUILD_NAME[@]}" \
             --build-number="${{ github.run_number }}" \
             --dart-define=STORE_BUILD=true \
             --dart-define=APP_STORE_ID="${{ vars.APP_STORE_ID }}" \
