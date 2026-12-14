@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 
 import '../config/firebase_config.dart';
 import 'push_messaging.dart';
@@ -21,8 +22,18 @@ class _FirebasePushMessaging implements PushMessaging {
   @override
   Future<PushPermission> requestPermission() async => _map(await _messaging.requestPermission());
 
+  /// On iOS, FCM only hands out a token once APNs has delivered its own, which arrives shortly after the
+  /// permission prompt; asking earlier throws. Wait up to 10 seconds for it, then give up (null = no push).
   @override
-  Future<String?> getToken() => _messaging.getToken();
+  Future<String?> getToken() async {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      for (var i = 0; await _messaging.getAPNSToken() == null; i++) {
+        if (i == 20) return null;
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    }
+    return _messaging.getToken();
+  }
 
   @override
   Future<void> deleteToken() => _messaging.deleteToken();

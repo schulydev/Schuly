@@ -69,6 +69,21 @@ void main() {
   });
 
   group('PushService.enable', () {
+    test('stays off and not busy when the platform cannot hand out a token', () async {
+      final messaging = FakePushMessaging()
+        ..permissionResult = PushPermission.notDetermined
+        ..requestPermissionResult = PushPermission.granted
+        ..tokenError = Exception('apns-token-not-set');
+      final api = FakeNotificationApi();
+      final service = PushService.forTest(messaging: messaging, api: api);
+      await service.attach(messaging);
+
+      expect(await service.enable(), isFalse);
+      expect(service.status, PushStatus.off);
+      expect(service.busy, isFalse);
+      expect(api.registeredToken, isNull);
+    });
+
     test('registers and turns status on when permission is granted', () async {
       final messaging = FakePushMessaging()
         ..permissionResult = PushPermission.notDetermined
