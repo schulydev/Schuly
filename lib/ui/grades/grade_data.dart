@@ -58,7 +58,7 @@ List<GradeGroup> gradeGroups(SchoolDataService svc, {String unnamed = ''}) {
   final rows = [
     for (final e in svc.exams)
       if (e.id != null && mine[e.id] != null)
-        ExamGrade(exam: e, subject: names[e.classId] ?? unnamed, date: examDay(e), score: mine[e.id]!.score ?? 0, weighting: mine[e.id]!.weighting ?? 1, schoolId: e.schoolId),
+        ExamGrade(exam: e, subject: names[e.classId] ?? unnamed, date: examDay(e), score: mine[e.id]!.score ?? 0, weighting: mine[e.id]!.weighting ?? 1, schoolId: e.schoolId, classNames: mine[e.id]!.classNames?.toList() ?? const []),
   ];
   final schools = ActiveAccountService.instance.schools;
   final bbb = {for (final s in schools) if (isBbbWebsite(s.website)) s.id};

@@ -5,7 +5,7 @@ import 'package:schuly_api/schuly_api.dart';
 
 // The same cases as the web's grade-report.spec.ts, so both show the same numbers.
 var _id = 0;
-ExamGrade _exam(String subject, String? date, double score, {double weighting = 1, String name = 'Test'}) => ExamGrade(
+ExamGrade _exam(String subject, String? date, double score, {double weighting = 1, String name = 'Test', List<String> classNames = const []}) => ExamGrade(
       exam: ExamDto((b) => b
         ..id = 'e${++_id}'
         ..name = name
@@ -15,6 +15,7 @@ ExamGrade _exam(String subject, String? date, double score, {double weighting = 
       score: score,
       weighting: weighting,
       schoolId: 's1',
+      classNames: classNames,
     );
 
 SemesterReportDto _report(String className, int year, int half, Map<String, Object> subjects, [double? average]) => SemesterReportDto((b) => b
@@ -60,6 +61,28 @@ void main() {
     expect(group.semesters.single.average, isNull);
     expect(group.semesters.single.subjects.single.grade, 5.2);
     expect(headlineAverage(group, group.semesters.single).value, isNull);
+  });
+
+  test('files a grade under the class of its course before anything else', () {
+    final reports = [_report('BW23a', 2025, 1, {'Deutsch': 5}), _report('IN23a', 2025, 1, {'Englisch': 5})];
+    final groups = buildGradeGroups([_exam('Technik und Umwelt', '2026-09-03', 5, classNames: ['BW23a']), _exam('Englisch', '2026-09-03', 5, classNames: ['BW23a'])], reports, _bbb);
+    String of(String subject) => groups.firstWhere((g) => g.semesters.any((s) => s.subjects.any((x) => x.name == subject && x.rows.isNotEmpty))).className;
+    expect(of('Technik und Umwelt'), 'BW23a');
+    expect(of('Englisch'), 'BW23a');
+  });
+
+  test('matches course classes exactly, from lists, or by a changed letter', () {
+    final groups = {
+      'bm': [_report('BM24f', 2025, 1, {})],
+      'in': [_report('IN23a', 2025, 1, {}), _report('IN23d', 2025, 2, {})],
+      'bh': [_report('bh_bmlt25b', 2025, 1, {})],
+    };
+    expect(groupOfClasses(['BM24e'], groups), 'bm');
+    expect(groupOfClasses(['IN23a', 'IB23b', 'IN23c'], groups), 'in');
+    expect(groupOfClasses(['BH_BMLT25A'], groups), 'bh');
+    expect(groupOfClasses(['IN23z'], groups), 'in');
+    expect(groupOfClasses(['XY99a'], groups), isNull);
+    expect(groupOfClasses([], groups), isNull);
   });
 
   test('assigns subjects to their class through the reports', () {
