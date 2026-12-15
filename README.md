@@ -2,7 +2,7 @@
   <img src="https://raw.githubusercontent.com/schulydev/Schuly/main/assets/app_icon.png" width="160" alt="Schuly Logo">
 </p>
 
-<h1 align="center">Schuly</h1>
+<h1 align="center">Schuly</h1> 
 
 <p align="center">
   <strong>The better alternative to Schulnetz</strong>
