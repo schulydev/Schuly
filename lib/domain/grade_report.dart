@@ -7,7 +7,7 @@ import 'grade_math.dart';
 /// plain mean of the subjects without interdisciplinary work, and a real report always wins over anything calculated.
 
 class ExamGrade {
-  const ExamGrade({required this.exam, required this.subject, required this.date, required this.score, required this.weighting, required this.schoolId});
+  const ExamGrade({required this.exam, required this.subject, required this.date, required this.score, required this.weighting, required this.schoolId, this.classNames = const []});
 
   final ExamDto exam;
   final String subject;
@@ -15,6 +15,9 @@ class ExamGrade {
   final double score;
   final double weighting;
   final String? schoolId;
+
+  /// The school classes of the grade's course (e.g. BW23a), when the school says.
+  final List<String> classNames;
 }
 
 class SubjectResult {
@@ -105,6 +108,23 @@ class _Candidate {
   final bool graded;
 }
 
+/// The report group of the class a course is taught to: an exact class name first, else the one group whose class differs only in
+/// the trailing letter (classes get relettered between years, BM24e → BM24f).
+String? groupOfClasses(List<String> classNames, Map<String, List<SemesterReportDto>> groups) {
+  String norm(String name) => name.trim().toLowerCase();
+  String stem(String name) => norm(name).replaceFirstMapped(RegExp(r'(\d)[a-z]$'), (m) => m[1]!);
+  final wanted = classNames.map(norm).where((n) => n.isNotEmpty).toList();
+  if (wanted.isEmpty) return null;
+  List<String> matching(bool Function(String wanted, String report) same) => [
+    for (final e in groups.entries)
+      if (e.value.any((r) => r.className.isNotEmpty && wanted.any((w) => same(w, norm(r.className))))) e.key,
+  ];
+  final exact = matching((w, c) => w == c);
+  if (exact.isNotEmpty) return exact.first;
+  final near = matching((w, c) => stem(w) == stem(c));
+  return near.length == 1 ? near.first : null;
+}
+
 /// Only reports know which subject belongs to which class: the same subject in the same semester, else the latest.
 _Candidate? _pickReportMatch(List<_Candidate> candidates, String? semester) {
   final same = candidates.where((c) => c.semester == semester).toList();
@@ -146,7 +166,7 @@ List<GradeGroup> buildGradeGroups(List<ExamGrade> grades, List<SemesterReportDto
     final dated = g.date == null ? null : semesterOfDate(g.date!);
     final semester = dated == null ? null : _semesterKey(dated.yearStart, dated.half);
     final match = _pickReportMatch(bySubject[subjectKey(g.subject)] ?? const [], semester);
-    final group = match?.group ?? classHint(g) ?? (reportGroups.isEmpty ? _defaultGroup : reportGroups.length == 1 ? reportGroups.keys.first : kOtherGroup);
+    final group = groupOfClasses(g.classNames, reportGroups) ?? match?.group ?? classHint(g) ?? (reportGroups.isEmpty ? _defaultGroup : reportGroups.length == 1 ? reportGroups.keys.first : kOtherGroup);
     placed.putIfAbsent(group, () => []).add((semester: semester ?? match?.semester, row: g));
   }
 

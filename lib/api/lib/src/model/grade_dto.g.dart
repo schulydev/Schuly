@@ -17,6 +17,8 @@ class _$GradeDto extends GradeDto {
   final String? examId;
   @override
   final String? schoolUserId;
+  @override
+  final BuiltList<String>? classNames;
 
   factory _$GradeDto([void Function(GradeDtoBuilder)? updates]) =>
       (GradeDtoBuilder()..update(updates))._build();
@@ -27,6 +29,7 @@ class _$GradeDto extends GradeDto {
     this.weighting,
     this.examId,
     this.schoolUserId,
+    this.classNames,
   }) : super._();
   @override
   GradeDto rebuild(void Function(GradeDtoBuilder) updates) =>
@@ -43,7 +46,8 @@ class _$GradeDto extends GradeDto {
         score == other.score &&
         weighting == other.weighting &&
         examId == other.examId &&
-        schoolUserId == other.schoolUserId;
+        schoolUserId == other.schoolUserId &&
+        classNames == other.classNames;
   }
 
   @override
@@ -54,6 +58,7 @@ class _$GradeDto extends GradeDto {
     _$hash = $jc(_$hash, weighting.hashCode);
     _$hash = $jc(_$hash, examId.hashCode);
     _$hash = $jc(_$hash, schoolUserId.hashCode);
+    _$hash = $jc(_$hash, classNames.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -65,7 +70,8 @@ class _$GradeDto extends GradeDto {
           ..add('score', score)
           ..add('weighting', weighting)
           ..add('examId', examId)
-          ..add('schoolUserId', schoolUserId))
+          ..add('schoolUserId', schoolUserId)
+          ..add('classNames', classNames))
         .toString();
   }
 }
@@ -93,6 +99,12 @@ class GradeDtoBuilder implements Builder<GradeDto, GradeDtoBuilder> {
   String? get schoolUserId => _$this._schoolUserId;
   set schoolUserId(String? schoolUserId) => _$this._schoolUserId = schoolUserId;
 
+  ListBuilder<String>? _classNames;
+  ListBuilder<String> get classNames =>
+      _$this._classNames ??= ListBuilder<String>();
+  set classNames(ListBuilder<String>? classNames) =>
+      _$this._classNames = classNames;
+
   GradeDtoBuilder() {
     GradeDto._defaults(this);
   }
@@ -105,6 +117,7 @@ class GradeDtoBuilder implements Builder<GradeDto, GradeDtoBuilder> {
       _weighting = $v.weighting;
       _examId = $v.examId;
       _schoolUserId = $v.schoolUserId;
+      _classNames = $v.classNames?.toBuilder();
       _$v = null;
     }
     return this;
@@ -124,15 +137,32 @@ class GradeDtoBuilder implements Builder<GradeDto, GradeDtoBuilder> {
   GradeDto build() => _build();
 
   _$GradeDto _build() {
-    final _$result =
-        _$v ??
-        _$GradeDto._(
-          id: id,
-          score: score,
-          weighting: weighting,
-          examId: examId,
-          schoolUserId: schoolUserId,
+    _$GradeDto _$result;
+    try {
+      _$result =
+          _$v ??
+          _$GradeDto._(
+            id: id,
+            score: score,
+            weighting: weighting,
+            examId: examId,
+            schoolUserId: schoolUserId,
+            classNames: _classNames?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'classNames';
+        _classNames?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'GradeDto',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

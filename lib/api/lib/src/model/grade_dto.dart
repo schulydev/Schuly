@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -32,6 +33,9 @@ abstract class GradeDto implements Built<GradeDto, GradeDtoBuilder> {
 
   @BuiltValueField(wireName: r'schoolUserId')
   String? get schoolUserId;
+
+  @BuiltValueField(wireName: r'classNames')
+  BuiltList<String>? get classNames;
 
   GradeDto._();
 
@@ -91,6 +95,13 @@ class _$GradeDtoSerializer implements PrimitiveSerializer<GradeDto> {
         specifiedType: const FullType(String),
       );
     }
+    if (object.classNames != null) {
+      yield r'classNames';
+      yield serializers.serialize(
+        object.classNames,
+        specifiedType: const FullType(BuiltList, [FullType(String)]),
+      );
+    }
   }
 
   @override
@@ -148,6 +159,13 @@ class _$GradeDtoSerializer implements PrimitiveSerializer<GradeDto> {
             specifiedType: const FullType(String),
           ) as String;
           result.schoolUserId = valueDes;
+          break;
+        case r'classNames':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(String)]),
+          ) as BuiltList<String>;
+          result.classNames.replace(valueDes);
           break;
         default:
           unhandled.add(key);
