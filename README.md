@@ -5,7 +5,7 @@
 <h1 align="center">Schuly</h1>
 
 <p align="center">
-  <strong>The better alternative to Schulnetz</strong>
+  <strong>An independent alternative to Schulnetz</strong>
 </p>
 
 <p align="center">
