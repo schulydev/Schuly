@@ -318,6 +318,8 @@
   "tabTimetable": "Timetable",
   "done": "Done",
   "cancel": "Cancel",
+  "calendarPreviousMonth": "Previous month",
+  "calendarNextMonth": "Next month",
   "back": "Back",
   "close": "Close",
   "save": "Save",

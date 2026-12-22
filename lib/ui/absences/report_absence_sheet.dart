@@ -8,6 +8,7 @@ import '../../services/toast_service.dart';
 import '../../utils/time_format.dart';
 import '../core/dates.dart';
 import '../core/ui/motion.dart';
+import '../core/ui/month_calendar.dart';
 import '../core/ui/pair_field.dart';
 import '../core/ui/sheet.dart';
 
@@ -146,7 +147,7 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
           PairField(
             labels: (t.absenceFrom, t.absenceTo),
             values: (format.format(_from), format.format(_to)),
-            picker: (context, field, close) => DayPicker(
+            picker: (context, field, close) => MonthCalendar(
               value: field == 0 ? _from : _to,
               first: field == 0 ? first : _from,
               last: last,

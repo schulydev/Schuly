@@ -88,26 +88,3 @@ class _PairFieldState extends State<PairField> {
     );
   }
 }
-
-/// A month to pick one day from, as wide as the room it has, weeks starting on Monday.
-class DayPicker extends StatelessWidget {
-  const DayPicker({super.key, required this.value, required this.first, required this.last, required this.onPick});
-
-  final DateTime value;
-  final DateTime first;
-  final DateTime last;
-  final ValueChanged<DateTime> onPick;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) => FCalendar.grid(
-          selectionControl: FDateSelectionControl.liftedSingle(value: value, toggleable: false, onChange: (d) => d == null ? null : onPick(DateTime(d.year, d.month, d.day))),
-          control: FGridCalendarControl(initial: value, start: first, end: last),
-          style: .delta(
-            decoration: const .value(BoxDecoration()),
-            padding: const .value(EdgeInsets.zero),
-            dayPickerStyle: .delta(daySize: Size(box.maxWidth / 7, 40), firstDayOfWeek: () => DateTime.monday),
-          ),
-        ),
-      );
-}

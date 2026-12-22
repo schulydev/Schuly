@@ -16,6 +16,7 @@ import '../../services/toast_service.dart';
 import '../core/dates.dart';
 import '../core/ui/kit.dart';
 import '../core/ui/motion.dart';
+import '../core/ui/month_calendar.dart';
 import '../core/ui/pair_field.dart';
 import '../core/ui/sheet.dart';
 import '../grades/grade_data.dart';
@@ -376,7 +377,7 @@ class _AbsenceFormState extends State<_AbsenceForm> {
           PairField(
             labels: (t.absenceFrom, t.absenceTo),
             values: (format.format(_from), format.format(_until)),
-            picker: (context, field, close) => DayPicker(
+            picker: (context, field, close) => MonthCalendar(
               value: field == 0 ? _from : _until,
               first: field == 0 ? DateTime(today.year - 1) : _from,
               last: DateTime(today.year + 1, 12, 31),

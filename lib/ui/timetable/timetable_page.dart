@@ -12,7 +12,7 @@ import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
 import '../core/ui/motion.dart';
 import '../core/ui/now_ticker.dart';
-import '../core/ui/pair_field.dart' show DayPicker;
+import '../core/ui/month_calendar.dart';
 import 'day_strip.dart';
 import 'day_timeline.dart';
 import 'outlook_events.dart';
@@ -180,9 +180,10 @@ class _TimetablePageState extends State<TimetablePage> {
                 t.tabTimetable,
                 second: dates.monthYear(_day),
                 picker: (context, close) => SizedBox(
-                  width: 308,
-                  child: DayPicker(
+                  width: 320,
+                  child: MonthCalendar(
                     value: _day,
+                    marks: (d) => marks[d],
                     first: DateTime(today.year - 5),
                     last: DateTime(today.year + 3, 12, 31),
                     onPick: (d) {

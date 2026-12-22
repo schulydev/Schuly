@@ -101,6 +101,8 @@
   "tabTimetable": "Stundenplan",
   "done": "Fertig",
   "cancel": "Abbrechen",
+  "calendarPreviousMonth": "Vorheriger Monat",
+  "calendarNextMonth": "Nächster Monat",
   "back": "Zurück",
   "close": "Schliessen",
   "save": "Speichern",
