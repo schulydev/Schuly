@@ -13,11 +13,13 @@ struct GradesView: View {
                 if !g.hasGrades {
                     empty(c, t)
                 } else {
-                    switch family {
-                    case .systemSmall: small(c, g, t)
-                    case .systemMedium: medium(c, g, t)
-                    case .systemExtraLarge: large(c, g, t, rows: 8)
-                    default: large(c, g, t, rows: 5)
+                    switch c.options.view {
+                    case "average": averageOnly(c, g, t)
+                    case "graph": averageGraph(c, g, t)
+                    case "newest": newest(c, g, t)
+                    case "subjects": subjects(c, g, t)
+                    case "subject": oneSubject(c, g, t)
+                    default: automatic(c, g, t)
                     }
                 }
             }
@@ -39,8 +41,133 @@ struct GradesView: View {
 
     private func average(_ c: Ctx, _ g: GradesModel, _ t: Theme, size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(c.str.get("semesterAverage")).font(geist(12, .medium)).foregroundColor(t.secondary).lineLimit(1)
-            Text(g.averageText ?? "").tight(size, .bold).foregroundColor(t.text).widgetAccentable()
+            if c.options.label { Text(c.str.get("semesterAverage")).font(geist(12, .medium)).foregroundColor(t.secondary).lineLimit(1) }
+            Text(g.averageText(decimals: c.options.decimals) ?? "").tight(size, .bold).foregroundColor(t.text).widgetAccentable()
+        }
+    }
+
+    private var tall: Bool { family == .systemLarge || family == .systemExtraLarge }
+
+    @ViewBuilder
+    private func automatic(_ c: Ctx, _ g: GradesModel, _ t: Theme) -> some View {
+        switch family {
+        case .systemSmall: small(c, g, t)
+        case .systemMedium: medium(c, g, t)
+        case .systemExtraLarge: large(c, g, t, rows: 8)
+        default: large(c, g, t, rows: 5)
+        }
+    }
+
+    /// Without a semester average (a school that has none) the newest grades stand in.
+    @ViewBuilder
+    private func averageOnly(_ c: Ctx, _ g: GradesModel, _ t: Theme) -> some View {
+        if g.average == nil {
+            newest(c, g, t)
+        } else {
+            let size: CGFloat = family == .systemSmall ? 64 : (family == .systemMedium ? 76 : (family == .systemLarge ? 120 : 150))
+            VStack(alignment: .leading, spacing: 0) {
+                if c.options.label { Text(c.str.get("semesterAverage")).font(geist(12, .medium)).foregroundColor(t.secondary).lineLimit(1) }
+                Spacer(minLength: 0)
+                Text(g.averageText(decimals: c.options.decimals) ?? "").tight(size, .bold).foregroundColor(t.text).lineLimit(1).minimumScaleFactor(0.5).widgetAccentable()
+                if !c.options.label { Spacer(minLength: 0) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private func averageGraph(_ c: Ctx, _ g: GradesModel, _ t: Theme) -> some View {
+        if g.average == nil || g.sparkline.count < 2 {
+            averageOnly(c, g, t)
+        } else if family == .systemMedium {
+            HStack(alignment: .bottom, spacing: 14) {
+                average(c, g, t, size: 56)
+                Sparkline(points: g.sparkline, color: t.accent).frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                average(c, g, t, size: family == .systemSmall ? 52 : 84)
+                Sparkline(points: g.sparkline, color: t.accent).frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+    }
+
+    /// The newest grades, one big one in the small widget.
+    @ViewBuilder
+    private func newest(_ c: Ctx, _ g: GradesModel, _ t: Theme) -> some View {
+        if let first = g.pills.first, family == .systemSmall {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(first.subject.isEmpty ? first.title : first.subject).font(geist(13, .medium)).foregroundColor(t.secondary).lineLimit(2)
+                Spacer(minLength: 0)
+                Text(first.text).tight(64, .bold).foregroundColor(t.tone(first.tone) == t.secondary ? t.text : t.tone(first.tone)).lineLimit(1).minimumScaleFactor(0.5)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        } else {
+            let rows = family == .systemMedium ? 3 : (family == .systemLarge ? 6 : 8)
+            VStack(alignment: .leading, spacing: 8) {
+                if c.options.label { Text(c.str.get("newGrades")).font(geist(12, .medium)).foregroundColor(t.secondary) }
+                if g.pills.isEmpty { Text(c.str.get("noGrades")).font(geist(13)).foregroundColor(t.secondary) }
+                ForEach(Array(g.pills.prefix(rows).enumerated()), id: \.offset) { _, p in
+                    HStack(spacing: 8) {
+                        GradePill(text: p.text, tone: p.tone, theme: t, size: 13)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(p.subject.isEmpty ? p.title : p.subject).font(geist(13, .semibold)).foregroundColor(t.text).lineLimit(1)
+                            if !p.subject.isEmpty { Text(p.title).font(geist(11)).foregroundColor(t.secondary).lineLimit(1) }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    /// Every subject on the shared grade line; the small widgets keep to the first rows and drop the counts.
+    @ViewBuilder
+    private func subjects(_ c: Ctx, _ g: GradesModel, _ t: Theme) -> some View {
+        if tall {
+            large(c, g, t, rows: family == .systemExtraLarge ? 8 : 5)
+        } else {
+            let rows = family == .systemSmall ? 2 : 3
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(g.rows.prefix(rows).enumerated()), id: \.offset) { _, r in
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack {
+                            Text(r.name).font(geist(12, .medium)).foregroundColor(t.text).lineLimit(1)
+                            Spacer(minLength: 4)
+                            if let v = r.grade, let tone = r.tone { GradePill(text: GradeMath.format(v), tone: tone, theme: t, size: 11) }
+                        }
+                        GradeLine(row: r, scale: g.scale, theme: t).frame(height: 22)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .background(FourLine(scale: g.scale, theme: t))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    /// One subject: its grade as the number, and its grades on the line.
+    @ViewBuilder
+    private func oneSubject(_ c: Ctx, _ g: GradesModel, _ t: Theme) -> some View {
+        if let r = g.row(named: c.options.subject) {
+            let value = (r.exact ?? r.grade).map { GradeMath.format($0, decimals: c.options.decimals) } ?? "\u{2013}"
+            let ink = r.tone.map { t.tone($0) == t.secondary ? t.text : t.tone($0) } ?? t.text
+            let size: CGFloat = family == .systemSmall ? 56 : (family == .systemMedium ? 64 : 110)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(r.name).font(geist(family == .systemSmall ? 13 : 16, .semibold)).foregroundColor(t.text).lineLimit(2).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                Text(value).tight(size, .bold).foregroundColor(ink).lineLimit(1).minimumScaleFactor(0.5).widgetAccentable()
+                GradeLine(row: r, scale: g.scale, theme: t).frame(height: 26)
+                if tall { ScaleLabels(scale: g.scale, theme: t) }
+            }
+            .background(alignment: .bottom) { FourLine(scale: g.scale, theme: t).frame(height: tall ? 44 : 30) }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        } else {
+            empty(c, t)
         }
     }
 
@@ -67,7 +194,7 @@ struct GradesView: View {
                 if g.pills.isEmpty {
                     Text(c.str.get("noGrades")).font(geist(13)).foregroundColor(t.secondary)
                 }
-                ForEach(Array(g.pills.enumerated()), id: \.offset) { _, p in
+                ForEach(Array(g.pills.prefix(3).enumerated()), id: \.offset) { _, p in
                     HStack(spacing: 8) {
                         GradePill(text: p.text, tone: p.tone, theme: t, size: 13)
                         VStack(alignment: .leading, spacing: 0) {

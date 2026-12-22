@@ -42,6 +42,11 @@
 		F40A8168230B291FC9404209 /* DayModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F3CAA1EF1ECB4EE77ED9B16 /* DayModel.swift */; };
 		F729348224207D1435B4C083 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA1DBB0C297B4E014C436CD1 /* SwiftUI.framework */; };
 		FC2F037C1F9EB49A32C000A1 /* Geist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1B805CFB9B03FDAB7A1FE205 /* Geist-SemiBold.ttf */; };
+		A1B2C3D4E5F60718293A4B02 /* Options.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B01 /* Options.swift */; };
+		A1B2C3D4E5F60718293A4B04 /* WeekModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B03 /* WeekModel.swift */; };
+		A1B2C3D4E5F60718293A4B06 /* ConfigIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B05 /* ConfigIntents.swift */; };
+		A1B2C3D4E5F60718293A4B08 /* ActionArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B07 /* ActionArt.swift */; };
+		A1B2C3D4E5F60718293A4B0A /* WeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B09 /* WeekView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -96,6 +101,11 @@
 		1D01FB04B23E5B113F40E782 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		22B43A5F2B7A2CD058807908 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
 		29509227183179FC42E8E8FD /* UpcomingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpcomingView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B01 /* Options.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Options.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B03 /* WeekModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeekModel.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B05 /* ConfigIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConfigIntents.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B07 /* ActionArt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActionArt.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B09 /* WeekView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeekView.swift; sourceTree = "<group>"; };
 		2A9821B38C25359B69B1620F /* LockViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LockViews.swift; sourceTree = "<group>"; };
 		2C442EF1828ACFB7F0500D66 /* ActionIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActionIntent.swift; sourceTree = "<group>"; };
 		2DFD5749652E3E4E442A08F2 /* Strings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Strings.swift; sourceTree = "<group>"; };
@@ -177,6 +187,7 @@
 			isa = PBXGroup;
 			children = (
 				2C442EF1828ACFB7F0500D66 /* ActionIntent.swift */,
+				A1B2C3D4E5F60718293A4B05 /* ConfigIntents.swift */,
 			);
 			name = Intents;
 			path = Intents;
@@ -193,7 +204,9 @@
 		38AF882AC362E45C6AA6A67E /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F60718293A4B07 /* ActionArt.swift */,
 				C8EEB09326381434B977AFC7 /* ActionsView.swift */,
+				A1B2C3D4E5F60718293A4B09 /* WeekView.swift */,
 				FB82C8298A1CB43218595698 /* Common.swift */,
 				9A018287A59DF19D408F69CC /* GradesView.swift */,
 				2A9821B38C25359B69B1620F /* LockViews.swift */,
@@ -213,6 +226,8 @@
 				0336644CF33D6498101B6B3A /* Boundaries.swift */,
 				2F3CAA1EF1ECB4EE77ED9B16 /* DayModel.swift */,
 				49E5BB2C5A133C5D09527D83 /* GradesModel.swift */,
+				A1B2C3D4E5F60718293A4B01 /* Options.swift */,
+				A1B2C3D4E5F60718293A4B03 /* WeekModel.swift */,
 				DB258E3B21E8EBE6AA957412 /* Sample.swift */,
 				0945D5628B2376BFACBC00EE /* Snapshot.swift */,
 				2DFD5749652E3E4E442A08F2 /* Strings.swift */,
@@ -490,6 +505,11 @@
 				C9AD6EE7F97C9C125DBFFCEF /* TodayView.swift in Sources */,
 				72A3402B4D425799EB69E8F8 /* UpcomingView.swift in Sources */,
 				C4C0935663B7D0642A84827B /* ActionIntent.swift in Sources */,
+				A1B2C3D4E5F60718293A4B02 /* Options.swift in Sources */,
+				A1B2C3D4E5F60718293A4B04 /* WeekModel.swift in Sources */,
+				A1B2C3D4E5F60718293A4B06 /* ConfigIntents.swift in Sources */,
+				A1B2C3D4E5F60718293A4B08 /* ActionArt.swift in Sources */,
+				A1B2C3D4E5F60718293A4B0A /* WeekView.swift in Sources */,
 				44417A3B3E0211F0CB929B49 /* SchulyWidgets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

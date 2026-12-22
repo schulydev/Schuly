@@ -18,7 +18,7 @@ struct SchulyWidgetBundle: WidgetBundle {
 
 struct SchulyTodayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SchulyToday", provider: SnapshotProvider(timeAware: true)) { TodayView(entry: $0) }
+        AppIntentConfiguration(kind: "SchulyToday", intent: TodayIntent.self, provider: ConfiguredProvider<TodayIntent>(timeAware: true)) { TodayView(entry: $0).look($0.options) }
             .configurationDisplayName(LocalizedStringKey("widget.today.name"))
             .description(LocalizedStringKey("widget.today.description"))
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
@@ -27,7 +27,7 @@ struct SchulyTodayWidget: Widget {
 
 struct SchulyGradesWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SchulyGrades", provider: SnapshotProvider(timeAware: false)) { GradesView(entry: $0) }
+        AppIntentConfiguration(kind: "SchulyGrades", intent: GradesIntent.self, provider: ConfiguredProvider<GradesIntent>(timeAware: false)) { GradesView(entry: $0).look($0.options) }
             .configurationDisplayName(LocalizedStringKey("widget.grades.name"))
             .description(LocalizedStringKey("widget.grades.description"))
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
@@ -36,7 +36,7 @@ struct SchulyGradesWidget: Widget {
 
 struct SchulyUpcomingWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SchulyUpcoming", provider: SnapshotProvider(timeAware: false)) { UpcomingView(entry: $0) }
+        AppIntentConfiguration(kind: "SchulyUpcoming", intent: UpcomingIntent.self, provider: ConfiguredProvider<UpcomingIntent>(timeAware: false)) { UpcomingView(entry: $0).look($0.options) }
             .configurationDisplayName(LocalizedStringKey("widget.upcoming.name"))
             .description(LocalizedStringKey("widget.upcoming.description"))
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
@@ -45,7 +45,7 @@ struct SchulyUpcomingWidget: Widget {
 
 struct SchulyStudentIdWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SchulyStudentId", provider: SnapshotProvider(timeAware: false)) { StudentIdView(entry: $0) }
+        AppIntentConfiguration(kind: "SchulyStudentId", intent: StudentIdIntent.self, provider: ConfiguredProvider<StudentIdIntent>(timeAware: false)) { StudentIdView(entry: $0).look($0.options) }
             .configurationDisplayName(LocalizedStringKey("widget.studentId.name"))
             .description(LocalizedStringKey("widget.studentId.description"))
             .supportedFamilies([.systemSmall, .systemMedium])
@@ -55,10 +55,10 @@ struct SchulyStudentIdWidget: Widget {
 
 struct SchulyActionsWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "SchulyActions", intent: ActionConfigurationIntent.self, provider: ActionProvider()) { ActionsView(entry: $0) }
+        AppIntentConfiguration(kind: "SchulyActions", intent: ActionConfigurationIntent.self, provider: ConfiguredProvider<ActionConfigurationIntent>(timeAware: false)) { ActionsView(entry: $0).look($0.options) }
             .configurationDisplayName(LocalizedStringKey("widget.actions.name"))
             .description(LocalizedStringKey("widget.actions.description"))
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 

@@ -3,6 +3,18 @@ import SwiftUI
 
 /// One provider for every snapshot based widget. `timeAware` widgets get an entry at each lesson boundary
 /// (and every 5 minutes inside a lesson so the progress stays right); the others change only at midnight.
+func snapshotTimeline(_ s: Snapshot, timeAware: Bool, options: WidgetOptions = WidgetOptions()) -> Timeline<SnapEntry> {
+    let now = Date()
+    let cal = Calendar.current
+    guard s.isReady else {
+        return Timeline(entries: [SnapEntry(date: now, snapshot: s, options: options)], policy: .after(now.addingTimeInterval(3600)))
+    }
+    let plan = timeAware
+        ? Boundaries.plan(agenda: s.agenda, now: now, tick: 5 * 60, calendar: cal)
+        : Boundaries.dayPlan(now: now, calendar: cal)
+    return Timeline(entries: plan.entries.map { SnapEntry(date: $0, snapshot: s, options: options) }, policy: .after(plan.reload))
+}
+
 struct SnapshotProvider: TimelineProvider {
     var timeAware: Bool
 
@@ -16,17 +28,6 @@ struct SnapshotProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapEntry>) -> Void) {
-        let now = Date()
-        let s = Snapshot.load()
-        let cal = Calendar.current
-        guard s.isReady else {
-            completion(Timeline(entries: [SnapEntry(date: now, snapshot: s)], policy: .after(now.addingTimeInterval(3600))))
-            return
-        }
-        let plan = timeAware
-            ? Boundaries.plan(agenda: s.agenda, now: now, tick: 5 * 60, calendar: cal)
-            : Boundaries.dayPlan(now: now, calendar: cal)
-        let entries = plan.entries.map { SnapEntry(date: $0, snapshot: s) }
-        completion(Timeline(entries: entries, policy: .after(plan.reload)))
+        completion(snapshotTimeline(Snapshot.load(), timeAware: timeAware))
     }
 }

@@ -126,8 +126,8 @@ final class GradesModelTests: XCTestCase {
         XCTAssertEqual(m.rows[0].tickPosition!, m.scale.position(3.9), accuracy: 0.0001)
         XCTAssertEqual(m.rows[0].dots.map { $0.tone }, [.bad, .neutral])
         XCTAssertNil(m.rows[1].tickPosition)
-        XCTAssertEqual(m.pills.count, 3)
-        XCTAssertEqual(m.pills.map { $0.tone }, [.bad, .good, .neutral])
+        XCTAssertEqual(m.pills.count, 4)
+        XCTAssertEqual(m.pills.map { $0.tone }, [.bad, .good, .neutral, .good])
         XCTAssertEqual(m.pills[0].text, "3.5")
         XCTAssertTrue(m.hasGrades)
     }

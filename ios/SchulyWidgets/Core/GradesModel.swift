@@ -34,7 +34,9 @@ public enum GradeMath {
     }
 
     /// One decimal, always a dot (Swiss grades).
-    public static func format(_ v: Double) -> String { String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), v) }
+    public static func format(_ v: Double) -> String { format(v, decimals: 1) }
+
+    public static func format(_ v: Double, decimals: Int) -> String { String(format: decimals == 2 ? "%.2f" : "%.1f", locale: Locale(identifier: "en_US_POSIX"), v) }
 }
 
 public struct GradesModel: Equatable {
@@ -47,6 +49,8 @@ public struct GradesModel: Equatable {
     public struct Row: Equatable {
         public var name: String
         public var grade: Double?
+        /// The unrounded average of the subject (the rounded one when there is no other).
+        public var exact: Double?
         public var tickPosition: Double?
         public var tone: Tone?
         public var dots: [Dot]
@@ -85,15 +89,20 @@ public struct GradesModel: Equatable {
         rows = g.subjects.map { s in
             let tick = s.exact ?? s.grade
             return Row(
-                name: s.name, grade: s.grade ?? s.exact, tickPosition: tick.map { sc.position($0) },
+                name: s.name, grade: s.grade ?? s.exact, exact: tick, tickPosition: tick.map { sc.position($0) },
                 tone: (s.grade ?? s.exact).map { Tone.of($0) },
                 dots: s.dots.map { Dot(position: sc.position($0.s), radius: GradeMath.dotRadius(weight: $0.w), tone: Tone.of($0.s)) },
                 count: s.dots.count)
         }
-        pills = g.newest.prefix(3).map { Pill(title: $0.title, subject: $0.subject, text: GradeMath.format($0.score), tone: Tone.of($0.score), date: $0.date) }
+        pills = g.newest.map { Pill(title: $0.title, subject: $0.subject, text: GradeMath.format($0.score), tone: Tone.of($0.score), date: $0.date) }
         sparkline = GradesModel.normalise(g.trend)
         hasGrades = g.average != nil || !g.subjects.isEmpty
     }
+
+    public func averageText(decimals: Int) -> String? { average.map { GradeMath.format($0, decimals: decimals) } }
+
+    /// The chosen subject, else the first one (the subject may have left the snapshot).
+    public func row(named name: String?) -> Row? { rows.first { $0.name == name } ?? rows.first }
 
     static func normalise(_ t: [Double]) -> [Double] {
         guard t.count >= 2, let lo = t.min(), let hi = t.max() else { return [] }

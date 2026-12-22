@@ -44,6 +44,14 @@ public struct Strings: Equatable {
         "shortAuthenticator": "Codes",
         "shortReportAbsence": "Absence",
         "shortTimetable": "Timetable",
+        "grades": "Grades",
+        "absences": "Absences",
+        "documents": "Documents",
+        "home": "Home",
+        "shortGrades": "Grades",
+        "shortAbsences": "Absences",
+        "shortDocuments": "Files",
+        "shortHome": "Home",
     ]
 
     public static let german: [String: String] = [
@@ -55,6 +63,8 @@ public struct Strings: Equatable {
         "reportAbsence": "Absenz melden", "timetable": "Stundenplan", "breakLabel": "Pause", "newGrades": "Neue Noten",
         "lunchBreak": "Mittagspause", "gradesCount": "{n} Noten", "gradesCountOne": "1 Note",
         "shortStudentId": "Ausweis", "shortAuthenticator": "Codes", "shortReportAbsence": "Absenz", "shortTimetable": "Plan",
+        "grades": "Noten", "absences": "Absenzen", "documents": "Dokumente", "home": "Start",
+        "shortGrades": "Noten", "shortAbsences": "Absenzen", "shortDocuments": "Dateien", "shortHome": "Start",
     ]
 
     public func get(_ key: String) -> String {
@@ -136,6 +146,7 @@ public enum DeepLink {
     public static let timetable = url("timetable")
     public static let grades = url("grades")
     public static let absences = url("absences")
+    public static let documents = url("documents")
     public static let account = url("account")
     public static let studentId = url("studentId")
     public static let authenticator = url("authenticator")

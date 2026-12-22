@@ -10,11 +10,15 @@ struct TodayView: View {
         if c.snapshot.isReady {
             let m = c.day
             Themed(c.snapshot.accent) { t in
-                switch family {
-                case .systemSmall: small(c, m, t)
-                case .systemMedium: medium(c, m, t)
-                case .systemExtraLarge: extraLarge(c, m, t)
-                default: large(c, m, t)
+                if c.options.view == "week" && c.snapshot.agenda.contains(where: { $0.isSlot }) {
+                    WeekGrid(c: c, theme: t, family: family)
+                } else {
+                    switch c.options.view {
+                    case "lesson": lessonOnly(c, m, t)
+                    case "next": lessonAndNext(c, m, t)
+                    case "day": dayOnly(c, m, t)
+                    default: automatic(c, m, t)
+                    }
                 }
             }
             .pageBackground(c.snapshot.accent)
@@ -62,6 +66,12 @@ struct TodayView: View {
         }
     }
 
+    /// Room and teacher as far as the widget is set to show them.
+    private func detail(_ e: AgendaEntry, _ c: Ctx) -> String? {
+        let parts = [c.options.room ? roomText(e) : nil, c.options.teacher ? e.teacher.flatMap { $0.isEmpty ? nil : $0 } : nil].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
     private func holidayLine(_ c: Ctx, _ m: DayModel) -> String? {
         guard m.mode == .holiday, let last = m.holidayLastDay else { return nil }
         return c.str.holidayUntil(c.fmt.dayMonth(last))
@@ -92,7 +102,7 @@ struct TodayView: View {
                 if let n = f.testName { Text(n).font(geist(12, .medium)).foregroundColor(t.test).lineLimit(1) }
                 HStack(spacing: 8) {
                     Text(timeText(c, m, f)).font(geist(13, .medium)).foregroundColor(t.text)
-                    if let r = roomText(f) { Text(r).font(geist(13)).foregroundColor(t.secondary) }
+                    if let r = detail(f, c) { Text(r).font(geist(13)).foregroundColor(t.secondary).lineLimit(1) }
                 }
                 if m.mode == .running {
                     ProgressBar(value: m.progress, track: t.muted, fill: t.accent).padding(.top, 6)
@@ -117,7 +127,7 @@ struct TodayView: View {
                         Text(c.fmt.time(e.start)).font(geist(12, .medium)).foregroundColor(t.secondary).frame(width: 38, alignment: .leading)
                         Text(e.title).font(geist(14, .semibold)).foregroundColor(e.type == .test ? t.test : t.text).lineLimit(1).truncationMode(.tail)
                         Spacer(minLength: 0)
-                        if let r = roomText(e) { Text(r).font(geist(12)).foregroundColor(t.secondary).lineLimit(1) }
+                        if let r = detail(e, c) { Text(r).font(geist(12)).foregroundColor(t.secondary).lineLimit(1) }
                     }
                 }
             }
@@ -139,7 +149,43 @@ struct TodayView: View {
         }
     }
 
-    // MARK: families
+    // MARK: views
+
+    @ViewBuilder
+    private func automatic(_ c: Ctx, _ m: DayModel, _ t: Theme) -> some View {
+        switch family {
+        case .systemSmall: small(c, m, t)
+        case .systemMedium: medium(c, m, t)
+        case .systemExtraLarge: extraLarge(c, m, t)
+        default: large(c, m, t)
+        }
+    }
+
+    /// The one lesson, as large as the widget allows.
+    private func lessonOnly(_ c: Ctx, _ m: DayModel, _ t: Theme) -> some View {
+        let big = family == .systemSmall || family == .systemMedium
+        return focus(c, m, t, title: big ? 22 : 34, width: big ? 120 : 260)
+    }
+
+    @ViewBuilder
+    private func lessonAndNext(_ c: Ctx, _ m: DayModel, _ t: Theme) -> some View {
+        if family == .systemSmall { lessonOnly(c, m, t) } else { medium(c, m, t) }
+    }
+
+    /// The day as the app's timeline, in any size; the small ones keep to the next rows.
+    @ViewBuilder
+    private func dayOnly(_ c: Ctx, _ m: DayModel, _ t: Theme) -> some View {
+        switch family {
+        case .systemSmall, .systemMedium:
+            VStack(alignment: .leading, spacing: 6) {
+                Text(heading(c, m)).tight(family == .systemSmall ? 16 : 18).foregroundColor(t.text).lineLimit(1)
+                if m.mode == .holiday { holidayTitle(c, m, t, width: 120, maxSize: 20) } else { timeline(c, m, t, limit: 3) }
+                Spacer(minLength: 0)
+            }
+        case .systemExtraLarge: extraLarge(c, m, t)
+        default: large(c, m, t)
+        }
+    }
 
     private func small(_ c: Ctx, _ m: DayModel, _ t: Theme) -> some View {
         focus(c, m, t, title: 22, width: 120)
@@ -164,7 +210,7 @@ struct TodayView: View {
                             if let n = e.testName { Text(n).font(geist(11, .medium)).foregroundColor(t.test).lineLimit(1) }
                             HStack(spacing: 6) {
                                 Text(c.fmt.time(e.start)).font(geist(12, .medium)).foregroundColor(t.secondary)
-                                if let r = roomText(e) { Text(r).font(geist(12)).foregroundColor(t.secondary) }
+                                if let r = detail(e, c) { Text(r).font(geist(12)).foregroundColor(t.secondary) }
                             }
                         }
                     }
@@ -215,7 +261,7 @@ struct TodayView: View {
 
     @ViewBuilder
     private func timeline(_ c: Ctx, _ m: DayModel, _ t: Theme, limit: Int) -> some View {
-        let rows = visible(m.rows, limit: limit)
+        let rows = visible(m.rows.filter { keep($0, c.options) }, limit: limit)
         if rows.isEmpty {
             Text(stateTitle(c, m)).font(geist(15, .semibold)).foregroundColor(t.text).lineLimit(1)
         } else {
@@ -223,6 +269,14 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows, id: \.id) { row in rowView(row, m, c, t) }
             }
+        }
+    }
+
+    private func keep(_ row: DayModel.Row, _ o: WidgetOptions) -> Bool {
+        switch row {
+        case .gap: return o.breaks
+        case .lesson(_, let s): return o.past || s != .past
+        case .marker: return true
         }
     }
 
@@ -251,7 +305,7 @@ struct TodayView: View {
                         if e.type == .test { TypeTag(type: .test, str: c.str, theme: t) }
                     }
                     if let n = e.testName { Text(n).font(geist(11, .medium)).foregroundColor(dim ? t.secondary : t.test).lineLimit(1) }
-                    else if let r = roomText(e) { Text(r).font(geist(11)).foregroundColor(t.secondary).lineLimit(1) }
+                    else if let r = detail(e, c) { Text(r).font(geist(11)).foregroundColor(t.secondary).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
             }

@@ -18,7 +18,7 @@ public struct UpcomingModel: Equatable {
 
     /// Tests, events and holidays still ahead: the snapshot's list plus today's entries of the agenda, so the
     /// widget stays right as time passes. Sorted by start, at most `limit`.
-    public init(snapshot: Snapshot, now: Date, calendar cal: Calendar, limit: Int = 6) {
+    public init(snapshot: Snapshot, now: Date, calendar cal: Calendar, limit: Int = 6, tests: Bool = true, events: Bool = true, holidays: Bool = true) {
         let today = cal.startOfDay(for: now)
         var raw: [UpcomingEntry] = snapshot.upcoming
         for e in snapshot.agenda where e.type != .lesson {
@@ -27,6 +27,7 @@ public struct UpcomingModel: Equatable {
         var seen = Set<String>()
         var out: [Item] = []
         for u in raw.sorted(by: { $0.start < $1.start }) {
+            if (u.type == .test && !tests) || (u.type == .event && !events) || (u.type == .holiday && !holidays) { continue }
             // Over: after its end; without an end a holiday lasts its day, anything else is a moment.
             let over: Bool
             if let e = u.end { over = e <= now } else if u.type == .holiday { over = cal.startOfDay(for: u.start) < today } else { over = u.start <= now }

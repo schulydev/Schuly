@@ -1,12 +1,9 @@
 import AppIntents
 import WidgetKit
 
-/// The shortcuts the Actions widget offers. They only open screens of the app.
+/// The shortcuts the Actions widget offers. They only open screens of the app. Raw values are the Core `Shortcut` paths.
 enum ActionKind: String, AppEnum {
-    case studentId
-    case authenticator
-    case reportAbsence
-    case timetable
+    case studentId, authenticator, reportAbsence, timetable, grades, absences, documents, home
 
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Action")
     static let caseDisplayRepresentations: [ActionKind: DisplayRepresentation] = [
@@ -14,73 +11,61 @@ enum ActionKind: String, AppEnum {
         .authenticator: DisplayRepresentation(title: "Authenticator"),
         .reportAbsence: DisplayRepresentation(title: "Report absence"),
         .timetable: DisplayRepresentation(title: "Timetable"),
+        .grades: DisplayRepresentation(title: "Grades"),
+        .absences: DisplayRepresentation(title: "Absences"),
+        .documents: DisplayRepresentation(title: "Documents"),
+        .home: DisplayRepresentation(title: "Home"),
     ]
 
-    var url: URL {
-        switch self {
-        case .studentId: return DeepLink.studentId
-        case .authenticator: return DeepLink.authenticator
-        case .reportAbsence: return DeepLink.reportAbsence
-        case .timetable: return DeepLink.timetable
-        }
+    var shortcut: Shortcut { Shortcut(rawValue: rawValue) ?? .home }
+}
+
+enum ActionStyleChoice: String, AppEnum {
+    case art, round, icon
+
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Style")
+    static let caseDisplayRepresentations: [ActionStyleChoice: DisplayRepresentation] = [
+        .art: DisplayRepresentation(title: "Picture"),
+        .round: DisplayRepresentation(title: "Buttons"),
+        .icon: DisplayRepresentation(title: "Icons"),
+    ]
+}
+
+struct ActionConfigurationIntent: ConfiguredIntent {
+    static let title: LocalizedStringResource = "Shortcuts"
+    static let description = IntentDescription("Choose the shortcuts this widget opens.")
+
+    @Parameter(title: "Style", default: .art) var style: ActionStyleChoice
+    @Parameter(title: "Actions", default: [.authenticator], size: [.systemSmall: 4, .systemMedium: 8]) var actions: [ActionKind]
+    @Parameter(title: "Labels", default: true) var label: Bool
+    @Parameter(title: "Theme", default: .system) var theme: ThemeChoice
+    @Parameter(title: "Fill with accent", default: false) var filled: Bool
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Open \(\.$actions)") { \.$style; \.$label; \.$theme; \.$filled }
     }
 
-    var stringKey: String { rawValue }
-
-    /// One short word for the round buttons.
-    var shortKey: String {
-        switch self {
-        case .studentId: return "shortStudentId"
-        case .authenticator: return "shortAuthenticator"
-        case .reportAbsence: return "shortReportAbsence"
-        case .timetable: return "shortTimetable"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .studentId: return "person.text.rectangle"
-        case .authenticator: return "lock.shield"
-        case .reportAbsence: return "calendar.badge.exclamationmark"
-        case .timetable: return "calendar"
-        }
-    }
-
-    func available(_ caps: Caps) -> Bool {
-        switch self {
-        case .studentId: return caps.studentId
-        case .reportAbsence: return caps.absences
-        default: return true
-        }
+    var options: WidgetOptions {
+        var o = WidgetOptions()
+        o.style = ActionStyle(rawValue: style.rawValue) ?? .art
+        o.actions = actions.map { $0.shortcut }
+        o.label = label
+        o.theme = theme.mode; o.filled = filled
+        return o
     }
 }
 
-struct ActionConfigurationIntent: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "Action"
-    static let description = IntentDescription("Choose the shortcut this widget opens.")
+/// A tap on one of several actions in a small widget, which has only one link of its own.
+struct OpenShortcutIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open"
+    static let isDiscoverable = false
 
-    @Parameter(title: "Action", default: .authenticator)
-    var action: ActionKind
-}
+    @Parameter(title: "Action") var action: ActionKind
 
-struct ActionEntry: TimelineEntry {
-    let date: Date
-    let snapshot: Snapshot
-    let configuration: ActionConfigurationIntent
-}
+    init() {}
+    init(_ action: ActionKind) { self.action = action }
 
-struct ActionProvider: AppIntentTimelineProvider {
-    func placeholder(in context: Context) -> ActionEntry {
-        ActionEntry(date: Date(), snapshot: Sample.snapshot(), configuration: ActionConfigurationIntent())
-    }
-
-    func snapshot(for configuration: ActionConfigurationIntent, in context: Context) async -> ActionEntry {
-        let s = Snapshot.load()
-        return ActionEntry(date: Date(), snapshot: (context.isPreview && !s.isReady) ? Sample.snapshot() : s, configuration: configuration)
-    }
-
-    func timeline(for configuration: ActionConfigurationIntent, in context: Context) async -> Timeline<ActionEntry> {
-        let now = Date()
-        return Timeline(entries: [ActionEntry(date: now, snapshot: Snapshot.load(), configuration: configuration)], policy: .after(now.addingTimeInterval(4 * 3600)))
+    func perform() async throws -> some IntentResult & OpensIntent {
+        .result(opensIntent: OpenURLIntent(action.shortcut.url))
     }
 }

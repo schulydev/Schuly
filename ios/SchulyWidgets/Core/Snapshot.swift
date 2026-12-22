@@ -47,7 +47,8 @@ public struct Student: Equatable {
 public struct Caps: Equatable {
     public var studentId: Bool
     public var absences: Bool
-    public init(studentId: Bool = true, absences: Bool = true) { self.studentId = studentId; self.absences = absences }
+    public var documents: Bool
+    public init(studentId: Bool = true, absences: Bool = true, documents: Bool = false) { self.studentId = studentId; self.absences = absences; self.documents = documents }
 }
 
 public struct AgendaEntry: Equatable, Decodable {
@@ -230,7 +231,7 @@ public struct Snapshot: Equatable, Decodable {
             accent = .fallback
         }
         student = c.opt(.student).flatMap { (s: StudentDTO) in s.name.isEmpty ? nil : Student(name: s.name, school: s.school) }
-        caps = c.opt(.caps).map { (x: CapsDTO) in Caps(studentId: x.studentId ?? true, absences: x.absences ?? true) } ?? Caps()
+        caps = c.opt(.caps).map { (x: CapsDTO) in Caps(studentId: x.studentId ?? true, absences: x.absences ?? true, documents: x.documents ?? false) } ?? Caps()
         agenda = decodeLossy(c, .agenda).sorted { $0.start < $1.start }
         grades = c.opt(.grades) ?? .empty
         upcoming = decodeLossy(c, .upcoming)
@@ -271,4 +272,5 @@ private struct StudentDTO: Decodable {
 private struct CapsDTO: Decodable {
     var studentId: Bool?
     var absences: Bool?
+    var documents: Bool?
 }
