@@ -83,7 +83,7 @@ class _Message extends StatelessWidget {
           spacing: 16,
           children: [
             Text(text, textAlign: TextAlign.center, style: TextStyle(color: color)),
-            FButton(mainAxisSize: MainAxisSize.min, prefix: const Icon(FIcons.refreshCw), onPress: onRetry, child: Text(AppLocalizations.of(context)!.tryAgain)),
+            FButton(mainAxisSize: MainAxisSize.min, prefix: const Icon(FLucideIcons.refreshCw), onPress: onRetry, child: Text(AppLocalizations.of(context)!.tryAgain)),
           ],
         ),
       ),

@@ -98,10 +98,6 @@
   "@entryTypeEvent": {
     "description": "Agenda entry type label for an event"
   },
-  "entryTypeHoliday": "Holiday",
-  "@entryTypeHoliday": {
-    "description": "Agenda entry type label for a holiday"
-  },
   "absenceReportTitle": "Report absence",
   "@absenceReportTitle": {
     "description": "Absence reporting: absenceReportTitle"
@@ -322,6 +318,9 @@
   "tabTimetable": "Timetable",
   "done": "Done",
   "cancel": "Cancel",
+  "calendarPreviousMonth": "Previous month",
+  "calendarNextMonth": "Next month",
+  "back": "Back",
   "close": "Close",
   "save": "Save",
   "saving": "Saving…",
@@ -371,31 +370,6 @@
       }
     }
   },
-  "homeSubtitleTest": "{date} · {test} at {time}",
-  "@homeSubtitleTest": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "test": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSubtitleLessons": "{date} · {count, plural, =1{1 lesson} other{{count} lessons}}",
-  "@homeSubtitleLessons": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeToday": "Today",
   "homeTimetableLink": "Timetable",
   "homeNoLessons": "No lessons today",
@@ -441,17 +415,6 @@
   },
   "timetableDay": "Day",
   "timetableWeek": "Week",
-  "timetableWeekLine": "{month} · week {week}",
-  "@timetableWeekLine": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "week": {
-        "type": "int"
-      }
-    }
-  },
   "timetableLessons": "{count, plural, =0{No lessons} =1{1 lesson} other{{count} lessons}}",
   "@timetableLessons": {
     "placeholders": {
@@ -469,32 +432,12 @@
     }
   },
   "gradesEmpty": "No grades yet",
-  "gradesSemesterAverage": "Semester average",
-  "gradesOnTrack": "On track",
-  "gradesOnTrackDetail": "Every subject is 4 or better.",
-  "gradesBelowFour": "{count, plural, =1{1 subject below 4} other{{count} subjects below 4}}",
-  "@gradesBelowFour": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gradesLegendYours": "Your grades",
-  "gradesLegendAverage": "Subject average",
+  "gradesAverage": "Average",
   "gradesCount": "{count, plural, =1{1 grade} other{{count} grades}}",
   "@gradesCount": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "gradesClassAverage": "class ⌀ {average}",
-  "@gradesClassAverage": {
-    "placeholders": {
-      "average": {
-        "type": "String"
       }
     }
   },
@@ -646,8 +589,6 @@
   "absenceWholeDayHint": "Off: only some lessons",
   "absenceCommentHint": "Zeugnis folgt",
   "accountThisSchool": "This school",
-  "accountSwitch": "Switch",
-  "accountShow": "Show",
   "accountSchuly": "Schuly account",
   "accountPrivateMode": "Private mode",
   "accountDocuments": "Documents",
@@ -803,6 +744,7 @@
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
+  "accentSchuly": "Schuly",
   "accentZinc": "Zinc",
   "accentBlue": "Blue",
   "accentViolet": "Violet",
@@ -929,7 +871,6 @@
   },
   "gradesAllSemesters": "All semesters",
   "gradesOtherSubjects": "Other subjects",
-  "gradesClass": "Class",
   "gradesLastZeugnis": "Last Zeugnis, {label}",
   "@gradesLastZeugnis": {
     "placeholders": {
@@ -1057,6 +998,9 @@
   "updateIncomplete": "The downloaded file is incomplete. Try again.",
   "updateIntegrity": "The downloaded file failed its integrity check, so it was not installed.",
   "onbWelcomeTitle": "Welcome to Schuly",
+  "onbSampleMaths": "Maths",
+  "onbSampleEnglish": "English",
+  "onbSampleHistory": "History",
   "onbWelcomeBody": "Your grades, timetable, agenda, and absences - your whole school portal in one app.",
   "onbGlanceTitle": "Everything at a glance",
   "onbGlanceBody": "The home screen shows today's lessons, upcoming tests, the next holiday, your latest grades, and recent absences.",
@@ -1296,5 +1240,88 @@
   "dataEntryFallback": "Entry",
   "dataSchoolFallback": "School",
   "updateInstallerFailed": "Couldn't open the installer. You can download the update from the release page instead.",
-  "calendarFallbackName": "Calendar"
+  "calendarFallbackName": "Calendar",
+  "widgetNext": "Next",
+  "widgetTomorrow": "Tomorrow",
+  "widgetNextSchoolDay": "Next school day",
+  "widgetNoLessons": "No lessons",
+  "widgetHolidays": "Holidays",
+  "widgetHolidayUntil": "until {date}",
+  "@widgetHolidayUntil": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "widgetOpenSchuly": "Open Schuly",
+  "widgetMinLeft": "{n} min left",
+  "@widgetMinLeft": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetInMin": "in {n} min",
+  "@widgetInMin": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetDone": "Done for today",
+  "widgetNoGrades": "No grades yet",
+  "widgetDaysLeft0": "today",
+  "widgetDaysLeft1": "tomorrow",
+  "widgetDaysLeftN": "in {n} days",
+  "@widgetDaysLeftN": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetBreak": "Break",
+  "widgetNewGrades": "New grades",
+  "widgetLunchBreak": "Lunch break",
+  "widgetSetupLayout": "Layout",
+  "widgetSetupContent": "Content",
+  "widgetSetupLook": "Look",
+  "widgetViewAuto": "Automatic",
+  "widgetViewLesson": "Lesson",
+  "widgetViewLessonNext": "With next",
+  "widgetViewDay": "Day",
+  "widgetViewWeek": "Week",
+  "widgetViewAverage": "Average",
+  "widgetViewGraph": "With graph",
+  "widgetViewNewest": "New grades",
+  "widgetViewSubjects": "Subjects",
+  "widgetViewSubject": "One subject",
+  "widgetViewCountdown": "Countdown",
+  "widgetViewList": "List",
+  "widgetViewCard": "Card",
+  "widgetViewPlain": "Plain",
+  "widgetViewPicture": "Picture",
+  "widgetViewButtons": "Buttons",
+  "widgetViewIcons": "Icons",
+  "widgetOptionLabel": "Label",
+  "widgetOptionTitle": "Title",
+  "widgetOptionRoom": "Room",
+  "widgetOptionTeacher": "Teacher",
+  "widgetOptionBreaks": "Breaks",
+  "widgetOptionPast": "Past lessons",
+  "widgetOptionDecimals": "Two decimals",
+  "widgetOptionAllSubjects": "All subjects",
+  "widgetOptionSubject": "Subject",
+  "widgetOptionTests": "Tests",
+  "widgetOptionEvents": "Events",
+  "widgetOptionHolidays": "Holidays",
+  "widgetOptionName": "Name",
+  "widgetOptionSchool": "School",
+  "widgetOptionSplit": "Separate cards",
+  "widgetActions": "Actions",
+  "widgetActionAdd": "Add",
+  "widgetActionRemove": "Remove",
+  "widgetActionMove": "Move",
+  "widgetActionDocuments": "Documents",
+  "widgetActionHome": "Home",
+  "widgetLookColor": "Color",
+  "widgetLookNeutral": "Neutral",
+  "widgetLookFilled": "Filled",
+  "widgetLookAppAccent": "Same as the app",
+  "widgetLookBackground": "Background"
 }

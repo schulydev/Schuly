@@ -6,44 +6,95 @@ import '../../l10n/app_localizations.dart';
 import '../../utils/time_format.dart';
 import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/motion.dart';
 import 'day_schedule.dart';
 
 /// A day as a timeline: start times on the left, a rail with a dot per entry, and a card per lesson, event and break.
 ///
-/// On today's timeline past entries fade, and the running lesson gets a "Now" tag, an accent outline and a dot that
+/// On today's timeline past entries fade, and the running lesson gets a "Now" tag, a raised card and a dot that
 /// moves down the rail as the lesson goes on. The card never repeats the start time the left column shows. On Home
 /// ([compact]) the column has no end times, so only the day's last lesson, while it runs, says when it ends ("bis
 /// 15:15"), and events keep their time range.
-class DayTimeline extends StatelessWidget {
-  const DayTimeline({super.key, required this.entries, required this.now, required this.isToday, this.compact = false});
+class DayTimeline extends StatefulWidget {
+  const DayTimeline({super.key, required this.entries, required this.now, required this.isToday, this.compact = false, this.foldPast = false});
 
   final List<AgendaEntryDto> entries;
   final DateTime now;
   final bool isToday;
   final bool compact;
 
+  /// Keeps what is over behind a line at the top that says how many lessons it hides.
+  final bool foldPast;
+
+  @override
+  State<DayTimeline> createState() => _DayTimelineState();
+}
+
+class _DayTimelineState extends State<DayTimeline> {
+  bool _pastOpen = false;
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final items = buildDaySchedule(entries);
+    final items = buildDaySchedule(widget.entries);
+    final past = widget.foldPast && widget.isToday ? items.takeWhile((i) => !widget.now.isBefore(i.end)).toList() : const <DayItem>[];
+    final pastLessons = past.whereType<LessonItem>().length;
     final lessons = items.whereType<LessonItem>().where((l) => l.entry.entryType != AgendaEntryType.event).toList();
     final lastLesson = lessons.isEmpty ? null : lessons.last;
+    // One lesson that is over takes no more room than the line that would hide it.
+    final fold = pastLessons > 1;
+    Widget row(int i) => _Row(
+          key: ValueKey('${items[i].start.toIso8601String()}-$i'),
+          item: items[i],
+          now: widget.now,
+          isToday: widget.isToday,
+          compact: widget.compact,
+          first: i == 0 || (i == past.length && fold && !_pastOpen),
+          last: i == items.length - 1,
+          lastLesson: identical(items[i], lastLesson),
+          t: t,
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, item) in items.indexed)
-          _Row(
-            key: ValueKey('${item.start.toIso8601String()}-$i'),
-            item: item,
-            now: now,
-            isToday: isToday,
-            compact: compact,
-            first: i == 0,
-            last: i == items.length - 1,
-            lastLesson: identical(item, lastLesson),
-            t: t,
-          ),
+        if (fold) _PastLine(open: _pastOpen, count: pastLessons, onPress: () => setState(() => _pastOpen = !_pastOpen)),
+        if (fold)
+          Unfold(open: _pastOpen, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (var i = 0; i < past.length; i++) row(i)]))
+        else
+          for (var i = 0; i < past.length; i++) row(i),
+        for (var i = past.length; i < items.length; i++) row(i),
       ],
+    );
+  }
+}
+
+/// "2 lessons" over a folded morning; a tap unfolds it.
+class _PastLine extends StatelessWidget {
+  const _PastLine({required this.open, required this.count, required this.onPress});
+
+  final bool open;
+  final int count;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.theme.colors;
+    return FTappable(
+      onPress: onPress,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        height: 40,
+        child: Row(
+          children: [
+            const SizedBox(width: 44 + 10),
+            SizedBox(width: 14, child: Center(child: Icon(FLucideIcons.check, size: 14, color: colors.mutedForeground))),
+            const SizedBox(width: 10 + 14),
+            Text(AppLocalizations.of(context)!.timetableLessons(count), style: context.theme.typography.body.xs.copyWith(color: colors.mutedForeground)),
+            const SizedBox(width: 4),
+            AnimatedRotation(turns: open ? 0.5 : 0, duration: Motion.of(context, Motion.base), curve: Motion.ease, child: Icon(FLucideIcons.chevronDown, size: 16, color: colors.mutedForeground)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -85,17 +136,17 @@ class _Row extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(formatHm(item.start), textAlign: TextAlign.right, style: (isBreak ? typography.xs : typography.sm).copyWith(color: colors.mutedForeground, height: 1.25)),
-          if (showEnd) Text(formatHm(item.end), textAlign: TextAlign.right, style: typography.xs.copyWith(color: colors.mutedForeground.withValues(alpha: 0.75), height: 1.25)),
+          Text(formatHm(item.start), textAlign: TextAlign.right, style: (isBreak ? typography.body.xs2 : typography.body.xs).copyWith(color: colors.mutedForeground, height: 1.25)),
+          if (showEnd) Text(formatHm(item.end), textAlign: TextAlign.right, style: typography.body.xs2.copyWith(color: colors.mutedForeground.withValues(alpha: 0.75), height: 1.25)),
         ],
       ),
     );
 
     final Widget card = switch (item) {
       BreakItem b => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           margin: const EdgeInsets.only(bottom: 6),
-          child: Text(b.isLunch ? t.timelineLunchBreak(b.minutes) : t.timelineBreak(b.minutes), style: typography.sm.copyWith(color: colors.mutedForeground)),
+          child: Text(b.isLunch ? t.timelineLunchBreak(b.minutes) : t.timelineBreak(b.minutes), style: typography.body.xs.copyWith(color: colors.mutedForeground)),
         ),
       LessonItem l => _LessonCard(lesson: l, running: state == _State.running, compact: compact, showUntil: compact && lastLesson && state == _State.running, t: t),
     };
@@ -108,7 +159,11 @@ class _Row extends StatelessWidget {
           const SizedBox(width: 10),
           SizedBox(
             width: 14,
-            child: CustomPaint(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: progress),
+              duration: Motion.of(context, Motion.slow),
+              curve: Motion.ease,
+              builder: (context, progress, _) => CustomPaint(
               painter: _RailPainter(
                 first: first,
                 last: last,
@@ -122,6 +177,7 @@ class _Row extends StatelessWidget {
                 soft: tokens.soft,
                 event: tokens.calendarEvent,
                 muted: colors.mutedForeground,
+              ),
               ),
             ),
           ),
@@ -150,7 +206,7 @@ class _LessonCard extends StatelessWidget {
     final typography = context.theme.typography;
     final entry = lesson.entry;
     final isEvent = entry.entryType == AgendaEntryType.event;
-    final isTest = entry.entryType == AgendaEntryType.test;
+    final isTest = lesson.isTest;
     final teacher = entry.description == null ? null : stripShortCode(entry.description!);
     final place = entry.place;
     final meta = isEvent && compact
@@ -159,39 +215,41 @@ class _LessonCard extends StatelessWidget {
     final metaText = meta.whereType<String>().where((s) => s.isNotEmpty).join(' · ');
     final title = entry.title.isNotEmpty ? entry.title : (isEvent ? t.entryTypeEvent : t.entryTypeLesson);
 
+    Widget tag(String text, Color color, Color background) => Padding(padding: const EdgeInsets.only(top: 2), child: Tag(text, color: color, background: background));
+
     final BoxDecoration? decoration = isEvent
         ? BoxDecoration(
-            color: tokens.calendarEvent.withValues(alpha: 0.09),
-            border: Border(left: BorderSide(color: tokens.calendarEvent, width: 2)),
-            borderRadius: const BorderRadius.horizontal(left: Radius.circular(4), right: Radius.circular(SchulyRadii.base)),
+            border: Border.all(color: tokens.calendarEvent.withValues(alpha: 0.35)),
+            borderRadius: BorderRadius.circular(16),
           )
         : running
             ? BoxDecoration(
-                color: tokens.card,
-                borderRadius: BorderRadius.circular(SchulyRadii.base),
-                border: Border.all(color: tokens.ink.withValues(alpha: 0.35)),
+                color: colors.muted,
+                borderRadius: BorderRadius.circular(16),
               )
             : null;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: decoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(text: title),
-              // Each tag keeps 7 px from the title before it.
-              if (running) WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(start: 7), child: Tag(t.timelineNow, color: tokens.ink, background: tokens.soft))),
-              if (isTest) WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(start: 7), child: Tag(t.entryTypeTest, color: tokens.warn, background: tokens.warnBackground))),
-              if (isEvent) WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(start: 7), child: Tag(t.entryTypeEvent, color: tokens.calendarEvent, background: tokens.calendarEvent.withValues(alpha: 0.16)))),
-            ]),
-            style: typography.base.copyWith(fontWeight: FontWeight.w500),
+          // The tag stays on the title's first line, also when the title needs two.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Flexible(child: Text(title, style: typography.body.md.copyWith(fontWeight: FontWeight.w500))),
+              if (running) tag(t.timelineNow, tokens.ink, tokens.soft),
+              if (isTest) tag(t.entryTypeTest, tokens.warn, tokens.warnBackground),
+              if (isEvent) tag(t.entryTypeEvent, tokens.calendarEvent, tokens.calendarEvent.withValues(alpha: 0.16)),
+            ],
           ),
-          if (metaText.isNotEmpty) Text(metaText, style: typography.sm.copyWith(color: colors.mutedForeground)),
+          if (lesson.testName != null) Text(lesson.testName!, style: typography.body.xs.copyWith(color: colors.foreground)),
+          if (metaText.isNotEmpty) Text(metaText, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
         ],
       ),
     );

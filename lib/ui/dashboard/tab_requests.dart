@@ -11,6 +11,12 @@ class TabRequests {
 
   static void request(DashboardTab tab) => pending.value = tab;
 
+  /// A day the timetable should show (a tap on a lesson in a home screen widget), cleared by the timetable once it went there.
+  static final ValueNotifier<DateTime?> day = ValueNotifier<DateTime?>(null);
+
+  /// Set when the report form of the Absences tab should open (a home screen widget's shortcut); the page clears it.
+  static final ValueNotifier<bool> reportAbsence = ValueNotifier<bool>(false);
+
   static void clear() => pending.value = null;
 
   /// Maps an FCM data payload `type` to a tab. Null for unknown types.

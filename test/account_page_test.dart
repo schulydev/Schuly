@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show MaterialApp;
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -40,7 +40,7 @@ Future<void> _pump(WidgetTester tester, Widget child) {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: FTheme(
-          data: FThemes.zinc.light,
+          data: FTheme.neutral.light.touch,
           child: FScaffold(child: child),
         ),
       ),
@@ -187,7 +187,8 @@ void main() {
       await _pump(tester, AccountPage(pictureUrl: null, userName: null, onSignOut: () {}, accountService: service, fetchJson: (_) async => null));
       await tester.pumpAndSettle();
 
-      expect(find.text('Mia Muster'), findsOneWidget);
+      // On top, and on the card below.
+      expect(find.text('Mia Muster'), findsNWidgets(2));
       expect(find.text('M'), findsOneWidget);
     });
 

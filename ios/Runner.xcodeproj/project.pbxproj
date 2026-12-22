@@ -8,12 +8,45 @@
 
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		2AA47EA4FFDF041500E1069A /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0945D5628B2376BFACBC00EE /* Snapshot.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		44417A3B3E0211F0CB929B49 /* SchulyWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7293DA0CCFF2AB59BA51EA68 /* SchulyWidgets.swift */; };
+		49628FAC74E19F3D22191A3D /* Boundaries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0336644CF33D6498101B6B3A /* Boundaries.swift */; };
+		4ABD1C6BCB5E03AA8351CFAA /* GradesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49E5BB2C5A133C5D09527D83 /* GradesModel.swift */; };
+		4EFE836A386A59663E421EBE /* StudentIdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C1D7ED97C8ADEAB6DD2BD9 /* StudentIdView.swift */; };
+		586FA146D5F428B5220732C3 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DF0A92A15D1CF0E1D725CCC3 /* AppIntents.framework */; };
+		5B3C01BC76EC5385C0A7BDB4 /* SchulyWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CF80F320608380C20BCCC0B4 /* SchulyWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5F84F57D923F186BFC8902E4 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 238CCEA0AC0E0048F7497D7D /* Localizable.strings */; };
+		64882619EDEF666D11505E53 /* UpcomingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 323A31EB386F67C8FEFDE8B7 /* UpcomingModel.swift */; };
+		6A343489E43C053D050EA7AD /* Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF9A25719829647436AC39B /* Providers.swift */; };
+		72A3402B4D425799EB69E8F8 /* UpcomingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29509227183179FC42E8E8FD /* UpcomingView.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
+		7AE28F6F372D991DEE09CFF9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 012D891AE020BE2D3181EDCC /* Theme.swift */; };
+		7CE7EDCB99A0AF7F8F7C5C18 /* Geist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 31ED01575FE33D7522806A77 /* Geist-Medium.ttf */; };
+		7DAE658D60E3FFE614BEE75F /* GradesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A018287A59DF19D408F69CC /* GradesView.swift */; };
+		81FAB4023EAA5442A127F73D /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DFD5749652E3E4E442A08F2 /* Strings.swift */; };
+		88856CACD1783AA54A91C79C /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 22B43A5F2B7A2CD058807908 /* WidgetKit.framework */; };
+		96540D048F891324A4115870 /* ActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8EEB09326381434B977AFC7 /* ActionsView.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		9DEBDC9B49FDBC1AD7DFBF93 /* Geist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 57534FB0F1A7DEECFEEB91A4 /* Geist-Regular.ttf */; };
+		C4C0935663B7D0642A84827B /* ActionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C442EF1828ACFB7F0500D66 /* ActionIntent.swift */; };
+		C9AD6EE7F97C9C125DBFFCEF /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EEBBA64D2D0BA8FD297F9BD /* TodayView.swift */; };
+		D1D834D0A5B5EC2837D97F46 /* Common.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB82C8298A1CB43218595698 /* Common.swift */; };
+		D63A4436CAD765A6BE6746C6 /* Sample.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB258E3B21E8EBE6AA957412 /* Sample.swift */; };
+		D9F1FC412AD9D889B8DD91FD /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1D01FB04B23E5B113F40E782 /* Foundation.framework */; };
+		DDF886791E131309731AEC2F /* LockViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A9821B38C25359B69B1620F /* LockViews.swift */; };
+		EF6E51D1E391B3D6469BBC33 /* Geist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FCDB6FCFCFC7B19D52834778 /* Geist-Bold.ttf */; };
+		F40A8168230B291FC9404209 /* DayModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F3CAA1EF1ECB4EE77ED9B16 /* DayModel.swift */; };
+		F729348224207D1435B4C083 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA1DBB0C297B4E014C436CD1 /* SwiftUI.framework */; };
+		FC2F037C1F9EB49A32C000A1 /* Geist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1B805CFB9B03FDAB7A1FE205 /* Geist-SemiBold.ttf */; };
+		A1B2C3D4E5F60718293A4B02 /* Options.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B01 /* Options.swift */; };
+		A1B2C3D4E5F60718293A4B04 /* WeekModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B03 /* WeekModel.swift */; };
+		A1B2C3D4E5F60718293A4B06 /* ConfigIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B05 /* ConfigIntents.swift */; };
+		A1B2C3D4E5F60718293A4B08 /* ActionArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B07 /* ActionArt.swift */; };
+		A1B2C3D4E5F60718293A4B0A /* WeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B09 /* WeekView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -24,9 +57,27 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
+		B50719770A5B6A4A6465A0B8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 741A7AD57CB7A8A148E797A7;
+			remoteInfo = SchulyWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		8B5D85137A8CA0263D318E7E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5B3C01BC76EC5385C0A7BDB4 /* SchulyWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -40,14 +91,40 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		012D891AE020BE2D3181EDCC /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		0336644CF33D6498101B6B3A /* Boundaries.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Boundaries.swift; sourceTree = "<group>"; };
+		0945D5628B2376BFACBC00EE /* Snapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
+		0EEBBA64D2D0BA8FD297F9BD /* TodayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		1B805CFB9B03FDAB7A1FE205 /* Geist-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "Geist-SemiBold.ttf"; path = "../assets/fonts/Geist-SemiBold.ttf"; sourceTree = "<group>"; };
+		1D01FB04B23E5B113F40E782 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		22B43A5F2B7A2CD058807908 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
+		29509227183179FC42E8E8FD /* UpcomingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpcomingView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B01 /* Options.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Options.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B03 /* WeekModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeekModel.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B05 /* ConfigIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConfigIntents.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B07 /* ActionArt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActionArt.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B09 /* WeekView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeekView.swift; sourceTree = "<group>"; };
+		2A9821B38C25359B69B1620F /* LockViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LockViews.swift; sourceTree = "<group>"; };
+		2C442EF1828ACFB7F0500D66 /* ActionIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActionIntent.swift; sourceTree = "<group>"; };
+		2DFD5749652E3E4E442A08F2 /* Strings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Strings.swift; sourceTree = "<group>"; };
+		2F3CAA1EF1ECB4EE77ED9B16 /* DayModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DayModel.swift; sourceTree = "<group>"; };
+		31ED01575FE33D7522806A77 /* Geist-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "Geist-Medium.ttf"; path = "../assets/fonts/Geist-Medium.ttf"; sourceTree = "<group>"; };
+		323A31EB386F67C8FEFDE8B7 /* UpcomingModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpcomingModel.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		41385EB22373C21889A18852 /* Widgets.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Widgets.xcconfig; sourceTree = "<group>"; };
+		49E5BB2C5A133C5D09527D83 /* GradesModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GradesModel.swift; sourceTree = "<group>"; };
+		57534FB0F1A7DEECFEEB91A4 /* Geist-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "Geist-Regular.ttf"; path = "../assets/fonts/Geist-Regular.ttf"; sourceTree = "<group>"; };
+		5CEA314F0E155E1A3C2E2644 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7293DA0CCFF2AB59BA51EA68 /* SchulyWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SchulyWidgets.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		78C1D7ED97C8ADEAB6DD2BD9 /* StudentIdView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StudentIdView.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		80B435A80994799FE947297C /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -55,9 +132,31 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9A018287A59DF19D408F69CC /* GradesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GradesView.swift; sourceTree = "<group>"; };
+		AAF9A25719829647436AC39B /* Providers.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Providers.swift; sourceTree = "<group>"; };
+		B3791C4A521CD3DC4B8E4395 /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C8EEB09326381434B977AFC7 /* ActionsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActionsView.swift; sourceTree = "<group>"; };
+		CF80F320608380C20BCCC0B4 /* SchulyWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SchulyWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DB258E3B21E8EBE6AA957412 /* Sample.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Sample.swift; sourceTree = "<group>"; };
+		DDCCAF151E2D2CF0C71D171B /* SchulyWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = SchulyWidgets.entitlements; sourceTree = "<group>"; };
+		DF0A92A15D1CF0E1D725CCC3 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/AppIntents.framework; sourceTree = DEVELOPER_DIR; };
+		EA1DBB0C297B4E014C436CD1 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
+		FB82C8298A1CB43218595698 /* Common.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
+		FCDB6FCFCFC7B19D52834778 /* Geist-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "Geist-Bold.ttf"; path = "../assets/fonts/Geist-Bold.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		64A7697A33BD61ED223D4F49 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D9F1FC412AD9D889B8DD91FD /* Foundation.framework in Frameworks */,
+				88856CACD1783AA54A91C79C /* WidgetKit.framework in Frameworks */,
+				F729348224207D1435B4C083 /* SwiftUI.framework in Frameworks */,
+				586FA146D5F428B5220732C3 /* AppIntents.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -68,12 +167,82 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		1B9E01EBB6EC031BE125D138 /* SchulyWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				74F59E4739B2C2922F376B32 /* Core */,
+				38AF882AC362E45C6AA6A67E /* Views */,
+				2C8FC5885161DEE9A63DC0A8 /* Intents */,
+				7293DA0CCFF2AB59BA51EA68 /* SchulyWidgets.swift */,
+				5CEA314F0E155E1A3C2E2644 /* Info.plist */,
+				DDCCAF151E2D2CF0C71D171B /* SchulyWidgets.entitlements */,
+				41385EB22373C21889A18852 /* Widgets.xcconfig */,
+				238CCEA0AC0E0048F7497D7D /* Localizable.strings */,
+			);
+			name = SchulyWidgets;
+			path = SchulyWidgets;
+			sourceTree = "<group>";
+		};
+		2C8FC5885161DEE9A63DC0A8 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				2C442EF1828ACFB7F0500D66 /* ActionIntent.swift */,
+				A1B2C3D4E5F60718293A4B05 /* ConfigIntents.swift */,
+			);
+			name = Intents;
+			path = Intents;
+			sourceTree = "<group>";
+		};
 		331C8082294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
 			);
 			path = RunnerTests;
+			sourceTree = "<group>";
+		};
+		38AF882AC362E45C6AA6A67E /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F60718293A4B07 /* ActionArt.swift */,
+				C8EEB09326381434B977AFC7 /* ActionsView.swift */,
+				A1B2C3D4E5F60718293A4B09 /* WeekView.swift */,
+				FB82C8298A1CB43218595698 /* Common.swift */,
+				9A018287A59DF19D408F69CC /* GradesView.swift */,
+				2A9821B38C25359B69B1620F /* LockViews.swift */,
+				AAF9A25719829647436AC39B /* Providers.swift */,
+				78C1D7ED97C8ADEAB6DD2BD9 /* StudentIdView.swift */,
+				012D891AE020BE2D3181EDCC /* Theme.swift */,
+				0EEBBA64D2D0BA8FD297F9BD /* TodayView.swift */,
+				29509227183179FC42E8E8FD /* UpcomingView.swift */,
+			);
+			name = Views;
+			path = Views;
+			sourceTree = "<group>";
+		};
+		74F59E4739B2C2922F376B32 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				0336644CF33D6498101B6B3A /* Boundaries.swift */,
+				2F3CAA1EF1ECB4EE77ED9B16 /* DayModel.swift */,
+				49E5BB2C5A133C5D09527D83 /* GradesModel.swift */,
+				A1B2C3D4E5F60718293A4B01 /* Options.swift */,
+				A1B2C3D4E5F60718293A4B03 /* WeekModel.swift */,
+				DB258E3B21E8EBE6AA957412 /* Sample.swift */,
+				0945D5628B2376BFACBC00EE /* Snapshot.swift */,
+				2DFD5749652E3E4E442A08F2 /* Strings.swift */,
+				323A31EB386F67C8FEFDE8B7 /* UpcomingModel.swift */,
+			);
+			name = Core;
+			path = Core;
+			sourceTree = "<group>";
+		};
+		7CA605A1667651F487C04915 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				D235F984919F0F55EFAAD86E /* iOS */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
@@ -94,6 +263,9 @@
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
+				7CA605A1667651F487C04915 /* Frameworks */,
+				1B9E01EBB6EC031BE125D138 /* SchulyWidgets */,
+				D6CA464FAFE2694F6FCB8A6F /* WidgetFonts */,
 			);
 			sourceTree = "<group>";
 		};
@@ -102,6 +274,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				CF80F320608380C20BCCC0B4 /* SchulyWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -119,6 +292,28 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		D235F984919F0F55EFAAD86E /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				1D01FB04B23E5B113F40E782 /* Foundation.framework */,
+				22B43A5F2B7A2CD058807908 /* WidgetKit.framework */,
+				EA1DBB0C297B4E014C436CD1 /* SwiftUI.framework */,
+				DF0A92A15D1CF0E1D725CCC3 /* AppIntents.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		D6CA464FAFE2694F6FCB8A6F /* WidgetFonts */ = {
+			isa = PBXGroup;
+			children = (
+				57534FB0F1A7DEECFEEB91A4 /* Geist-Regular.ttf */,
+				31ED01575FE33D7522806A77 /* Geist-Medium.ttf */,
+				1B805CFB9B03FDAB7A1FE205 /* Geist-SemiBold.ttf */,
+				FCDB6FCFCFC7B19D52834778 /* Geist-Bold.ttf */,
+			);
+			name = WidgetFonts;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -141,6 +336,23 @@
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		741A7AD57CB7A8A148E797A7 /* SchulyWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E71701C8E7A9405050DC8DBF /* Build configuration list for PBXNativeTarget "SchulyWidgets" */;
+			buildPhases = (
+				12CC1A5A2796A95F44C4F34E /* Sources */,
+				64A7697A33BD61ED223D4F49 /* Frameworks */,
+				79EDD67BFE5D9D00BD065977 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SchulyWidgets;
+			productName = SchulyWidgets;
+			productReference = CF80F320608380C20BCCC0B4 /* SchulyWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -150,11 +362,13 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				8B5D85137A8CA0263D318E7E /* Embed Foundation Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A9713BFE4AE6F0EF8C510278 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
@@ -188,6 +402,7 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
@@ -196,6 +411,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				741A7AD57CB7A8A148E797A7 /* SchulyWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -205,6 +421,18 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		79EDD67BFE5D9D00BD065977 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5F84F57D923F186BFC8902E4 /* Localizable.strings in Resources */,
+				9DEBDC9B49FDBC1AD7DFBF93 /* Geist-Regular.ttf in Resources */,
+				7CE7EDCB99A0AF7F8F7C5C18 /* Geist-Medium.ttf in Resources */,
+				FC2F037C1F9EB49A32C000A1 /* Geist-SemiBold.ttf in Resources */,
+				EF6E51D1E391B3D6469BBC33 /* Geist-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -256,6 +484,36 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		12CC1A5A2796A95F44C4F34E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				49628FAC74E19F3D22191A3D /* Boundaries.swift in Sources */,
+				F40A8168230B291FC9404209 /* DayModel.swift in Sources */,
+				4ABD1C6BCB5E03AA8351CFAA /* GradesModel.swift in Sources */,
+				D63A4436CAD765A6BE6746C6 /* Sample.swift in Sources */,
+				2AA47EA4FFDF041500E1069A /* Snapshot.swift in Sources */,
+				81FAB4023EAA5442A127F73D /* Strings.swift in Sources */,
+				64882619EDEF666D11505E53 /* UpcomingModel.swift in Sources */,
+				96540D048F891324A4115870 /* ActionsView.swift in Sources */,
+				D1D834D0A5B5EC2837D97F46 /* Common.swift in Sources */,
+				7DAE658D60E3FFE614BEE75F /* GradesView.swift in Sources */,
+				DDF886791E131309731AEC2F /* LockViews.swift in Sources */,
+				6A343489E43C053D050EA7AD /* Providers.swift in Sources */,
+				4EFE836A386A59663E421EBE /* StudentIdView.swift in Sources */,
+				7AE28F6F372D991DEE09CFF9 /* Theme.swift in Sources */,
+				C9AD6EE7F97C9C125DBFFCEF /* TodayView.swift in Sources */,
+				72A3402B4D425799EB69E8F8 /* UpcomingView.swift in Sources */,
+				C4C0935663B7D0642A84827B /* ActionIntent.swift in Sources */,
+				A1B2C3D4E5F60718293A4B02 /* Options.swift in Sources */,
+				A1B2C3D4E5F60718293A4B04 /* WeekModel.swift in Sources */,
+				A1B2C3D4E5F60718293A4B06 /* ConfigIntents.swift in Sources */,
+				A1B2C3D4E5F60718293A4B08 /* ActionArt.swift in Sources */,
+				A1B2C3D4E5F60718293A4B0A /* WeekView.swift in Sources */,
+				44417A3B3E0211F0CB929B49 /* SchulyWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		331C807D294A63A400263BE5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -281,9 +539,24 @@
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
 		};
+		A9713BFE4AE6F0EF8C510278 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = SchulyWidgets;
+			target = 741A7AD57CB7A8A148E797A7 /* SchulyWidgets */;
+			targetProxy = B50719770A5B6A4A6465A0B8 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		238CCEA0AC0E0048F7497D7D /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				80B435A80994799FE947297C /* en */,
+				B3791C4A521CD3DC4B8E4395 /* de */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -423,6 +696,33 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
 			name = Profile;
+		};
+		378EC8EE732657481265EEC0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 41385EB22373C21889A18852 /* Widgets.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = SchulyWidgets/SchulyWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SchulyWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.schuly.app.SchulyWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -580,6 +880,62 @@
 			};
 			name = Release;
 		};
+		B36B395135ACD108F3A7855A /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 41385EB22373C21889A18852 /* Widgets.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = SchulyWidgets/SchulyWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SchulyWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.schuly.app.SchulyWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F3B0996EF3C88CB144503CD5 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 41385EB22373C21889A18852 /* Widgets.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = SchulyWidgets/SchulyWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SchulyWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.schuly.app.SchulyWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -609,6 +965,16 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E71701C8E7A9405050DC8DBF /* Build configuration list for PBXNativeTarget "SchulyWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B36B395135ACD108F3A7855A /* Release */,
+				378EC8EE732657481265EEC0 /* Debug */,
+				F3B0996EF3C88CB144503CD5 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

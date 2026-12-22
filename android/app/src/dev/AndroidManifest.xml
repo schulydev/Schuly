@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Dev builds only: shows the home screen widgets at exact sizes, to look at them without a launcher. -->
+        <activity
+            android:name=".widgets.WidgetShotActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:excludeFromRecents="true"/>
+    </application>
+</manifest>

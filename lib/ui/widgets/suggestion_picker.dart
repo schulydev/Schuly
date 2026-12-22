@@ -59,10 +59,10 @@ class _SuggestionPickerState extends State<SuggestionPicker> {
       spacing: 8,
       children: [
         FTile(
-          prefix: const Icon(FIcons.school),
+          prefix: const Icon(FLucideIcons.school),
           title: Text(selected?.label ?? t.pickSchoolTitle),
           subtitle: Text(selected == null ? t.pickSchoolOrUrl : t.pickSchoolAnother),
-          suffix: const Icon(FIcons.chevronRight),
+          suffix: const Icon(FLucideIcons.chevronRight),
           onPress: _pick,
         ),
         widget.textField,
@@ -120,7 +120,7 @@ class _SuggestionSheetState extends State<_SuggestionSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              Text(AppLocalizations.of(context)!.pickSchoolTitle, style: theme.typography.lg.copyWith(fontWeight: FontWeight.w600, color: theme.colors.foreground)),
+              Text(AppLocalizations.of(context)!.pickSchoolTitle, style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600, color: theme.colors.foreground)),
               FTextField(
                 control: FTextFieldControl.managed(controller: _search),
                 hint: AppLocalizations.of(context)!.pickSchoolSearch,
@@ -131,7 +131,7 @@ class _SuggestionSheetState extends State<_SuggestionSheet> {
                 child: matches.isEmpty
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: Text(AppLocalizations.of(context)!.pickSchoolNone, textAlign: TextAlign.center, style: theme.typography.sm.copyWith(color: theme.colors.mutedForeground)),
+                        child: Text(AppLocalizations.of(context)!.pickSchoolNone, textAlign: TextAlign.center, style: theme.typography.body.xs.copyWith(color: theme.colors.mutedForeground)),
                       )
                     : ListView.separated(
                         shrinkWrap: true,

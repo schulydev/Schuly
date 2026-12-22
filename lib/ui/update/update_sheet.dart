@@ -7,7 +7,6 @@ import '../../services/update/apk_installer.dart';
 import '../../services/update/release_info.dart';
 import '../../services/update/update_service.dart';
 import '../../services/toast_service.dart';
-import '../core/ui/kit.dart';
 import '../core/ui/sheet.dart';
 import '../widgets/markdown_text.dart';
 import '../../l10n/app_localizations.dart';
@@ -132,7 +131,7 @@ class _UpdateSheetState extends State<UpdateSheet> {
             const SizedBox(height: 8),
             Text(
               _verifying ? t.updateVerifying : t.updateDownloading((_progress * 100).round()),
-              style: typography.sm.copyWith(color: colors.mutedForeground),
+              style: typography.body.xs.copyWith(color: colors.mutedForeground),
             ),
           ],
         ),
@@ -140,43 +139,43 @@ class _UpdateSheetState extends State<UpdateSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(t.updateNeedsPermission, style: typography.sm),
+            Text(t.updateNeedsPermission, style: typography.body.xs),
             const SizedBox(height: 8),
             Text(
               t.updatePermissionSteps,
-              style: typography.sm.copyWith(color: colors.mutedForeground),
+              style: typography.body.xs.copyWith(color: colors.mutedForeground),
             ),
           ],
         ),
-      _Phase.error => Text(_error ?? t.errSomethingWrong, style: typography.sm.copyWith(color: colors.error)),
-      _Phase.idle => release.notes.isEmpty ? Text(t.updateNoNotes, style: typography.sm.copyWith(color: colors.mutedForeground)) : MarkdownText(release.notes),
+      _Phase.error => Text(_error ?? t.errSomethingWrong, style: typography.body.xs.copyWith(color: colors.error)),
+      _Phase.idle => release.notes.isEmpty ? Text(t.updateNoNotes, style: typography.body.xs.copyWith(color: colors.mutedForeground)) : MarkdownText(release.notes),
     };
 
     final List<Widget> actions;
     if (busy) {
-      actions = [FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(context).pop(), child: Text(t.cancel))];
+      actions = [FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(context).pop(), child: Text(t.cancel))];
     } else if (_phase == _Phase.needsPermission) {
       actions = [
-        FButton(style: blockButton(FButtonStyle.outline), onPress: _later, child: Text(t.later)),
-        FButton(style: blockButton(FButtonStyle.outline), onPress: _service.openInstallSettings, child: Text(t.updateOpenSettings)),
-        FButton(style: blockButton(FButtonStyle.primary), onPress: _update, child: Text(t.updateInstall)),
+        FButton(variant: .outline, size: .lg, onPress: _later, child: Text(t.later)),
+        FButton(variant: .outline, size: .lg, onPress: _service.openInstallSettings, child: Text(t.updateOpenSettings)),
+        FButton(variant: .primary, size: .lg, onPress: _update, child: Text(t.updateInstall)),
       ];
     } else if (_phase == _Phase.error) {
       actions = [
-        FButton(style: blockButton(FButtonStyle.outline), onPress: _openReleasePage, child: Text(t.updateReleasePage)),
-        FButton(style: blockButton(FButtonStyle.primary), onPress: _inApp ? _update : () => Navigator.of(context).pop(), child: Text(_inApp ? t.tryAgain : t.close)),
+        FButton(variant: .outline, size: .lg, onPress: _openReleasePage, child: Text(t.updateReleasePage)),
+        FButton(variant: .primary, size: .lg, onPress: _inApp ? _update : () => Navigator.of(context).pop(), child: Text(_inApp ? t.tryAgain : t.close)),
       ];
     } else if (_inApp) {
       actions = [
-        FButton(style: blockButton(FButtonStyle.outline), onPress: _later, child: Text(t.later)),
-        FButton(style: blockButton(FButtonStyle.primary), onPress: _update, child: Text(t.updateUpdate)),
+        FButton(variant: .outline, size: .lg, onPress: _later, child: Text(t.later)),
+        FButton(variant: .primary, size: .lg, onPress: _update, child: Text(t.updateUpdate)),
       ];
     } else {
       // iOS (and Android without an APK): no in-app install, so point at the release page.
       actions = [
-        FButton(style: blockButton(FButtonStyle.outline), onPress: _later, child: Text(t.later)),
+        FButton(variant: .outline, size: .lg, onPress: _later, child: Text(t.later)),
         FButton(
-          style: blockButton(FButtonStyle.primary),
+          variant: .primary, size: .lg,
           onPress: () {
             _openReleasePage();
             Navigator.of(context).pop();

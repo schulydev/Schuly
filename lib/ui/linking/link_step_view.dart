@@ -47,11 +47,11 @@ class LinkStepView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          if (step.description != null && step.kind != LinkStepKind.error) Text(step.description!, style: typography.sm.copyWith(color: colors.mutedForeground)),
+          if (step.description != null && step.kind != LinkStepKind.error) Text(step.description!, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
           body,
-          if (message != null && step.kind != LinkStepKind.error) SelectableLabel(message, style: typography.sm.copyWith(color: colors.destructive)),
+          if (message != null && step.kind != LinkStepKind.error) SelectableLabel(message, style: typography.body.xs.copyWith(color: colors.destructive)),
           if (step.kind != LinkStepKind.error && step.kind != LinkStepKind.done)
-            for (final action in step.actions) FButton(style: FButtonStyle.secondary(), onPress: busy ? null : () => onAction(action.id), child: Text(action.label)),
+            for (final action in step.actions) FButton(variant: .secondary, onPress: busy ? null : () => onAction(action.id), child: Text(action.label)),
         ],
       ),
     );
@@ -146,7 +146,7 @@ class _LinkFormStepState extends State<LinkFormStep> {
         spacing: 16,
         children: [
           for (final (i, f) in fields.indexed) _field(f, i, fields.length),
-          if (_missing != null) Text(_missing!, style: context.theme.typography.sm.copyWith(color: colors.destructive)),
+          if (_missing != null) Text(_missing!, style: context.theme.typography.body.xs.copyWith(color: colors.destructive)),
           FButton(onPress: widget.busy ? null : _submit, child: Text(widget.busy ? AppLocalizations.of(context)!.linkWorking : (widget.step.submitLabel ?? AppLocalizations.of(context)!.linkContinue))),
         ],
       ),
@@ -177,7 +177,7 @@ class _OptionFieldState extends State<_OptionField> {
           FTile(
             title: Text(o.label),
             subtitle: o.detail == null ? null : Text(o.detail!),
-            suffix: widget.controller.text == o.value ? Icon(FIcons.check, color: colors.primary) : null,
+            suffix: widget.controller.text == o.value ? Icon(FLucideIcons.check, color: colors.primary) : null,
             onPress: () => setState(() => widget.controller.text = o.value),
           ),
       ],
@@ -194,7 +194,7 @@ class _Label extends StatelessWidget {
     final c = context.theme.colors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
-      child: Text(text.toUpperCase(), style: context.theme.typography.xs.copyWith(color: c.mutedForeground, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+      child: Text(text.toUpperCase(), style: context.theme.typography.body.xs2.copyWith(color: c.mutedForeground, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
     );
   }
 }
@@ -246,7 +246,7 @@ class _LinkOtpStepState extends State<LinkOtpStep> {
           autofillHints: const [AutofillHints.oneTimeCode],
           autocorrect: false,
         ),
-        if (_problem != null) Text(_problem!, style: context.theme.typography.sm.copyWith(color: colors.destructive)),
+        if (_problem != null) Text(_problem!, style: context.theme.typography.body.xs.copyWith(color: colors.destructive)),
         FButton(onPress: widget.busy ? null : _submit, child: Text(widget.busy ? AppLocalizations.of(context)!.linkWorking : (widget.step.submitLabel ?? AppLocalizations.of(context)!.linkVerify))),
       ],
     );
@@ -285,7 +285,7 @@ class _CountdownState extends State<_Countdown> {
     final secs = left.isNegative ? 0 : left.inSeconds;
     final t = AppLocalizations.of(context)!;
     final text = secs == 0 ? t.linkExpired : t.linkExpiresIn('${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}');
-    return Text(text, textAlign: TextAlign.center, style: context.theme.typography.sm.copyWith(color: context.theme.colors.mutedForeground));
+    return Text(text, textAlign: TextAlign.center, style: context.theme.typography.body.xs.copyWith(color: context.theme.colors.mutedForeground));
   }
 }
 
@@ -301,7 +301,7 @@ class LinkPushStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        if (step.pushNumber != null) Text(step.pushNumber!, textAlign: TextAlign.center, style: typography.xl4.copyWith(fontWeight: FontWeight.w700, letterSpacing: 4)),
+        if (step.pushNumber != null) Text(step.pushNumber!, textAlign: TextAlign.center, style: typography.body.xl4.copyWith(fontWeight: FontWeight.w700, letterSpacing: 4)),
         _Countdown(expiresAt: step.expiresAt),
         const Center(child: FCircularProgress()),
       ],
@@ -326,9 +326,9 @@ class LinkDeviceStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        Text(code, textAlign: TextAlign.center, style: typography.xl3.copyWith(fontWeight: FontWeight.w700, letterSpacing: 3)),
-        FButton(style: FButtonStyle.outline(), prefix: const Icon(FIcons.copy), onPress: () => Clipboard.setData(ClipboardData(text: code)), child: Text(t.copyCode)),
-        if (_isHttps(uri)) FButton(prefix: const Icon(FIcons.externalLink), onPress: () => launchUrl(Uri.parse(uri!), mode: LaunchMode.externalApplication), child: Text(t.linkOpenSignInPage)),
+        Text(code, textAlign: TextAlign.center, style: typography.body.xl3.copyWith(fontWeight: FontWeight.w700, letterSpacing: 3)),
+        FButton(variant: .outline, prefix: const Icon(FLucideIcons.copy), onPress: () => Clipboard.setData(ClipboardData(text: code)), child: Text(t.copyCode)),
+        if (_isHttps(uri)) FButton(prefix: const Icon(FLucideIcons.externalLink), onPress: () => launchUrl(Uri.parse(uri!), mode: LaunchMode.externalApplication), child: Text(t.linkOpenSignInPage)),
         _Countdown(expiresAt: step.expiresAt),
         const Center(child: FCircularProgress()),
       ],
@@ -345,7 +345,7 @@ class _RedirectStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final capture = step.redirect?.capture ?? false;
-    return FButton(prefix: Icon(capture ? FIcons.logIn : FIcons.externalLink), onPress: busy ? null : onOpen, child: Text(step.submitLabel ?? (capture ? AppLocalizations.of(context)!.linkOpenSignIn : AppLocalizations.of(context)!.linkContinueBrowser)));
+    return FButton(prefix: Icon(capture ? FLucideIcons.logIn : FLucideIcons.externalLink), onPress: busy ? null : onOpen, child: Text(step.submitLabel ?? (capture ? AppLocalizations.of(context)!.linkOpenSignIn : AppLocalizations.of(context)!.linkContinueBrowser)));
   }
 }
 
@@ -363,10 +363,10 @@ class _SelectStep extends StatelessWidget {
       children: [
         for (final o in step.options)
           FTile(
-            prefix: Icon(o.linkProviderId != null ? FIcons.plus : FIcons.userRound),
+            prefix: Icon(o.linkProviderId != null ? FLucideIcons.plus : FLucideIcons.userRound),
             title: Text(o.label),
             subtitle: o.detail == null ? null : Text(o.detail!),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: busy ? null : () => onPick(o),
           ),
       ],
@@ -386,8 +386,8 @@ class _ErrorStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        Icon(FIcons.circleAlert, size: 40, color: colors.destructive),
-        SelectableLabel(step.error ?? step.description ?? AppLocalizations.of(context)!.errSomethingWrong, textAlign: TextAlign.center, style: context.theme.typography.base),
+        Icon(FLucideIcons.circleAlert, size: 40, color: colors.destructive),
+        SelectableLabel(step.error ?? step.description ?? AppLocalizations.of(context)!.errSomethingWrong, textAlign: TextAlign.center, style: context.theme.typography.body.sm),
         FButton(onPress: onClose, child: Text(AppLocalizations.of(context)!.close)),
       ],
     );

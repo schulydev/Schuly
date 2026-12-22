@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,7 +40,7 @@ Widget _wrap(Widget child) => MaterialApp(
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
-      home: FTheme(data: FThemes.zinc.light, child: child),
+      home: FTheme(data: FTheme.neutral.light.touch, child: child),
     );
 
 void main() {

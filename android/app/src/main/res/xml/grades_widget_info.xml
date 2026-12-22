@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/widget_loading"
+    android:previewImage="@drawable/preview_grades"
+    android:previewLayout="@layout/preview_grades"
+    android:description="@string/widget_grades_description"
+    android:configure="com.schuly.app.widgets.WidgetConfigActivity"
+    android:widgetFeatures="reconfigurable" />

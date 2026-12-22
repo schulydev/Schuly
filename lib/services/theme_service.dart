@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ui/core/theme/schuly_theme.dart';
 
-export 'package:flutter/material.dart' show ThemeMode;
+export 'package:material_ui/material_ui.dart' show ThemeMode;
 
 /// Light, dark or system, and the accent colour. Both are kept per device.
 class ThemeService extends ChangeNotifier {
@@ -17,7 +17,7 @@ class ThemeService extends ChangeNotifier {
   ThemeMode _mode = ThemeMode.system;
   ThemeMode get mode => _mode;
 
-  AppAccent _accent = AppAccent.zinc;
+  AppAccent _accent = AppAccent.schuly;
   AppAccent get accent => _accent;
 
   Future<void> load() async {

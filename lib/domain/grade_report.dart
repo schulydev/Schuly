@@ -305,3 +305,18 @@ List<SubjectResult> undatedSubjects(GradeGroup group) {
   }
   return subjects.values.toList();
 }
+
+/// How a semester's average moved with each day that brought grades, ending on [SemesterResult.average]. Empty for a
+/// semester whose average comes from a real report, as nothing says how that one came about.
+List<double> averageTrend(SemesterResult semester) {
+  if (!semester.expected) return const [];
+  final counted = [for (final s in semester.subjects) if (s.counted) [for (final r in s.rows) if (isGradedScore(r.score) && r.date != null) r]];
+  final days = {for (final rows in counted) for (final r in rows) r.date!}.toList()..sort();
+  return [
+    for (final day in days)
+      meanOf([
+        for (final rows in counted)
+          if (weightedMean(rows.where((r) => !r.date!.isAfter(day))) case final mean?) halfGrade(mean),
+      ])!,
+  ];
+}

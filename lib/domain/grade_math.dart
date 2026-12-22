@@ -49,6 +49,3 @@ String gradeLabel(num grade) {
   final g = grade.toDouble();
   return (g * 2) % 1 == 0 ? g.toStringAsFixed(1) : g.toStringAsFixed(2);
 }
-
-/// Where a grade sits on the 1 to 6 line, from 0 to 1.
-double gradePosition(num grade) => ((grade.toDouble() - 1) / 5).clamp(0.0, 1.0);

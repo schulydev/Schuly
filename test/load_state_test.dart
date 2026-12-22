@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:schuly/l10n/app_localizations.dart';
@@ -7,7 +7,7 @@ import 'package:schuly/ui/core/ui/load_state.dart';
 Widget _host(Widget child) => MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => FTheme(data: FThemes.zinc.light, child: child!),
+      builder: (context, child) => FTheme(data: FTheme.neutral.light.touch, child: child!),
       home: Material(child: child),
     );
 

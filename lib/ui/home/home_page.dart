@@ -2,8 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:schuly_api/schuly_api.dart';
 
-import '../../domain/absence_status.dart';
+import '../../domain/absence_rows.dart';
 import '../../domain/grade_math.dart';
+import '../../domain/grade_report.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/reported_absences.dart';
 import '../../services/school_data_service.dart';
@@ -11,15 +12,18 @@ import '../absences/absence_detail_sheet.dart';
 import '../core/dates.dart';
 import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/motion.dart';
 import '../core/ui/now_ticker.dart';
 import '../dashboard/dashboard_scope.dart';
 import '../dashboard/tab_requests.dart';
+import '../grades/grade_chart.dart';
 import '../grades/grade_data.dart';
 import '../grades/grade_detail_sheet.dart';
+import '../timetable/day_schedule.dart';
 import '../timetable/day_timeline.dart';
 
 /// The newest graded exams, at most [kHomeMaxItems].
-List<ExamDto> latestGradedExams(SchoolDataService svc) {
+List<ExamDto> latestGradedExams(SchoolDataService svc, {int limit = kHomeMaxItems}) {
   final mine = svc.myGradesByExam;
   final graded = svc.exams.where((e) => isGradedScore(mine[e.id]?.score)).toList()
     ..sort((a, b) {
@@ -28,11 +32,11 @@ List<ExamDto> latestGradedExams(SchoolDataService svc) {
       if (db == null) return -1;
       return db.compareTo(da);
     });
-  return graded.take(kHomeMaxItems).toList();
+  return graded.take(limit).toList();
 }
 
 /// What comes after today: tests and events from tomorrow on, and holidays not yet over, at most [kHomeMaxItems].
-List<AgendaEntryDto> comingUp(Iterable<AgendaEntryDto> agenda, DateTime now) {
+List<AgendaEntryDto> comingUp(Iterable<AgendaEntryDto> agenda, DateTime now, {int limit = kHomeMaxItems}) {
   final today = DateTime(now.year, now.month, now.day);
   final out = agenda.where((a) {
     final start = dayOf(a.date);
@@ -43,7 +47,16 @@ List<AgendaEntryDto> comingUp(Iterable<AgendaEntryDto> agenda, DateTime now) {
     };
   }).toList()
     ..sort((a, b) => a.date.compareTo(b.date));
-  return out.take(kHomeMaxItems).toList();
+  return out.take(limit).toList();
+}
+
+/// The day Home shows: today while lessons are left, and after the last one the next day with any, up to a week ahead.
+DateTime homeDay(Iterable<AgendaEntryDto> agenda, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final lessons = agenda.where((a) => a.entryType != AgendaEntryType.holiday).toList();
+  if (lessons.any((a) => sameDay(dayOf(a.date), today) && (a.endDate ?? a.date.add(kFallbackLessonDuration)).isAfter(now))) return today;
+  final ahead = [for (final a in lessons) if (dayOf(a.date).isAfter(today) && dayOf(a.date).difference(today).inDays <= 7) dayOf(a.date)]..sort();
+  return ahead.firstOrNull ?? today;
 }
 
 class HomePage extends StatefulWidget {
@@ -81,34 +94,55 @@ class _HomePageState extends State<HomePage> {
     final tokens = context.tokens;
     final today = DateTime(now.year, now.month, now.day);
 
-    final todayEntries = svc.agenda.where((a) => a.entryType != AgendaEntryType.holiday && sameDay(dayOf(a.date), today)).toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
-    final firstTest = todayEntries.where((a) => a.entryType == AgendaEntryType.test).firstOrNull;
-    final lessonCount = todayEntries.where((a) => a.entryType != AgendaEntryType.event).length;
+    final day = homeDay(svc.agenda, now);
+    final entries = svc.agenda.where((a) => a.entryType != AgendaEntryType.holiday && sameDay(dayOf(a.date), day)).toList()..sort((a, b) => a.date.compareTo(b.date));
+
+    final holiday = svc.agenda.where((a) => a.entryType == AgendaEntryType.holiday && !dayOf(a.date).isAfter(today) && !dayOf(a.endDate ?? a.date).isBefore(today)).firstOrNull;
 
     final names = subjectNames(svc);
     final grades = latestGradedExams(svc);
-    final reported = ReportedAbsences.instance.reported;
-    final unexcused = unexcusedAbsences(svc.absences);
+    final group = gradeGroups(svc).firstOrNull;
+    final semester = group?.semesters.lastOrNull;
+    final average = group == null ? null : headlineAverage(group, semester).value;
+    final trend = semester == null ? const <double>[] : averageTrend(semester);
+    // Only what the student has to see to: what is upcoming or waits for someone else is on the Absences tab, and so are
+    // delays, which nobody can hand in an excuse for later.
+    final unexcused = [for (final r in absenceRowsNow()) if (r.absence != null && !r.isDelay && const {RowState.needsExcuse, RowState.unexcused, RowState.rejected}.contains(r.state)) r];
     final upcoming = comingUp(svc.agenda, now);
 
     final firstName = svc.me?.firstName.trim().isNotEmpty == true ? svc.me!.firstName.trim() : DashboardScope.maybeOf(context)?.userName?.split(' ').first;
     final hour = now.hour;
     final greeting = hour < 5 || hour >= 18 ? t.homeGreetingEvening(firstName ?? '') : (hour < 12 ? t.homeGreetingMorning(firstName ?? '') : t.homeGreetingAfternoon(firstName ?? ''));
     final greetingText = firstName == null || firstName.isEmpty ? greeting.replaceAll(RegExp(r',\s*$'), '') : greeting;
-    final subtitle = firstTest != null
-        ? t.homeSubtitleTest(dates.dayLong(now), firstTest.title, dates.hm(firstTest.date.toLocal()))
-        : lessonCount > 0
-            ? t.homeSubtitleLessons(dates.dayLong(now), lessonCount)
-            : dates.dayLong(now);
 
-    return PageList(
-      onRefresh: () => Future.wait([svc.refresh(), ReportedAbsences.instance.load()]),
-      children: [
-        const SchoolHeader(),
-        PageTitle(greetingText, subtitle: subtitle, bottom: 18),
-        SectionHead(t.homeToday, link: t.homeTimetableLink, onLink: () => TabRequests.request(DashboardTab.timetable), top: 0),
-        if (todayEntries.isEmpty) EmptyNote(t.homeNoLessons) else DayTimeline(entries: todayEntries, now: now, isToday: true, compact: true),
+    final typography = context.theme.typography;
+
+    // What needs doing comes right after the day, as on the web.
+    final sections = <List<Widget>>[
+      if (entries.isEmpty)
+        // A day without lessons is one line, not a section.
+        [
+          FTileGroup(children: [
+            FTile(title: Text(holiday?.title ?? t.homeNoLessons), details: Text(t.homeTimetableLink), suffix: chevron(), onPress: () => TabRequests.request(DashboardTab.timetable)),
+          ]),
+        ]
+      else
+        [
+          SectionHead(sameDay(day, today) ? t.homeToday : dates.dayLong(day), link: t.homeTimetableLink, onLink: () => TabRequests.request(DashboardTab.timetable), top: 0),
+          DayTimeline(entries: entries, now: now, isToday: sameDay(day, today), compact: true, foldPast: true),
+        ],
+      [
+        if (unexcused.isNotEmpty) ...[
+          SectionHead(t.homeUnexcused, link: t.homeAllAbsences, onLink: () => TabRequests.request(DashboardTab.absences)),
+          FTileGroup(
+            divider: FItemDivider.full,
+            children: [
+              for (final r in unexcused.take(kHomeMaxItems)) _absenceTile(context, t, dates, r),
+            ],
+          ),
+        ],
+      ],
+      [
         SectionHead(t.homeNewGrades, link: t.homeAllGrades, onLink: () => TabRequests.request(DashboardTab.grades)),
         if (grades.isEmpty)
           EmptyNote(t.gradesEmpty)
@@ -116,25 +150,29 @@ class _HomePageState extends State<HomePage> {
           FTileGroup(
             divider: FItemDivider.full,
             children: [
+              if (average != null)
+                FTile.raw(
+                  onPress: () => TabRequests.request(DashboardTab.grades),
+                  child: Row(
+                    children: [
+                      CountTo(average, format: oneDecimal, style: typography.body.xl4.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.4)),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(t.gradesAverage, style: typography.body.xs.copyWith(color: context.theme.colors.mutedForeground))),
+                      if (trend.length > 1) Sparkline(trend, width: 104, height: 40),
+                    ],
+                  ),
+                ),
               for (final e in grades)
                 FTile(
                   title: Text(e.name),
-                  subtitle: Text([names[e.classId], if (examDay(e) != null) dates.dayMonth(examDay(e)!)].whereType<String>().join(' · ')),
+                  subtitle: Text([if (names[e.classId] != null) subjectLabel(names[e.classId]!), if (examDay(e) != null) dates.dayMonth(examDay(e)!)].join(' · ')),
                   suffix: GradePill(svc.myGradesByExam[e.id]?.score),
                   onPress: () => showGradeDetail(context, e),
                 ),
             ],
           ),
-        if (unexcused.isNotEmpty) ...[
-          SectionHead(t.homeUnexcused, link: t.homeAllAbsences, onLink: () => TabRequests.request(DashboardTab.absences)),
-          FTileGroup(
-            divider: FItemDivider.full,
-            children: [
-              for (final a in unexcused.take(kHomeMaxItems))
-                _absenceTile(context, t, dates, a, absenceState(a, reported)),
-            ],
-          ),
-        ],
+      ],
+      [
         SectionHead(t.homeComingUp),
         if (upcoming.isEmpty)
           EmptyNote(t.homeNothingComing)
@@ -144,21 +182,24 @@ class _HomePageState extends State<HomePage> {
             children: [for (final a in upcoming) _comingTile(context, t, dates, a, today, tokens)],
           ),
       ],
+    ];
+
+    return PageList(
+      onRefresh: () => Future.wait([svc.refresh(), ReportedAbsences.instance.load()]),
+      children: [
+        PageTitle(greetingText, second: dates.dayLong(now), bottom: entries.isEmpty ? 20 : 28),
+        for (final (i, section) in sections.indexed) RiseIn(order: i, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: section)),
+      ],
     );
   }
 
-  FTile _absenceTile(BuildContext context, AppLocalizations t, Dates dates, AbsenceDto a, AbsenceState state) {
-    final tokens = context.tokens;
-    final from = a.from.toLocal();
-    final waiting = state == AbsenceState.waiting;
-    return FTile(
-      prefix: DateTile(weekday: dates.weekdayShort(from), day: from.day),
-      title: Text(absenceTitle(t, a)),
-      subtitle: Text(absenceExtent(t, dates, a) ?? absenceWhen(dates, a)),
-      details: Text(waiting ? t.absenceWaiting : t.absenceNeedsExcuseShort, style: context.theme.typography.xs.copyWith(fontWeight: FontWeight.w500, color: waiting ? tokens.warn : tokens.bad)),
-      onPress: () => showAbsenceDetail(context, a),
-    );
-  }
+  FTile _absenceTile(BuildContext context, AppLocalizations t, Dates dates, AbsenceRow row) => FTile(
+        prefix: DateTile(weekday: dates.weekdayShort(row.from), day: row.from.day),
+        title: Text(absenceTitle(t, row.absence!)),
+        subtitle: absenceStatusLabel(context, row),
+        suffix: chevron(),
+        onPress: () => showAbsenceDetail(context, row.absence!),
+      );
 
   FTile _comingTile(BuildContext context, AppLocalizations t, Dates dates, AgendaEntryDto a, DateTime today, SchulyTokens tokens) {
     final start = a.date.toLocal();
@@ -186,7 +227,7 @@ class _HomePageState extends State<HomePage> {
       prefix: DateTile(weekday: dates.weekdayShort(start), day: start.day),
       title: Text(a.title.isNotEmpty ? a.title : kind),
       subtitle: Text(sub),
-      details: Text(kind, style: typography.xs.copyWith(fontWeight: FontWeight.w500, color: color)),
+      details: Text(kind, style: typography.body.xs2.copyWith(fontWeight: FontWeight.w500, color: color)),
     );
   }
 }

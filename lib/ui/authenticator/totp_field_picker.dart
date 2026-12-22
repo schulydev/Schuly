@@ -6,6 +6,7 @@ import '../../services/totp_vault.dart';
 import 'add_totp_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/sheet.dart';
 
 class TotpFieldPicker extends StatefulWidget {
   final TextEditingController controller;
@@ -45,39 +46,33 @@ class _TotpFieldPickerState extends State<TotpFieldPicker> {
   }
 
   Future<void> _openMenu() async {
-    final action = await showFDialog<_PickerAction>(
-      context: context,
-      builder: (ctx, style, animation) => FDialog(
-        animation: animation,
-        title: Text(widget.field.label),
-        body: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final action = await showSchulySheet<_PickerAction>(
+      context,
+      builder: (ctx) => SchulySheet(
+        title: widget.field.label,
+        action: AppLocalizations.of(ctx)!.close,
+        body: FTileGroup(
+          divider: FItemDivider.full,
           children: [
             FTile(
-              prefix: const Icon(FIcons.ban),
               title: Text(AppLocalizations.of(ctx)!.authPickerNone),
-              suffix: _selected == null ? const Icon(FIcons.check) : null,
+              suffix: _selected == null ? const Icon(FLucideIcons.check) : null,
               onPress: () => Navigator.of(ctx).pop(const _PickerAction.none()),
             ),
             for (final e in _entries)
               FTile(
-                prefix: const Icon(FIcons.keyRound),
                 title: Text(e.title),
                 subtitle: e.subtitle == null ? null : Text(e.subtitle!),
-                suffix: _selected?.id == e.id ? const Icon(FIcons.check) : null,
+                suffix: _selected?.id == e.id ? const Icon(FLucideIcons.check) : null,
                 onPress: () => Navigator.of(ctx).pop(_PickerAction.select(e)),
               ),
             FTile(
-              prefix: const Icon(FIcons.plus),
               title: Text(AppLocalizations.of(ctx)!.authPickerAddNew),
+              suffix: chevron(),
               onPress: () => Navigator.of(ctx).pop(const _PickerAction.add()),
             ),
           ],
         ),
-        actions: [
-          FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx)!.close)),
-        ],
       ),
     );
     if (action == null || !mounted) return;
@@ -105,10 +100,10 @@ class _TotpFieldPickerState extends State<TotpFieldPicker> {
         ? AppLocalizations.of(context)!.authPickerTap
         : [selected.title, if (selected.subtitle != null) selected.subtitle].join(' · ');
     return FTile(
-      prefix: const Icon(FIcons.shieldCheck),
+      prefix: const Icon(FLucideIcons.shieldCheck),
       title: Text(widget.field.label),
       subtitle: Text(subtitle, style: selected == null ? TextStyle(color: colors.mutedForeground) : null),
-      suffix: const Icon(FIcons.chevronRight),
+      suffix: const Icon(FLucideIcons.chevronRight),
       onPress: _openMenu,
     );
   }

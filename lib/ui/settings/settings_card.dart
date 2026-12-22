@@ -34,8 +34,8 @@ class SettingsCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: typography.lg.copyWith(fontWeight: FontWeight.w600, color: danger ? colors.destructive : null)),
-                  if (description != null) Padding(padding: const EdgeInsets.only(top: 1), child: Text(description!, style: typography.sm.copyWith(color: colors.mutedForeground))),
+                  Text(title, style: typography.body.md.copyWith(fontWeight: FontWeight.w600, color: danger ? colors.destructive : null)),
+                  if (description != null) Padding(padding: const EdgeInsets.only(top: 1), child: Text(description!, style: typography.body.xs.copyWith(color: colors.mutedForeground))),
                 ],
               ),
             ),
@@ -43,7 +43,7 @@ class SettingsCard extends StatelessWidget {
             if (children.isNotEmpty)
               FTileGroup(
                 divider: FItemDivider.full,
-                style: (s) => s.copyWith(decoration: const BoxDecoration()),
+                style: const .delta(decoration: .value(BoxDecoration())),
                 children: children,
               ),
           ],

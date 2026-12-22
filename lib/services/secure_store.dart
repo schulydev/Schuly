@@ -17,7 +17,7 @@ class _PlatformSecureKeyValue implements SecureKeyValue {
   // resetOnError: when the encrypted prefs no longer match their Keystore key
   // (reinstall, backup restore, key change) the plugin wipes them instead of
   // failing every call.
-  static const _storage = FlutterSecureStorage(aOptions: AndroidOptions(encryptedSharedPreferences: true, resetOnError: true));
+  static const _storage = FlutterSecureStorage(aOptions: AndroidOptions(resetOnError: true));
 
   @override
   Future<String?> read(String key) => _storage.read(key: key);

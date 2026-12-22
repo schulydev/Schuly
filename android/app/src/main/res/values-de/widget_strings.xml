@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_label">Stundenplan</string>
+    <string name="widget_today_description">Der Tag als Zeitleiste, die Woche oder die laufende Lektion.</string>
+    <string name="widget_lesson_label">Lektion</string>
+    <string name="widget_lesson_description">Die laufende oder nächste Lektion mit Zeit und Zimmer.</string>
+    <string name="widget_grades_label">Noten</string>
+    <string name="widget_grades_description">Der Schnitt, deine neuesten Noten und jedes Fach auf der Notenlinie.</string>
+    <string name="widget_average_label">Schnitt</string>
+    <string name="widget_average_description">Der Schnitt allein oder mit seinem Verlauf im Semester.</string>
+    <string name="widget_upcoming_label">Demnächst</string>
+    <string name="widget_upcoming_description">Die nächsten Prüfungen, Termine und Ferien.</string>
+    <string name="widget_countdown_label">Countdown</string>
+    <string name="widget_countdown_description">Die Tage bis zur nächsten Prüfung, zum nächsten Termin oder zu den Ferien.</string>
+    <string name="widget_student_id_label">Lernendenausweis</string>
+    <string name="widget_student_id_description">Ein Tipp öffnet deinen Lernendenausweis.</string>
+    <string name="widget_action_label">Aktion</string>
+    <string name="widget_action_description">Ein Tipp zu einem Teil von Schuly, etwa zum Authenticator.</string>
+    <string name="widget_actions_label">Aktionen</string>
+    <string name="widget_actions_description">Deine eigene Reihe oder dein Raster aus Kurzwahlen.</string>
+
+    <string name="w_now">Jetzt</string>
+    <string name="w_next">Nächste</string>
+    <string name="w_today">Heute</string>
+    <string name="w_tomorrow">Morgen</string>
+    <string name="w_next_school_day">Nächster Schultag</string>
+    <string name="w_no_lessons">Kein Unterricht</string>
+    <string name="w_holidays">Ferien</string>
+    <string name="w_open_schuly">Schuly öffnen</string>
+    <string name="w_until">bis %1$s</string>
+    <string name="w_until_word">bis</string>
+    <string name="w_done">Schluss für heute</string>
+    <string name="w_average">Schnitt</string>
+    <string name="w_new_grades">Neue Noten</string>
+    <string name="w_no_grades">Noch keine Noten</string>
+    <string name="w_nothing_coming">Nichts in Sicht</string>
+    <string name="w_days_0">heute</string>
+    <string name="w_days_1">morgen</string>
+    <string name="w_days_n">in %1$d Tagen</string>
+    <string name="w_test">Prüfung</string>
+    <string name="w_event">Termin</string>
+    <string name="w_holiday">Ferien</string>
+    <string name="w_student_id">Lernendenausweis</string>
+    <string name="w_break">Pause %1$d Min.</string>
+    <string name="w_lunch_name">Mittagspause</string>
+    <string name="w_lunch">Mittagspause %1$d Min.</string>
+    <string name="w_minutes">%1$d Min.</string>
+    <string name="w_action_id">Ausweis</string>
+    <string name="w_action_codes">Codes</string>
+    <string name="w_action_report">Melden</string>
+    <string name="w_action_timetable">Plan</string>
+    <string name="w_action_grades">Noten</string>
+    <string name="w_action_absences">Absenzen</string>
+    <string name="w_action_documents">Dokumente</string>
+    <string name="w_action_home">Schuly</string>
+    <plurals name="w_grades_count">
+        <item quantity="one">%1$d Note</item>
+        <item quantity="other">%1$d Noten</item>
+    </plurals>
+    <plurals name="w_days">
+        <item quantity="one">Tag</item>
+        <item quantity="other">Tage</item>
+    </plurals>
+</resources>

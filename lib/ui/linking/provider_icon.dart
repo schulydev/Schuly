@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
+import 'package:forui/assets.dart';
 
 import '../../config/backend_config.dart';
 import '../widgets/remote_icon.dart';
@@ -14,33 +15,33 @@ const _bundled = <String, String>{
 
 /// The Lucide icons a provider may name, as the web's `provider-icons.ts` registers them; anything else is a link.
 IconData lucideIcon(String? name) => switch (name) {
-      'backpack' => FIcons.backpack,
-      'book-open' => FIcons.bookOpen,
-      'briefcase' => FIcons.briefcase,
-      'building' => FIcons.building,
-      'building-2' => FIcons.building2,
-      'calendar' => FIcons.calendar,
-      'calendar-days' => FIcons.calendarDays,
-      'chart-column' => FIcons.chartColumn,
-      'cloud' => FIcons.cloud,
-      'file-text' => FIcons.fileText,
-      'folder' => FIcons.folder,
-      'globe' => FIcons.globe,
-      'graduation-cap' => FIcons.graduationCap,
-      'hard-drive' => FIcons.hardDrive,
-      'key-round' => FIcons.keyRound,
-      'layout-grid' => FIcons.layoutGrid,
-      'library' => FIcons.library,
-      'mail' => FIcons.mail,
-      'message-square' => FIcons.messageSquare,
-      'messages-square' => FIcons.messagesSquare,
-      'notebook' => FIcons.notebook,
-      'notebook-pen' => FIcons.notebookPen,
-      'school' => FIcons.school,
-      'shield-check' => FIcons.shieldCheck,
-      'user-x' => FIcons.userX,
-      'users' => FIcons.users,
-      _ => FIcons.link,
+      'backpack' => FLucideIcons.backpack,
+      'book-open' => FLucideIcons.bookOpen,
+      'briefcase' => FLucideIcons.briefcase,
+      'building' => FLucideIcons.building,
+      'building-2' => FLucideIcons.building2,
+      'calendar' => FLucideIcons.calendar,
+      'calendar-days' => FLucideIcons.calendarDays,
+      'chart-column' => FLucideIcons.chartColumn,
+      'cloud' => FLucideIcons.cloud,
+      'file-text' => FLucideIcons.fileText,
+      'folder' => FLucideIcons.folder,
+      'globe' => FLucideIcons.globe,
+      'graduation-cap' => FLucideIcons.graduationCap,
+      'hard-drive' => FLucideIcons.hardDrive,
+      'key-round' => FLucideIcons.keyRound,
+      'layout-grid' => FLucideIcons.layoutGrid,
+      'library' => FLucideIcons.library,
+      'mail' => FLucideIcons.mail,
+      'message-square' => FLucideIcons.messageSquare,
+      'messages-square' => FLucideIcons.messagesSquare,
+      'notebook' => FLucideIcons.notebook,
+      'notebook-pen' => FLucideIcons.notebookPen,
+      'school' => FLucideIcons.school,
+      'shield-check' => FLucideIcons.shieldCheck,
+      'user-x' => FLucideIcons.userX,
+      'users' => FLucideIcons.users,
+      _ => FLucideIcons.link,
     };
 
 /// A provider's logo: the bundled real logo when the app has one, else the sanitized SVG the server hosts (fetched

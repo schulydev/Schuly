@@ -36,10 +36,10 @@ Future<void> showOutlookEvent(BuildContext context, OutlookEvent e) {
     builder: (ctx) {
       final colors = ctx.theme.colors;
       final typography = ctx.theme.typography;
-      final muted = typography.sm.copyWith(color: colors.mutedForeground);
+      final muted = typography.body.xs.copyWith(color: colors.mutedForeground);
       final actions = [
-        if (e.joinUrl != null) FButton(style: blockButton(FButtonStyle.primary), onPress: () => _open(e.joinUrl!), child: Text(t.eventJoin)),
-        if (e.webLink != null) FButton(style: blockButton(FButtonStyle.outline), onPress: () => _open(e.webLink!), child: Text(t.eventOpenOutlook)),
+        if (e.joinUrl != null) FButton(variant: .primary, size: .lg, onPress: () => _open(e.joinUrl!), child: Text(t.eventJoin)),
+        if (e.webLink != null) FButton(variant: .outline, size: .lg, onPress: () => _open(e.webLink!), child: Text(t.eventOpenOutlook)),
       ];
       return SchulySheet(
         title: e.title,
@@ -53,13 +53,13 @@ Future<void> showOutlookEvent(BuildContext context, OutlookEvent e) {
               children: [
                 Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: outlookColor(e))),
                 const SizedBox(width: 8),
-                Expanded(child: Text(account?.email ?? OutlookCalendar.instance.sourceName, style: typography.xs.copyWith(color: colors.mutedForeground))),
+                Expanded(child: Text(account?.email ?? OutlookCalendar.instance.sourceName, style: typography.body.xs2.copyWith(color: colors.mutedForeground))),
               ],
             ),
-            if (e.location != null) Text(e.location!, style: typography.sm),
-            if (e.organizer != null) Text(e.organizer!, style: typography.sm),
+            if (e.location != null) Text(e.location!, style: typography.body.xs),
+            if (e.organizer != null) Text(e.organizer!, style: typography.body.xs),
             if (e.preview != null) Text(e.preview!, style: muted),
-            if (account != null) Text(t.eventFrom(account.detail), style: typography.xs.copyWith(color: colors.mutedForeground)),
+            if (account != null) Text(t.eventFrom(account.detail), style: typography.body.xs2.copyWith(color: colors.mutedForeground)),
           ],
         ),
       );
@@ -67,8 +67,8 @@ Future<void> showOutlookEvent(BuildContext context, OutlookEvent e) {
   );
 }
 
-/// The day's Outlook events as the web's day list draws them: see-through cards with the account's colour as a left
-/// bar, the time on the left, then the title, the account and the place.
+/// The day's Outlook events: the time on the left, then the title after a dot in the account's colour, the account and
+/// the place.
 class OutlookDayList extends StatelessWidget {
   const OutlookDayList({super.key, required this.events});
 
@@ -80,7 +80,7 @@ class OutlookDayList extends StatelessWidget {
     final dates = Dates(context);
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final small = typography.xs.copyWith(color: colors.foreground.withValues(alpha: 0.7));
+    final small = typography.body.xs2.copyWith(color: colors.foreground.withValues(alpha: 0.7));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -89,12 +89,8 @@ class OutlookDayList extends StatelessWidget {
           FTappable(
             onPress: () => showOutlookEvent(context, e),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-              decoration: BoxDecoration(
-                color: outlookColor(e).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(SchulyRadii.base),
-                border: Border(left: BorderSide(color: outlookColor(e), width: 4)),
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              decoration: BoxDecoration(color: context.tokens.card, borderRadius: BorderRadius.circular(SchulyRadii.list), border: Border.all(color: colors.border)),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -111,7 +107,13 @@ class OutlookDayList extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.sm.copyWith(fontWeight: FontWeight.w500, decoration: e.cancelled ? TextDecoration.lineThrough : null)),
+                        Row(
+                          spacing: 8,
+                          children: [
+                            Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: outlookColor(e))),
+                            Expanded(child: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.sm.copyWith(fontWeight: FontWeight.w500, decoration: e.cancelled ? TextDecoration.lineThrough : null))),
+                          ],
+                        ),
                         Text(OutlookCalendar.instance.account(e.accountId)?.email ?? OutlookCalendar.instance.sourceName, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
                         if (e.location != null) Text(e.location!, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
                       ],

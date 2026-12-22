@@ -6,7 +6,7 @@ Use this page to set up your machine and run the Schuly Flutter app.
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| Flutter SDK | `3.44.x` | Pinned in CI with `subosito/flutter-action`. Includes the matching Dart SDK. |
+| Flutter SDK | `3.50.x` | Pinned in CI with `subosito/flutter-action`. Includes the matching Dart SDK. |
 | Dart SDK | `^3.10.0` | Comes with Flutter. Also the `environment.sdk` constraint in `pubspec.yaml`. |
 | bun | `latest` | Runs the `package.json` scripts. It doesn't add a Node toolchain. |
 | Android SDK or Xcode | - | The standard Flutter toolchain for Android or iOS. CI builds Android with Java 17. |

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:schuly/l10n/app_localizations.dart';
@@ -8,7 +8,7 @@ Widget _app(OnboardingScreen screen) => MaterialApp(
   localizationsDelegates: const [...AppLocalizations.localizationsDelegates, ...FLocalizations.localizationsDelegates],
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('en'),
-  builder: (context, child) => FTheme(data: FThemes.zinc.light, child: FToaster(child: child!)),
+  builder: (context, child) => FTheme(data: FTheme.neutral.light.touch, child: FToaster(child: child!)),
   home: screen,
 );
 

@@ -11,6 +11,7 @@ import '../../services/school_data_service.dart';
 import '../../services/toast_service.dart';
 import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/sheet.dart';
 import 'add_account_flow.dart';
 import 'provider_icon.dart';
 
@@ -67,19 +68,7 @@ class _SchoolsAccountsScreenState extends State<SchoolsAccountsScreen> {
 
   Future<void> _unlink(LinkedAccount account) async {
     final t = AppLocalizations.of(context)!;
-    final confirmed = await showFDialog<bool>(
-      context: context,
-      builder: (ctx, style, animation) => FDialog(
-        animation: animation,
-        title: Text(t.accountsUnlinkTitle),
-        body: Text(t.accountsUnlinkBody(account.title)),
-        actions: [
-          FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
-          FButton(style: FButtonStyle.destructive(), onPress: () => Navigator.of(ctx).pop(true), child: Text(t.accountsUnlink)),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    if (!await confirmSheet(context, title: t.accountsUnlinkTitle, body: t.accountsUnlinkBody(account.title), cancel: t.cancel, confirm: t.accountsUnlink)) return;
     try {
       await _c.unlink(account);
     } catch (e) {
@@ -89,19 +78,18 @@ class _SchoolsAccountsScreenState extends State<SchoolsAccountsScreen> {
 
   Future<void> _manage(LinkedAccount account) async {
     final t = AppLocalizations.of(context)!;
-    final action = await showFDialog<String>(
-      context: context,
-      builder: (ctx, style, animation) => FDialog(
-        animation: animation,
-        title: Text(account.title),
+    final action = await showSchulySheet<String>(
+      context,
+      builder: (ctx) => SchulySheet(
+        title: account.title,
+        action: t.close,
         body: FTileGroup(
           divider: FItemDivider.full,
           children: [
             if (account.canReauth || account.status == LinkedAccountStatus.expired) FTile(title: Text(t.accountsSignInAgain), suffix: chevron(), onPress: () => Navigator.of(ctx).pop('reauth')),
-            FTile(title: Text(t.accountsUnlink, style: TextStyle(color: ctx.theme.colors.destructive)), onPress: () => Navigator.of(ctx).pop('unlink')),
+            FTile(variant: .destructive, title: Text(t.accountsUnlink), onPress: () => Navigator.of(ctx).pop('unlink')),
           ],
         ),
-        actions: [FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(), child: Text(t.close))],
       ),
     );
     if (action == 'reauth') await _reauth(account);
@@ -134,12 +122,12 @@ class _SchoolsAccountsScreenState extends State<SchoolsAccountsScreen> {
     if (a.isProviderError) return null;
     final needsSignIn = a.status == LinkedAccountStatus.expired || a.status == LinkedAccountStatus.error;
     if (needsSignIn && (a.canReauth || a.status == LinkedAccountStatus.expired)) {
-      return FButton(style: FButtonStyle.primary(), mainAxisSize: MainAxisSize.min, onPress: () => _reauth(a), child: Text(t.accountsSignIn));
+      return FButton(variant: .primary, mainAxisSize: MainAxisSize.min, onPress: () => _reauth(a), child: Text(t.accountsSignIn));
     }
     if (_syncTarget(a) != null) {
       final busy = _syncing.contains(a.key);
       return FButton(
-        style: FButtonStyle.outline(),
+        variant: .outline,
         mainAxisSize: MainAxisSize.min,
         onPress: busy || a.status == LinkedAccountStatus.syncing ? null : () => _sync(a),
         child: Text(busy ? t.accountsSyncingShort : t.accountsSync),
@@ -160,11 +148,11 @@ class _SchoolsAccountsScreenState extends State<SchoolsAccountsScreen> {
         return SubPage(
           backLabel: t.tabAccount,
           title: t.accountsTitle,
-          action: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: () => runAddAccountFlow(context, controller: _c), child: Text(t.accountsAdd)),
+          action: FButton(variant: .outline, mainAxisSize: MainAxisSize.min, onPress: () => runAddAccountFlow(context, controller: _c), child: Text(t.accountsAdd)),
           onRefresh: _c.reloadAccounts,
           children: [
             if (_c.syncing) const SyncingBanner(),
-            if (_c.error != null && !_c.loaded) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t.accountsLoadFailed('${_c.error}'), style: typography.sm.copyWith(color: colors.destructive))),
+            if (_c.error != null && !_c.loaded) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t.accountsLoadFailed('${_c.error}'), style: typography.body.xs.copyWith(color: colors.destructive))),
             if (!_c.loaded && _c.loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: FCircularProgress())),
             for (final (i, entry) in groups.entries.indexed) ...[
               Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 16, bottom: 8), child: _ProviderHead(name: entry.key, provider: _c.provider(entry.value.first.providerId))),
@@ -190,7 +178,7 @@ class _SchoolsAccountsScreenState extends State<SchoolsAccountsScreen> {
               ),
             ],
             if (_c.loaded && groups.isEmpty) EmptyNote(t.accountsEmpty),
-            Padding(padding: const EdgeInsets.only(top: 12), child: Text(Backbone.current.can(BackboneCapability.crossDeviceSync) ? t.accountsNote : t.accountsNotePrivate, style: typography.xs.copyWith(color: colors.mutedForeground))),
+            Padding(padding: const EdgeInsets.only(top: 12), child: Text(Backbone.current.can(BackboneCapability.crossDeviceSync) ? t.accountsNote : t.accountsNotePrivate, style: typography.body.xs2.copyWith(color: colors.mutedForeground))),
           ],
         );
       },
@@ -219,7 +207,7 @@ class _ProviderHead extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(SchulyRadii.md)),
           child: provider == null
-              ? Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: typography.xs.copyWith(fontWeight: FontWeight.w600))
+              ? Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: typography.body.xs2.copyWith(fontWeight: FontWeight.w600))
               : ProviderIcon(id: provider!.id, lucide: provider!.lucide, svgUrl: provider!.svgUrl, size: 16),
         ),
         const SizedBox(width: 10),
@@ -227,8 +215,8 @@ class _ProviderHead extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: typography.base.copyWith(fontWeight: FontWeight.w600)),
-              if (sub?.isNotEmpty == true) Text(sub!, style: typography.xs.copyWith(color: colors.mutedForeground)),
+              Text(name, style: typography.body.sm.copyWith(fontWeight: FontWeight.w600)),
+              if (sub?.isNotEmpty == true) Text(sub!, style: typography.body.xs2.copyWith(color: colors.mutedForeground)),
             ],
           ),
         ),

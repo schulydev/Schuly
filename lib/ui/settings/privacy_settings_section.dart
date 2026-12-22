@@ -12,6 +12,7 @@ import '../../services/api_client.dart';
 import '../../services/backbone/school_backbone.dart';
 import '../../services/toast_service.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/sheet.dart';
 import '../core/ui/root_screen.dart';
 import 'settings_card.dart';
 
@@ -53,10 +54,7 @@ class _PrivacySettingsSectionState extends State<PrivacySettingsSection> {
   }
 
   Future<void> _delete() async {
-    final password = await showFDialog<String>(
-      context: context,
-      builder: (ctx, style, animation) => _DeleteAccountDialog(animation: animation),
-    );
+    final password = await showSchulySheet<String>(context, builder: (_) => const _DeleteAccountSheet());
     if (password == null || !mounted) return;
     try {
       await ApiClient.instance.api.getAuthApi().apiAuthMeDelete(deleteAccountRequest: DeleteAccountRequest((b) => b.password = password.isEmpty ? null : password), extra: _handled);
@@ -89,14 +87,14 @@ class _PrivacySettingsSectionState extends State<PrivacySettingsSection> {
           FTile(
             title: Text(t.exportDataTitle),
             subtitle: Text(t.exportDataSubtitle),
-            suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _exporting ? null : _export, child: Text(_exporting ? t.exporting : t.exportAction)),
+            suffix: FButton(variant: .outline, mainAxisSize: MainAxisSize.min, onPress: _exporting ? null : _export, child: Text(_exporting ? t.exporting : t.exportAction)),
             onPress: _exporting ? null : _export,
           ),
         if (canDelete)
           FTile(
             title: Text(t.deleteAccountTitle),
             subtitle: Text(t.deleteAccountSubtitle),
-            suffix: FButton(style: dangerOutline(context), mainAxisSize: MainAxisSize.min, onPress: _delete, child: Text(t.delete)),
+            suffix: FButton(variant: .outline, style: dangerLabel(context), mainAxisSize: MainAxisSize.min, onPress: _delete, child: Text(t.delete)),
             onPress: _delete,
           ),
       ],
@@ -104,15 +102,14 @@ class _PrivacySettingsSectionState extends State<PrivacySettingsSection> {
   }
 }
 
-class _DeleteAccountDialog extends StatefulWidget {
-  final Animation<double> animation;
-  const _DeleteAccountDialog({required this.animation});
+class _DeleteAccountSheet extends StatefulWidget {
+  const _DeleteAccountSheet();
 
   @override
-  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+  State<_DeleteAccountSheet> createState() => _DeleteAccountSheetState();
 }
 
-class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
   late final _ctrl = TextEditingController();
   late final _password = TextEditingController();
 
@@ -134,22 +131,20 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     final t = AppLocalizations.of(context)!;
     final confirmed = _ctrl.text.trim() == 'DELETE';
 
-    return FDialog(
-      animation: widget.animation,
-      title: Text(t.deleteAccountDialogTitle),
+    return SchulySheet(
+      title: t.deleteAccountDialogTitle,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
         children: [
           Text(t.deleteAccountDialogBody),
-          const SizedBox(height: 12),
           FTextField(
             control: FTextFieldControl.managed(controller: _ctrl),
             label: Text(t.deleteAccountConfirmLabel),
             hint: 'DELETE',
             autocorrect: false,
           ),
-          const SizedBox(height: 12),
           FTextField(
             control: FTextFieldControl.managed(controller: _password),
             label: Text(t.deleteAccountPasswordLabel),
@@ -158,18 +153,10 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           ),
         ],
       ),
-      actions: [
-        FButton(
-          style: FButtonStyle.outline(),
-          onPress: () => Navigator.of(context).pop(),
-          child: Text(t.deleteAccountCancel),
-        ),
-        FButton(
-          style: FButtonStyle.destructive(),
-          onPress: confirmed ? () => Navigator.of(context).pop(_password.text) : null,
-          child: Text(t.deleteAccountConfirm),
-        ),
-      ],
+      footer: SheetButtons(
+        left: FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(context).pop(), child: Text(t.deleteAccountCancel)),
+        right: FButton(variant: .destructive, size: .lg, onPress: confirmed ? () => Navigator.of(context).pop(_password.text) : null, child: Text(t.deleteAccountConfirm)),
+      ),
     );
   }
 }

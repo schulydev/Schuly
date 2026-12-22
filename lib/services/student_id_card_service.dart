@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/my_school.dart';
+import 'active_account_service.dart';
 import 'api_client.dart';
 import 'backbone/remote_target.dart';
 import 'backbone/school_backbone.dart';
@@ -153,9 +154,7 @@ class StudentIdCardService {
   static final StudentIdCardService instance = StudentIdCardService._();
 
   @visibleForTesting
-  StudentIdCardService.withDeps({required Future<Map<String, dynamic>?> Function(RemoteTarget target) get, required StudentIdCardCache cache})
-      : _get = get,
-        _cache = cache;
+  StudentIdCardService.withDeps({required Future<Map<String, dynamic>?> Function(RemoteTarget target) this._get, required this._cache});
 
   final Future<Map<String, dynamic>?> Function(RemoteTarget target)? _get;
   final StudentIdCardCache _cache;
@@ -163,7 +162,18 @@ class StudentIdCardService {
   final Dio _privateDio = backendDio(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 60));
 
   /// Account mode: the active school's plugin account. Private mode: the device-held account, at its catalog stateless path.
-  Future<RemoteTarget?> resolveTarget({MySchool? active}) => Backbone.current.idCardTarget(active: active);
+  ///
+  /// Without an [active] school (opened before the schools are loaded) this waits for [accounts] to settle and asks again, instead of
+  /// taking "not known yet" for "not offered".
+  Future<RemoteTarget?> resolveTarget({MySchool? active, ActiveAccountService? accounts}) async {
+    final service = accounts ?? ActiveAccountService.instance;
+    var school = active;
+    if (school == null) {
+      await service.settled();
+      school = service.active;
+    }
+    return Backbone.current.idCardTarget(active: school);
+  }
 
   /// The offline copy, for showing something at once.
   Future<StudentIdCard?> cached(RemoteTarget target) => _cache.read(target.cacheKey);

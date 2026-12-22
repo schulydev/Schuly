@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart' show MaterialApp;
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -30,7 +30,7 @@ void main() {
         navigatorKey: ToastService.navigatorKey,
         localizationsDelegates: FLocalizations.localizationsDelegates,
         supportedLocales: FLocalizations.supportedLocales,
-        builder: (context, child) => FTheme(data: FThemes.zinc.light, child: FToaster(child: child!)),
+        builder: (context, child) => FTheme(data: FTheme.neutral.light.touch, child: FToaster(child: child!)),
         home: const SizedBox(),
       ),
     );

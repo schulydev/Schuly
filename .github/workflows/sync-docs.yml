@@ -20,12 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           path: source
 
       - name: Checkout docs site
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: schulydev/SchulyDocs
           token: ${{ secrets.MAIN_PUSH_TOKEN }}

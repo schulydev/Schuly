@@ -37,7 +37,7 @@ class _MarkdownTextState extends State<MarkdownText> {
     final nodes = md.Document(extensionSet: md.ExtensionSet.gitHubFlavored).parseLines(widget.data.replaceAll('\r\n', '\n').split('\n'));
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final base = typography.sm.copyWith(color: colors.foreground, height: 1.4);
+    final base = typography.body.xs.copyWith(color: colors.foreground, height: 1.4);
 
     final blocks = <Widget>[];
     for (final node in nodes) {
@@ -54,7 +54,7 @@ class _MarkdownTextState extends State<MarkdownText> {
       case 'h2':
       case 'h3':
       case 'h4':
-        final style = el.tag == 'h1' ? typography.lg : typography.base;
+        final style = el.tag == 'h1' ? typography.body.md : typography.body.sm;
         return Padding(
           padding: const EdgeInsets.only(top: 10, bottom: 4),
           child: Text.rich(_inline(el.children, style.copyWith(color: colors.foreground, fontWeight: FontWeight.w700), colors)),

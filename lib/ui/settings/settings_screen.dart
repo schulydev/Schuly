@@ -52,14 +52,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               FTile(
                 title: Text(t.settingsManageAccount),
                 subtitle: Text(t.settingsManageAccountDetail),
-                suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _openAccountConsole, child: Text(t.settingsOpen)),
+                suffix: FButton(variant: .outline, mainAxisSize: MainAxisSize.min, onPress: _openAccountConsole, child: Text(t.settingsOpen)),
                 onPress: _openAccountConsole,
               ),
             if (backbone.can(BackboneCapability.profilePicture))
               FTile(
                 title: Text(t.settingsProfilePicture),
                 subtitle: Text(t.settingsProfilePictureDetail),
-                suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _openProfilePicture, child: Text(t.settingsChange)),
+                suffix: FButton(variant: .outline, mainAxisSize: MainAxisSize.min, onPress: _openProfilePicture, child: Text(t.settingsChange)),
                 onPress: _openProfilePicture,
               ),
             FTile(
@@ -75,7 +75,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             FTile(
               title: Text(backbone.can(BackboneCapability.serverAccount) ? t.settingsModeAccount : t.settingsModePrivate),
-              suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _switchMode, child: Text(t.settingsChange)),
+              suffix: FButton(variant: .outline, mainAxisSize: MainAxisSize.min, onPress: _switchMode, child: Text(t.settingsChange)),
               onPress: _switchMode,
             ),
           ],
@@ -86,7 +86,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             FTile(
               title: Text(t.settingsBackend),
               subtitle: Text(server),
-              suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: _openServerDialog, child: Text(t.settingsChange)),
+              suffix: FButton(variant: .outline, mainAxisSize: MainAxisSize.min, onPress: _openServerDialog, child: Text(t.settingsChange)),
               onPress: _openServerDialog,
             ),
             FTile(
@@ -100,7 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const PrivacySettingsSection(),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
-          child: Text(t.trademarkNotice, style: typography.xs.copyWith(color: colors.mutedForeground)),
+          child: Text(t.trademarkNotice, style: typography.body.xs2.copyWith(color: colors.mutedForeground)),
         ),
       ],
     );
@@ -148,8 +148,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: toPrivate ? t.modeSwitchToPrivateTitle : t.modeSwitchToAccountTitle,
         body: Text(toPrivate ? t.modeSwitchToPrivateBody : t.modeSwitchToAccountBody),
         footer: SheetButtons(
-          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.cancel)),
-          right: FButton(style: blockButton(FButtonStyle.destructive), onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.modeSwitchConfirm)),
+          left: FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.cancel)),
+          right: FButton(variant: .destructive, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.modeSwitchConfirm)),
         ),
       ),
     );
@@ -250,8 +250,8 @@ class _ServerSheetState extends State<_ServerSheet> {
         title: t.serverChangeConfirmTitle,
         body: Text(t.serverChangeConfirmBody),
         footer: SheetButtons(
-          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.cancel)),
-          right: FButton(style: blockButton(FButtonStyle.destructive), onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.serverChangeConfirm)),
+          left: FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.cancel)),
+          right: FButton(variant: .destructive, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.serverChangeConfirm)),
         ),
       ),
     );
@@ -282,7 +282,7 @@ class _ServerSheetState extends State<_ServerSheet> {
                     Text(label,
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     Text(sub,
-                        style: typography.xs
+                        style: typography.body.xs2
                             .copyWith(color: colors.mutedForeground)),
                   ],
                 ),
@@ -318,22 +318,22 @@ class _ServerSheetState extends State<_ServerSheet> {
               const SizedBox(height: 6),
               Text(
                 t.serverHttps,
-                style: typography.xs.copyWith(color: colors.destructive),
+                style: typography.body.xs2.copyWith(color: colors.destructive),
               ),
             ],
           ],
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: typography.sm.copyWith(color: colors.error)),
+            Text(_error!, style: typography.body.xs.copyWith(color: colors.error)),
           ],
           const SizedBox(height: 12),
           Text(t.serverSignsOut,
-              style: typography.xs.copyWith(color: colors.mutedForeground)),
+              style: typography.body.xs2.copyWith(color: colors.mutedForeground)),
         ],
       ),
       footer: SheetButtons(
-        left: FButton(style: blockButton(FButtonStyle.outline), onPress: _busy ? null : () => Navigator.of(context).pop(false), child: Text(t.cancel)),
-        right: FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _save, child: Text(_busy ? t.serverChecking : t.save)),
+        left: FButton(variant: .outline, size: .lg, onPress: _busy ? null : () => Navigator.of(context).pop(false), child: Text(t.cancel)),
+        right: FButton(variant: .primary, size: .lg, onPress: _busy ? null : _save, child: Text(_busy ? t.serverChecking : t.save)),
       ),
     );
   }
@@ -374,7 +374,7 @@ class _AppearanceCard extends StatelessWidget {
                 child: Text.rich(TextSpan(children: [
                   TextSpan(text: '${t.settingsAccent} · '),
                   TextSpan(text: accentName(t, svc.accent), style: TextStyle(color: colors.foreground, fontWeight: FontWeight.w500)),
-                ]), style: typography.sm.copyWith(color: colors.mutedForeground)),
+                ]), style: typography.body.xs.copyWith(color: colors.mutedForeground)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
@@ -394,6 +394,7 @@ class _AppearanceCard extends StatelessWidget {
 }
 
 String accentName(AppLocalizations t, AppAccent a) => switch (a) {
+      AppAccent.schuly => t.accentSchuly,
       AppAccent.zinc => t.accentZinc,
       AppAccent.blue => t.accentBlue,
       AppAccent.violet => t.accentViolet,
@@ -434,7 +435,7 @@ class AccentSwatch extends StatelessWidget {
                   ? [BoxShadow(color: c, spreadRadius: 4), BoxShadow(color: context.tokens.card, spreadRadius: 2)]
                   : [BoxShadow(color: context.theme.colors.foreground.withValues(alpha: 0.12), spreadRadius: 1)],
             ),
-            child: selected ? Icon(FIcons.check, size: 14, color: accent.swatchCheck(brightness)) : null,
+            child: selected ? Icon(FLucideIcons.check, size: 14, color: accent.swatchCheck(brightness)) : null,
           ),
         ),
       ),

@@ -213,4 +213,27 @@ void main() {
       expect(stripShortCode(''), '');
     });
   });
+
+  group('foldTests', () {
+    AgendaEntryDto at(String title, int h, int m, AgendaEntryType type) => AgendaEntryDto((b) => b
+      ..title = title
+      ..entryType = type
+      ..date = DateTime(2026, 12, 17, h, m)
+      ..endDate = DateTime(2026, 12, 17, h, m + 45));
+
+    test('a test in the same slot becomes part of its lesson', () {
+      final items = foldTests([at('Prüfung Wirtschaft und Recht', 11, 55, AgendaEntryType.test), at('Wirtschaft und Recht', 11, 55, AgendaEntryType.lesson)]);
+      expect(items, hasLength(1));
+      expect(items.single.entry.title, 'Wirtschaft und Recht');
+      expect(items.single.isTest, isTrue);
+      expect(items.single.testName, isNull, reason: 'it only repeats the subject');
+    });
+
+    test('a test with a name of its own keeps it, one without a lesson stays an entry', () {
+      final items = foldTests([at('Logarithmen', 8, 0, AgendaEntryType.test), at('Mathematik', 8, 0, AgendaEntryType.lesson), at('Nachprüfung', 16, 0, AgendaEntryType.test)]);
+      expect(items.map((i) => i.testName), ['Logarithmen', null]);
+      expect(items.map((i) => i.isTest), [true, true]);
+      expect(items.last.entry.title, 'Nachprüfung');
+    });
+  });
 }

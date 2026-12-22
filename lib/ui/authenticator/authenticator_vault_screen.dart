@@ -104,19 +104,7 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
     final id = row.id;
     if (id == null) return; // pinned rows aren't deletable
     final t = AppLocalizations.of(context)!;
-    final confirmed = await showFDialog<bool>(
-      context: context,
-      builder: (ctx, style, animation) => FDialog(
-        animation: animation,
-        title: Text(t.authRemoveTitle),
-        body: Text(t.authRemoveBody(row.title)),
-        actions: [
-          FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
-          FButton(style: FButtonStyle.destructive(), onPress: () => Navigator.of(ctx).pop(true), child: Text(t.remove)),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    if (!await confirmSheet(context, title: t.authRemoveTitle, body: t.authRemoveBody(row.title), cancel: t.cancel, confirm: t.remove)) return;
     await TotpVault.instance.remove(id);
     await _load();
   }
@@ -124,10 +112,10 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
   @override
   Widget build(BuildContext context) {
     return FScaffold(
-      header: FHeader.nested(
-        title: Text(AppLocalizations.of(context)!.authenticatorTitle),
-        prefixes: [FHeaderAction.back(onPress: () => Navigator.of(context).pop())],
-        suffixes: [FHeaderAction(icon: const Icon(FIcons.plus), onPress: _add)],
+      header: PageBar(
+        title: AppLocalizations.of(context)!.authenticatorTitle,
+        onBack: () => Navigator.of(context).pop(),
+        action: BarButton(icon: FLucideIcons.plus, semanticsLabel: AppLocalizations.of(context)!.authAddTitle, onPress: _add),
       ),
       child: _loading
           ? const Center(child: FCircularProgress())
@@ -156,30 +144,30 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(FIcons.keyRound, size: 48, color: colors.mutedForeground),
+            Icon(FLucideIcons.keyRound, size: 48, color: colors.mutedForeground),
             const SizedBox(height: 16),
             Text(
               t.authEmptyTitle,
-              style: typography.lg.copyWith(fontWeight: FontWeight.w600),
+              style: typography.body.md.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
               t.authEmptyBody,
               textAlign: TextAlign.center,
-              style: typography.sm.copyWith(color: colors.mutedForeground),
+              style: typography.body.xs.copyWith(color: colors.mutedForeground),
             ),
             const SizedBox(height: 24),
-            FButton(prefix: const Icon(FIcons.plus), onPress: _add, child: Text(t.authAddTitle)),
+            FButton(prefix: const Icon(FLucideIcons.plus), onPress: _add, child: Text(t.authAddTitle)),
             const SizedBox(height: 12),
             FButton(
-              style: FButtonStyle.ghost(),
-              prefix: const Icon(FIcons.bookOpen),
+              variant: .ghost,
+              prefix: const Icon(FLucideIcons.bookOpen),
               onPress: _openGuide,
               child: Text(t.authHowSetup),
             ),
             FButton(
-              style: FButtonStyle.ghost(),
-              prefix: const Icon(FIcons.externalLink),
+              variant: .ghost,
+              prefix: const Icon(FLucideIcons.externalLink),
               onPress: _openMfaSetup,
               child: Text(t.authOpenMsSettings),
             ),
@@ -231,14 +219,14 @@ class _CodeCard extends StatelessWidget {
                           row.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: typography.base.copyWith(fontWeight: FontWeight.w600),
+                          style: typography.body.sm.copyWith(fontWeight: FontWeight.w600),
                         ),
                         if (row.subtitle != null || row.linkedSchool)
                           Text(
                             row.linkedSchool ? AppLocalizations.of(context)!.authLinkedSchool : row.subtitle!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: typography.sm.copyWith(color: colors.mutedForeground),
+                            style: typography.body.xs.copyWith(color: colors.mutedForeground),
                           ),
                       ],
                     ),
@@ -246,14 +234,14 @@ class _CodeCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Text(
                     '${code?.secondsRemaining ?? 0}s',
-                    style: typography.sm.copyWith(color: accent, fontFeatures: const [FontFeature.tabularFigures()]),
+                    style: typography.body.xs.copyWith(color: accent, fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
                 code == null ? '------' : _format(code.code),
-                style: typography.xl3.copyWith(
+                style: typography.body.xl3.copyWith(
                   color: accent,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 4,
@@ -265,11 +253,11 @@ class _CodeCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
                 child: FDeterminateProgress(
                   value: fraction.clamp(0.0, 1.0).toDouble(),
-                  style: (s) => s.copyWith(
+                  style: .delta(
                     constraints: const BoxConstraints.tightFor(height: 4),
-                    trackDecoration: BoxDecoration(color: colors.muted),
-                    fillDecoration: BoxDecoration(color: accent),
-                    motion: (m) => m.copyWith(duration: Duration.zero),
+                    trackDecoration: .value(BoxDecoration(color: colors.muted)),
+                    fillDecoration: .value(BoxDecoration(color: accent)),
+                    motion: const .delta(duration: Duration.zero),
                   ),
                 ),
               ),

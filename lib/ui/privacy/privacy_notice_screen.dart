@@ -24,7 +24,7 @@ class PrivacyNoticeText extends StatelessWidget {
         Text(
           Backbone.current.can(BackboneCapability.serverAccount) ? t.privacySignUpNotice : t.privacyPrivateNotice,
           textAlign: textAlign,
-          style: typography.xs.copyWith(color: colors.mutedForeground),
+          style: typography.body.xs2.copyWith(color: colors.mutedForeground),
         ),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -32,7 +32,7 @@ class PrivacyNoticeText extends StatelessWidget {
           child: Text(
             t.privacyPolicyLink,
             textAlign: textAlign,
-            style: typography.xs.copyWith(color: colors.foreground, decoration: TextDecoration.underline),
+            style: typography.body.xs2.copyWith(color: colors.foreground, decoration: TextDecoration.underline),
           ),
         ),
       ],
@@ -80,12 +80,14 @@ class _PrivacyNoticeScreenState extends State<PrivacyNoticeScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     return FScaffold(
-      header: FHeader(title: Text(t.privacyNoticeTitle)),
-      child: SingleChildScrollView(
+      child: SafeArea(
+        child: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 48, bottom: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
+            Text(t.privacyNoticeTitle, style: context.theme.typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
             PrivacyNoticeText(url: widget.info.url),
             if (widget.info.swissSchoolConfirmationRequired)
               FCheckbox(
@@ -93,12 +95,12 @@ class _PrivacyNoticeScreenState extends State<PrivacyNoticeScreen> {
                 value: _swissConfirmed,
                 onChange: (value) => setState(() => _swissConfirmed = value),
               ),
-            if (_error != null) Text(_error!, style: context.theme.typography.sm.copyWith(color: context.theme.colors.destructive)),
-            FButton(onPress: _canContinue ? _accept : null, child: Text(t.privacyNoticeContinue)),
-            FButton(style: FButtonStyle.ghost(), onPress: _busy ? null : widget.onSignOut, child: Text(t.privacyNoticeSignOut)),
+            if (_error != null) Text(_error!, style: context.theme.typography.body.xs.copyWith(color: context.theme.colors.destructive)),
+            FButton(variant: .primary, size: .lg, onPress: _canContinue ? _accept : null, child: Text(t.privacyNoticeContinue)),
+            FButton(variant: .ghost, onPress: _busy ? null : widget.onSignOut, child: Text(t.privacyNoticeSignOut)),
           ],
         ),
-      ),
+      )),
     );
   }
 }

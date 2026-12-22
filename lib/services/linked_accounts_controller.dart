@@ -18,9 +18,8 @@ const absenceReportingCapability = 'absence_reporting';
 /// through it so that the dependent stores (active school, school data, absences, timetable,
 /// documents) are invalidated and reloaded straight away instead of at the next app start.
 class LinkedAccountsController extends ChangeNotifier with WidgetsBindingObserver {
-  LinkedAccountsController({LinkingApi? api, Future<void> Function()? refreshDependents, Future<void> Function()? clearCaches, this.pollInterval = const Duration(seconds: 3), this.pollLimit = const Duration(minutes: 3)})
-      : _api = api,
-        _refreshDependents = refreshDependents ?? _defaultRefreshDependents,
+  LinkedAccountsController({this._api, Future<void> Function()? refreshDependents, Future<void> Function()? clearCaches, this.pollInterval = const Duration(seconds: 3), this.pollLimit = const Duration(minutes: 3)})
+      : _refreshDependents = refreshDependents ?? _defaultRefreshDependents,
         _clearCaches = clearCaches ?? SchoolDataService.instance.clearCache;
 
   static final LinkedAccountsController instance = LinkedAccountsController();

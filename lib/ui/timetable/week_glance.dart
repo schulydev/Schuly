@@ -1,391 +1,337 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:schuly_api/schuly_api.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/outlook_calendar.dart';
 import '../core/dates.dart';
 import '../core/theme/schuly_theme.dart';
 import '../core/ui/sheet.dart';
-import '../../services/outlook_calendar.dart';
 import 'day_schedule.dart';
 import 'outlook_events.dart';
 
-/// The week at a glance, like the web calendar: a column per day with the lessons in lanes, an all-day row with
-/// Outlook-style "+N" for overflow, and the now line in the accent.
+/// The week under the day strip, always whole: the hours share the height there is, so nothing scrolls. All-day entries
+/// are bars across their days on top. Lessons are plain, tests red, events and Outlook entries in their colour.
 class WeekGlance extends StatelessWidget {
-  const WeekGlance({super.key, required this.days, required this.entries, required this.agenda, required this.now, this.outlook = const []});
+  const WeekGlance({super.key, required this.days, required this.agenda, required this.now, this.outlook = const []});
 
   final List<DateTime> days;
 
-  /// The timed entries that start in this week.
-  final List<AgendaEntryDto> entries;
-
-  /// Everything, for the all-day row (holidays started before the week still cover its days).
+  /// Everything, not only this week's: the hours shown come from all lessons, so they stay the same from week to week.
   final List<AgendaEntryDto> agenda;
   final DateTime now;
 
   /// The linked accounts' calendar events this week, in their account's colour, as the web merges them.
   final List<OutlookEvent> outlook;
 
-  static const double _bodyHeight = 470;
-  static const double _hoursWidth = 30;
-
-  static bool _isAllDay(AgendaEntryDto a) {
-    if (a.entryType == AgendaEntryType.holiday) return true;
-    final start = a.date.toLocal();
-    final end = a.endDate?.toLocal();
-    return end != null && end.difference(start).inHours >= 20;
-  }
+  static const double hoursWidth = 30;
+  static const double _barHeight = 20;
+  static const int _maxBars = 3;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final dates = Dates(context);
     final colors = context.theme.colors;
     final tokens = context.tokens;
     final typography = context.theme.typography;
     final today = DateTime(now.year, now.month, now.day);
-    final timed = entries.where((a) => !_isAllDay(a)).toList();
-    final outlookTimed = outlook.where((e) => !e.allDay).toList();
 
-    var startHour = 8, endHour = 16;
-    for (final a in timed) {
-      final s = a.date.toLocal(), e = (a.endDate ?? a.date.add(kFallbackLessonDuration)).toLocal();
-      if (s.hour < startHour) startHour = s.hour;
-      final eh = e.minute > 0 ? e.hour + 1 : e.hour;
-      if (eh > endHour) endHour = eh.clamp(0, 24);
-    }
-    for (final e in outlookTimed) {
-      if (e.start.hour < startHour) startHour = e.start.hour;
-      final eh = sameDay(e.start, e.end) ? (e.end.minute > 0 ? e.end.hour + 1 : e.end.hour) : 24;
-      if (eh > endHour) endHour = eh.clamp(0, 24);
-    }
-    final minutes = (endHour - startHour) * 60;
-    final pxm = _bodyHeight / minutes;
-    double y(DateTime d) => ((d.hour - startHour) * 60 + d.minute) * pxm;
-
-    List<AgendaEntryDto> allDayOf(DateTime d) => agenda.where((a) => _isAllDay(a) && !dayOf(a.date).isAfter(d) && !dayOf(a.endDate ?? a.date).isBefore(d)).toList();
-
-    Widget cell(Widget child, {bool first = false}) => Container(
-          decoration: BoxDecoration(border: first ? null : Border(left: BorderSide(color: colors.border))),
-          child: child,
-        );
-
-    final header = Row(
-      children: [
-        const SizedBox(width: _hoursWidth),
-        for (final d in days)
-          Expanded(
-            child: cell(Padding(
-              padding: const EdgeInsets.fromLTRB(0, 7, 0, 6),
-              child: Column(
-                children: [
-                  Text(dates.weekdayShort(d), style: typography.xs.copyWith(fontSize: 11, color: colors.mutedForeground, height: 1.2)),
-                  Text('${d.day}', style: typography.lg.copyWith(fontWeight: FontWeight.w600, height: 1.2, color: sameDay(d, today) ? tokens.ink : colors.foreground)),
-                ],
-              ),
-            )),
-          ),
-      ],
-    );
-
-    Widget chip(_AllDay a) {
-      final box = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        decoration: BoxDecoration(color: a.color.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(4)),
-        child: Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.xs.copyWith(fontSize: 10, fontWeight: FontWeight.w500, color: a.color, height: 1.3)),
-      );
-      return a.onTap == null ? box : FTappable(onPress: a.onTap, child: box);
-    }
-
-    List<_AllDay> allDayItems(DateTime d) => [
-          for (final a in allDayOf(d))
-            _AllDay(a.title, a.entryType == AgendaEntryType.holiday ? tokens.calendarHoliday : tokens.calendarEvent, a.entryType == AgendaEntryType.holiday ? t.entryTypeHoliday : t.entryTypeEvent, null),
-          for (final e in outlook.where((e) => e.allDay && e.coversDay(d))) _AllDay(e.title, outlookColor(e), OutlookCalendar.instance.account(e.accountId)?.email ?? 'Outlook', () => showOutlookEvent(context, e)),
-        ];
-
-    final allDay = IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The label cell stays empty, as on the web.
-          const SizedBox(width: _hoursWidth),
-          for (final d in days)
-            Expanded(
-              child: cell(Container(
-                constraints: const BoxConstraints(minHeight: 26),
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
-                child: Builder(builder: (context) {
-                  final items = allDayItems(d);
-                  if (items.isEmpty) return const SizedBox.shrink();
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 2,
-                    children: [
-                      chip(items.first),
-                      if (items.length > 1)
-                        FButton(
-                          onPress: () => _showMore(context, t, dates, d, items),
-                          style: FButtonStyle.outline((s) => s.copyWith(
-                                decoration: s.decoration.map((b) => b.copyWith(color: const Color(0x00000000), borderRadius: BorderRadius.circular(4))),
-                                contentStyle: (c) => c.copyWith(padding: const EdgeInsets.symmetric(vertical: 2), textStyle: c.textStyle.map((ts) => ts.copyWith(fontSize: 10, color: colors.mutedForeground))),
-                              )),
-                          child: Text('+${items.length - 1}'),
-                        ),
-                    ],
-                  );
-                }),
-              )),
-            ),
+    final blocks = [
+      for (final d in days)
+        [
+          for (final l in foldTests([for (final a in agenda) if (!isAllDayEntry(a) && sameDay(dayOf(a.date), d)) a])) _Block.lesson(context, l),
+          for (final e in outlook) if (!e.allDay && sameDay(e.start, d)) _Block(e.start, sameDay(e.start, e.end) ? e.end : DateTime(d.year, d.month, d.day, 23, 59), e.title, e.location, outlookColor(e), () => showOutlookEvent(context, e)),
         ],
-      ),
-    );
+    ];
+    final (from, to) = weekHours(agenda, [for (final day in blocks) for (final b in day) (b.start, b.end)]);
 
-    final body = SizedBox(
-      height: _bodyHeight,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: _hoursWidth,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                for (var h = startHour; h < endHour; h++)
+    final bars = <_Bar>[
+      for (final a in agenda)
+        if (isAllDayEntry(a)) ?_Bar.over(days, dayOf(a.date), dayOf(a.endDate ?? a.date), a.title, a.entryType == AgendaEntryType.holiday ? tokens.calendarHoliday : tokens.calendarEvent, () => _showEntry(context, LessonItem(a))),
+      for (final e in outlook)
+        if (e.allDay) ?_Bar.over(days, e.start, e.lastDay, e.title, outlookColor(e), () => showOutlookEvent(context, e)),
+    ]..sort((a, b) => a.first != b.first ? a.first - b.first : b.last - a.last);
+    final rows = <List<_Bar>>[];
+    for (final bar in bars) {
+      final row = rows.where((r) => r.every((o) => o.last < bar.first || o.first > bar.last)).firstOrNull;
+      row == null ? rows.add([bar]) : row.add(bar);
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final column = (box.maxWidth - hoursWidth) / days.length;
+        final shown = rows.length > _maxBars ? _maxBars - 1 : rows.length;
+        final barRows = math.min(rows.length, _maxBars);
+        final top = barRows * (_barHeight + 3) + (barRows > 0 ? 8.0 : 6.0);
+        final hour = (box.maxHeight - top) / (to - from);
+        double y(DateTime d) => top + (d.hour + d.minute / 60 - from) * hour;
+        // Every hour gets its line; the numbers thin out before they get crowded.
+        final step = hour < 22 ? 2 : 1;
+        return Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            for (final (i, d) in days.indexed)
+              if (sameDay(d, today))
+                Positioned(
+                  left: hoursWidth + i * column,
+                  width: column,
+                  top: top,
+                  bottom: 0,
+                  child: DecoratedBox(decoration: BoxDecoration(color: colors.foreground.withValues(alpha: 0.035), borderRadius: BorderRadius.circular(SchulyRadii.md))),
+                ),
+            for (var h = from; h < to; h++) ...[
+              Positioned(top: top + (h - from) * hour, left: hoursWidth, right: 0, child: Container(height: 1, color: colors.border)),
+              if ((h - from) % step == 0)
+                Positioned(
+                  top: top + (h - from) * hour - 7,
+                  left: 0,
+                  width: hoursWidth - 8,
+                  child: Text('$h', textAlign: TextAlign.right, style: typography.body.xs3.copyWith(fontSize: 11, height: 1.25, color: colors.mutedForeground)),
+                ),
+            ],
+            for (final (r, row) in rows.take(shown).indexed)
+              for (final bar in row)
+                Positioned(
+                  top: r * (_barHeight + 3),
+                  left: hoursWidth + bar.first * column + 1.5,
+                  width: (bar.last - bar.first + 1) * column - 3,
+                  height: _barHeight,
+                  child: _BarView(bar: bar),
+                ),
+            if (rows.length > shown)
+              for (var i = 0; i < days.length; i++)
+                if (rows.skip(shown).expand((r) => r).where((b) => b.first <= i && b.last >= i).toList() case final hidden when hidden.isNotEmpty)
                   Positioned(
-                    top: (h - startHour) * 60 * pxm - 6,
-                    right: 4,
-                    child: Text('$h', style: typography.xs.copyWith(fontSize: 9, color: colors.mutedForeground, height: 1.3)),
+                    top: shown * (_barHeight + 3),
+                    left: hoursWidth + i * column,
+                    width: column,
+                    height: _barHeight,
+                    child: FTappable(
+                      onPress: () => _showBars(context, t, days[i], [for (final b in bars) if (b.first <= i && b.last >= i) b]),
+                      child: Center(child: Text('+${hidden.length}', style: typography.body.xs3.copyWith(fontSize: 11, color: colors.mutedForeground))),
+                    ),
                   ),
-              ],
-            ),
-          ),
-          for (final d in days)
-            Expanded(
-              child: cell(_DayColumn(
-                day: d,
-                entries: [
-                  for (final a in timed.where((a) => sameDay(dayOf(a.date), d))) _Block.agenda(a, tokens),
-                  for (final e in outlookTimed.where((e) => sameDay(e.start, d))) _Block(e.start, sameDay(e.start, e.end) ? e.end : DateTime(d.year, d.month, d.day, 23, 59), e.title, e.location, outlookColor(e), () => showOutlookEvent(context, e)),
-                ],
-                isToday: sameDay(d, today),
-                now: now,
-                y: y,
-                hourHeight: 60 * pxm,
-                hours: endHour - startHour,
-              )),
-            ),
-        ],
-      ),
-    );
-
-    Widget dot(Color c) => Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 6), decoration: BoxDecoration(color: c, shape: BoxShape.circle));
-    Widget legend(Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [dot(c), Text(label, style: typography.xs.copyWith(color: colors.mutedForeground))]);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: tokens.card, border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(SchulyRadii.list)),
-          child: Column(
-            children: [
-              header,
-              Container(decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: colors.border))), child: allDay),
-              body,
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Wrap(
-            spacing: 14,
-            runSpacing: 6,
-            children: [
-              legend(tokens.calendarLesson, t.entryTypeLesson),
-              legend(tokens.calendarTest, t.entryTypeTest),
-              legend(tokens.calendarEvent, t.entryTypeEvent),
-              if (outlook.isNotEmpty) legend(outlookColor(outlook.first), OutlookCalendar.instance.sourceName),
-              legend(tokens.ink, t.timelineNow),
-            ],
-          ),
-        ),
-      ],
+            for (final (i, day) in blocks.indexed)
+              for (final p in _lanes(day))
+                Positioned(
+                  top: y(p.block.start) + 1,
+                  height: math.max(y(p.block.end) - y(p.block.start) - 2, 14),
+                  left: hoursWidth + i * column + 1.5 + p.lane * (column - 3) / p.lanes,
+                  width: (column - 3) / p.lanes - (p.lanes > 1 ? 1 : 0),
+                  child: _BlockView(block: p.block, done: !p.block.end.isAfter(now) && sameDay(days[i], today)),
+                ),
+            for (final (i, d) in days.indexed)
+              if (sameDay(d, today) && now.hour >= from && now.hour < to)
+                Positioned(
+                  top: y(now) - 4,
+                  left: hoursWidth + i * column - 2,
+                  width: column + 2,
+                  height: 8,
+                  child: IgnorePointer(
+                    child: Row(children: [
+                      Container(width: 8, height: 8, decoration: BoxDecoration(color: tokens.ink, shape: BoxShape.circle)),
+                      Expanded(child: Container(height: 1.5, color: tokens.ink)),
+                    ]),
+                  ),
+                ),
+          ],
+        );
+      },
     );
   }
 
-  static Future<void> _showMore(BuildContext context, AppLocalizations t, Dates dates, DateTime day, List<_AllDay> items) => showSchulySheet<void>(
+  static Future<void> _showEntry(BuildContext context, LessonItem item) {
+    final dates = Dates(context);
+    final entry = item.entry;
+    final start = entry.date.toLocal(), end = entry.endDate?.toLocal();
+    final several = end != null && !sameDay(dayOf(start), dayOf(end));
+    final when = isAllDayEntry(entry)
+        ? (several ? '${dates.dayLong(start)} - ${dates.dayLong(end)}' : dates.dayLong(start))
+        : '${dates.dayLong(start)}, ${end == null ? dates.hm(start) : '${dates.hm(start)} - ${dates.hm(end)}'}';
+    final lines = [?item.test?.title, entry.place, if (entry.description != null) stripShortCode(entry.description!)].whereType<String>().where((l) => l.trim().isNotEmpty);
+    return showSchulySheet<void>(
+      context,
+      builder: (ctx) => SchulySheet(
+        title: entry.title,
+        subtitle: when,
+        body: lines.isEmpty ? null : Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [for (final l in lines) Text(l, style: ctx.theme.typography.body.md)]),
+      ),
+    );
+  }
+
+  static Future<void> _showBars(BuildContext context, AppLocalizations t, DateTime day, List<_Bar> bars) => showSchulySheet<void>(
         context,
         builder: (_) => SchulySheet(
-          title: dates.dayLong(day),
-          subtitle: t.timetableAllDayCount(items.length),
-          body: FTileGroup(
-            divider: FItemDivider.full,
+          title: Dates(context).dayLong(day),
+          subtitle: t.timetableAllDayCount(bars.length),
+          body: FTileGroup(divider: FItemDivider.full, children: [for (final b in bars) FTile(title: Text(b.title), onPress: b.onTap)]),
+        ),
+      );
+}
+
+bool isAllDayEntry(AgendaEntryDto a) => a.entryType == AgendaEntryType.holiday || (a.endDate != null && a.endDate!.difference(a.date).inHours >= 20);
+
+/// The hours the week view shows: from the earliest to the latest lesson of the whole timetable, wider only in a week
+/// with something outside of them.
+(int, int) weekHours(Iterable<AgendaEntryDto> agenda, Iterable<(DateTime, DateTime)> thisWeek) {
+  var from = 24, to = 0;
+  void fit(DateTime start, DateTime end) {
+    from = math.min(from, start.hour);
+    to = math.max(to, sameDay(start, end) ? end.hour + (end.minute > 0 ? 1 : 0) : 24);
+  }
+
+  for (final a in agenda) {
+    if (a.entryType != AgendaEntryType.lesson && a.entryType != AgendaEntryType.test || isAllDayEntry(a)) continue;
+    final item = LessonItem(a);
+    fit(item.start, item.end);
+  }
+  for (final (start, end) in thisWeek) {
+    fit(start, end);
+  }
+  return to <= from ? (8, 17) : (from, to);
+}
+
+/// An all-day entry over the days from [first] to [last] of the week.
+class _Bar {
+  const _Bar(this.first, this.last, this.title, this.color, this.onTap);
+
+  static _Bar? over(List<DateTime> days, DateTime from, DateTime until, String title, Color color, VoidCallback onTap) {
+    final first = days.indexWhere((d) => !d.isBefore(dayOf(from)));
+    final last = days.lastIndexWhere((d) => !d.isAfter(dayOf(until)));
+    return first < 0 || last < first ? null : _Bar(first, last, title, color, onTap);
+  }
+
+  final int first;
+  final int last;
+  final String title;
+  final Color color;
+  final VoidCallback onTap;
+}
+
+class _BarView extends StatelessWidget {
+  const _BarView({required this.bar});
+
+  final _Bar bar;
+
+  @override
+  Widget build(BuildContext context) => FTappable(
+        onPress: bar.onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7),
+          alignment: Alignment.centerLeft,
+          decoration: BoxDecoration(color: context.theme.colors.muted, borderRadius: BorderRadius.circular(6)),
+          child: Row(
+            spacing: 5,
             children: [
-              for (final a in items)
-                FTile(
-                  title: Text(a.title),
-                  details: Text(a.kind, style: context.theme.typography.xs.copyWith(fontWeight: FontWeight.w500, color: a.color)),
-                  onPress: a.onTap,
-                ),
+              Container(width: 6, height: 6, decoration: BoxDecoration(color: bar.color, shape: BoxShape.circle)),
+              Expanded(child: Text(bar.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.theme.typography.body.xs3.copyWith(fontSize: 11, height: 1.2, fontWeight: FontWeight.w500))),
             ],
           ),
         ),
       );
 }
 
-/// An all-day entry in the week's top row: a holiday or event, or an Outlook event that opens its sheet.
-class _AllDay {
-  const _AllDay(this.title, this.color, this.kind, this.onTap);
-  final String title;
-  final Color color;
-  final String kind;
-  final VoidCallback? onTap;
-}
-
-/// A timed block in a day column: a lesson, test or event, or an Outlook event in its account's colour.
+/// A timed block in a day column. [color] is null for an ordinary lesson.
 class _Block {
   const _Block(this.start, this.end, this.title, this.place, this.color, this.onTap);
 
-  _Block.agenda(AgendaEntryDto a, SchulyTokens tokens)
-      : start = a.date.toLocal(),
-        end = (a.endDate ?? a.date.add(kFallbackLessonDuration)).toLocal(),
-        title = a.title,
-        place = a.place,
-        color = switch (a.entryType) {
-          AgendaEntryType.test => tokens.calendarTest,
-          AgendaEntryType.event => tokens.calendarEvent,
-          _ => tokens.calendarLesson,
-        },
-        onTap = null;
+  factory _Block.lesson(BuildContext context, LessonItem l) {
+    final tokens = context.tokens;
+    final color = l.isTest ? tokens.calendarTest : (l.entry.entryType == AgendaEntryType.event ? tokens.calendarEvent : null);
+    return _Block(l.start, l.end, l.entry.title, l.entry.place, color, () => WeekGlance._showEntry(context, l));
+  }
 
   final DateTime start;
   final DateTime end;
   final String title;
   final String? place;
-  final Color color;
-  final VoidCallback? onTap;
+  final Color? color;
+  final VoidCallback onTap;
 }
 
-class _DayColumn extends StatelessWidget {
-  const _DayColumn({required this.day, required this.entries, required this.isToday, required this.now, required this.y, required this.hourHeight, required this.hours});
+/// Entries that overlap share the column side by side.
+List<({_Block block, int lane, int lanes})> _lanes(List<_Block> blocks) {
+  final out = <({_Block block, int lane, int lanes})>[];
+  var cluster = <(_Block, int)>[];
+  var ends = <DateTime>[];
+  void close() {
+    out.addAll([for (final (b, lane) in cluster) (block: b, lane: lane, lanes: ends.length)]);
+    cluster = [];
+    ends = [];
+  }
 
-  final DateTime day;
-  final List<_Block> entries;
-  final bool isToday;
-  final DateTime now;
-  final double Function(DateTime) y;
-  final double hourHeight;
-  final int hours;
+  for (final b in [...blocks]..sort((a, b) => a.start.compareTo(b.start))) {
+    if (ends.every((e) => !b.start.isBefore(e))) close();
+    var lane = ends.indexWhere((e) => !b.start.isBefore(e));
+    if (lane < 0) {
+      lane = ends.length;
+      ends.add(b.end);
+    } else {
+      ends[lane] = b.end;
+    }
+    cluster.add((b, lane));
+  }
+  close();
+  return out;
+}
+
+/// The title over as many lines as the block has, whole words only, and the room below when there is a line left for it.
+class _BlockView extends StatelessWidget {
+  const _BlockView({required this.block, required this.done});
+
+  final _Block block;
+  final bool done;
+
+  static const double _line = 13;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final tokens = context.tokens;
-    final typography = context.theme.typography;
-
-    // Lanes: overlapping entries share the column side by side.
-    final sorted = [...entries]..sort((a, b) => a.start.compareTo(b.start));
-    DateTime endOf(_Block a) => a.end;
-    final lane = <_Block, int>{};
-    final lanesInCluster = <_Block, int>{};
-    var cluster = <_Block>[];
-    var laneEnds = <DateTime>[];
-    DateTime? clusterEnd;
-    void closeCluster() {
-      for (final a in cluster) {
-        lanesInCluster[a] = laneEnds.length;
-      }
-      cluster = [];
-      laneEnds = [];
-      clusterEnd = null;
-    }
-
-    for (final a in sorted) {
-      final s = a.start;
-      if (clusterEnd != null && !s.isBefore(clusterEnd!)) closeCluster();
-      var l = laneEnds.indexWhere((e) => !s.isBefore(e));
-      if (l < 0) {
-        l = laneEnds.length;
-        laneEnds.add(endOf(a));
-      } else {
-        laneEnds[l] = endOf(a);
-      }
-      lane[a] = l;
-      cluster.add(a);
-      if (clusterEnd == null || endOf(a).isAfter(clusterEnd!)) clusterEnd = endOf(a);
-    }
-    closeCluster();
-
-    return LayoutBuilder(
-      builder: (context, c) {
-        final w = c.maxWidth;
-        return Container(
-          color: isToday ? tokens.ink.withValues(alpha: 0.05) : null,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (var h = 0; h < hours; h++) Positioned(top: h * hourHeight, left: 0, right: 0, child: Container(height: 1, color: colors.border)),
-              for (final a in sorted)
-                Builder(builder: (context) {
-                  final color = a.color;
-                  final n = lanesInCluster[a] ?? 1;
-                  final laneW = (w - 4) / n;
-                  final top = y(a.start);
-                  final height = (y(endOf(a)) - top - 2).clamp(12.0, double.infinity);
-                  final done = isToday && !endOf(a).isAfter(now);
-                  return Positioned(
-                    top: top,
-                    left: 2 + laneW * lane[a]!,
-                    width: laneW - (n > 1 ? 1 : 0),
-                    height: height,
-                    child: FTappable(
-                      onPress: a.onTap,
-                      child: Opacity(
-                      opacity: done ? 0.5 : 1,
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(4, 3, 2, 3),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border(left: BorderSide(color: color, width: 2)),
-                        ),
-                        // A short block shows what fits and cuts the rest off quietly.
-                        child: SingleChildScrollView(
-                          physics: const NeverScrollableScrollPhysics(),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.xs.copyWith(fontSize: 10, fontWeight: FontWeight.w600, height: 1.2)),
-                              if (a.place?.isNotEmpty == true) Text(a.place!, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.xs.copyWith(fontSize: 10, color: colors.mutedForeground, height: 1.2)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    ),
-                  );
-                }),
-              if (isToday && y(now) >= 0 && y(now) <= hours * hourHeight)
-                Positioned(
-                  top: y(now) - 1,
-                  left: 0,
-                  right: 0,
-                  child: SizedBox(
-                    height: 2,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(child: ColoredBox(color: tokens.ink)),
-                        Positioned(left: -3, top: -3, child: Container(width: 8, height: 8, decoration: BoxDecoration(color: tokens.ink, shape: BoxShape.circle))),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+    final color = block.color;
+    final style = context.theme.typography.body.xs3.copyWith(fontSize: 10.5, height: _line / 10.5, letterSpacing: -0.15, fontWeight: FontWeight.w500);
+    final place = block.place?.trim() ?? '';
+    return FTappable(
+      onPress: block.onTap,
+      child: Opacity(
+        opacity: done ? 0.5 : 1,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(5, 3, 3, 2),
+          decoration: BoxDecoration(color: color == null ? colors.muted : Color.alphaBlend(color.withValues(alpha: 0.22), context.tokens.card), borderRadius: BorderRadius.circular(7)),
+          child: LayoutBuilder(builder: (context, box) {
+            final lines = math.max(1, (box.maxHeight / _line).floor());
+            final scaler = MediaQuery.textScalerOf(context);
+            final titleLines = math.max(1, lines - (place.isEmpty || lines < 2 ? 0 : 1));
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(fitWords(block.title, style, box.maxWidth), maxLines: (titleLines / scaler.scale(1)).floor().clamp(1, 4), overflow: TextOverflow.ellipsis, style: style),
+                if (place.isNotEmpty && lines > 1) Text(place, maxLines: 1, overflow: TextOverflow.ellipsis, style: style.copyWith(fontWeight: FontWeight.w400, color: colors.mutedForeground)),
+              ],
+            );
+          }),
+        ),
+      ),
     );
   }
+}
+
+/// [text] with every word that is wider than [width] cut to fit, as Flutter would break it anywhere otherwise.
+String fitWords(String text, TextStyle style, double width) {
+  double measure(String s) {
+    final painter = TextPainter(text: TextSpan(text: s, style: style), textDirection: TextDirection.ltr, maxLines: 1)..layout();
+    final w = painter.width;
+    painter.dispose();
+    return w;
+  }
+
+  return text.trim().split(RegExp(r'\s+')).map((word) {
+    if (measure(word) <= width) return word;
+    var end = word.length - 1;
+    while (end > 1 && measure('${word.substring(0, end)}…') > width) {
+      end--;
+    }
+    return '${word.substring(0, end)}…';
+  }).join(' ');
 }

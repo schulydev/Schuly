@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,7 +46,7 @@ Widget _app() {
       ...FLocalizations.localizationsDelegates,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
-    builder: (context, child) => FTheme(data: FThemes.zinc.light, child: FToaster(child: child!)),
+    builder: (context, child) => FTheme(data: FTheme.neutral.light.touch, child: FToaster(child: child!)),
     home: const RootScreen(),
   );
 }

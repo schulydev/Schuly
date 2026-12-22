@@ -95,12 +95,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
     final typography = context.theme.typography;
     final t = AppLocalizations.of(context)!;
     return FScaffold(
-      header: FHeader.nested(
-        title: Text(t.authAddTitle),
-        prefixes: [
-          FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
-        ],
-      ),
+      header: PageBar(title: t.authAddTitle, onBack: () => Navigator.of(context).pop()),
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom),
@@ -114,7 +109,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
                 children: [
                   FButton(
                     onPress: _busy ? null : _scan,
-                    prefix: const Icon(FIcons.scanQrCode),
+                    prefix: const Icon(FLucideIcons.scanQrCode),
                     child: Text(t.authScanQr),
                   ),
                   Row(
@@ -124,7 +119,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
                           t.authOrManual,
-                          style: typography.sm.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: colors.mutedForeground,
                           ),
                         ),
@@ -153,7 +148,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
                     autocorrect: false,
                   ),
                   FButton(
-                    style: FButtonStyle.outline(),
+                    variant: .outline,
                     onPress: _busy ? null : _saveManual,
                     child: Text(_busy ? t.saving : t.save),
                   ),

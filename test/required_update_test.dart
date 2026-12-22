@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:schuly/l10n/app_localizations.dart';
@@ -113,7 +113,7 @@ void main() {
       locale: const Locale('de'),
       localizationsDelegates: const [...AppLocalizations.localizationsDelegates, ...FLocalizations.localizationsDelegates],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: FTheme(data: FThemes.zinc.light, child: RequiredUpdateGate(service: svc, child: const Text('the app'))),
+      home: FTheme(data: FTheme.neutral.light.touch, child: RequiredUpdateGate(service: svc, child: const Text('the app'))),
     ));
     expect(find.text('the app'), findsOneWidget);
 

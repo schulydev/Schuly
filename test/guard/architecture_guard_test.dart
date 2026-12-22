@@ -57,7 +57,7 @@ void main() {
     };
 
     final materialImport = RegExp(
-      r'''import\s+['"]package:flutter/material\.dart['"]''',
+      r'''import\s+['"]package:(?:flutter/material|material_ui/material_ui)\.dart['"]''',
     );
 
     test('no new file imports Material', () {
