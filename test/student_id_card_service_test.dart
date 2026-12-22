@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schuly/domain/my_school.dart';
+import 'package:schuly/services/active_account_service.dart';
 import 'package:schuly/services/backbone/remote_target.dart';
 import 'package:schuly/services/private_account_store.dart';
 import 'package:schuly/services/secure_store.dart';
@@ -97,6 +98,25 @@ void main() {
 
       await expectLater(service.fetch(_account), throwsA(isA<StudentIdCardException>()));
       expect(cache.cards, isEmpty);
+    });
+
+    test('opened before the schools are loaded, it waits for them instead of calling the card not offered', () async {
+      final service = StudentIdCardService.withDeps(get: (_) async => null, cache: MemoryCardCache());
+      final accounts = ActiveAccountService.forTest();
+      const school = MySchool(id: 's1', name: 'BBB', provider: 'schulware', pluginBasePath: '/api/plugins/schulware', pluginAccountId: 'acc-1');
+
+      final pending = service.resolveTarget(accounts: accounts);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      accounts.setSchoolsForTest(const [school], activeId: 's1');
+
+      expect((await pending)!.idCardPath, '/api/plugins/schulware/accounts/acc-1/student-id-card');
+    });
+
+    test('a school list that never comes is given up on after the timeout', () async {
+      final accounts = ActiveAccountService.forTest();
+      final started = DateTime.now();
+      await accounts.settled(timeout: const Duration(milliseconds: 60));
+      expect(DateTime.now().difference(started).inMilliseconds, greaterThanOrEqualTo(50));
     });
 
     test('targets: the active school account, or the private account at its catalog path', () async {

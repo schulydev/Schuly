@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:schuly_api/schuly_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +24,7 @@ class ActiveAccountService extends ChangeNotifier {
   List<MySchool> _schools = const [];
   String? _activeId;
   bool _loading = false;
+  bool _refreshed = false;
   Object? _error;
 
   List<MySchool> get schools => _schools;
@@ -35,6 +37,7 @@ class ActiveAccountService extends ChangeNotifier {
   void setSchoolsForTest(List<MySchool> schools, {String? activeId}) {
     _schools = schools;
     _activeId = activeId;
+    _refreshed = true;
     notifyListeners();
   }
 
@@ -99,7 +102,28 @@ class ActiveAccountService extends ChangeNotifier {
       _error = e;
     } finally {
       _loading = false;
+      _refreshed = true;
       notifyListeners();
+    }
+  }
+
+  /// Completes once the schools, and the plugin account of each, have been asked for at least once and nothing is loading, or after
+  /// [timeout]. For what opens before the dashboard has loaded them (a widget tap on a cold start): without the active school's plugin
+  /// account there is no way to tell a school that offers the card from one that does not.
+  Future<void> settled({Duration timeout = const Duration(seconds: 12)}) async {
+    if (_refreshed && !_loading) return;
+    final done = Completer<void>();
+    void check() {
+      if (_refreshed && !_loading && !done.isCompleted) done.complete();
+    }
+
+    addListener(check);
+    try {
+      await done.future.timeout(timeout);
+    } on TimeoutException {
+      // Whatever is known by now is what there is.
+    } finally {
+      removeListener(check);
     }
   }
 
