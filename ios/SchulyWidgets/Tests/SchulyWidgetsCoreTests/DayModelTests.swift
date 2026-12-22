@@ -232,3 +232,13 @@ final class DayModelTests: XCTestCase {
         XCTAssertEqual(DeepLink.studentId.absoluteString, "schulywidget://open/studentId")
     }
 }
+
+final class TestNameTests: XCTestCase {
+    func testEmptyTestNameIsNilAndHolidayTitleFallsBack() {
+        let s = Snapshot.parse(#"{"v":1,"state":"ready","agenda":[{"id":"a","type":"test","title":"Mathe","testName":"","start":1000},{"id":"b","type":"holiday","title":"","start":1000,"end":900000000}]}"#)
+        XCTAssertNil(s.agenda.first { $0.id == "a" }?.testName)
+        let m = DayModel.make(snapshot: s, now: Date(timeIntervalSince1970: 10000), calendar: calendar())
+        XCTAssertEqual(m.mode, .holiday)
+        XCTAssertNil(m.holidayTitle)
+    }
+}

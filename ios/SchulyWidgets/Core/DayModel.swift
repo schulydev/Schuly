@@ -157,3 +157,11 @@ public struct DayModel: Equatable {
         return items.sorted { a, b in a.0 != b.0 ? a.0 < b.0 : a.1 < b.1 }.map { $0.2 }
     }
 }
+
+extension DayModel {
+    /// The holiday's own title, or nil when it is empty (callers fall back to the "holidays" string).
+    public var holidayTitle: String? {
+        guard let t = holiday?.title, !t.isEmpty else { return nil }
+        return t
+    }
+}

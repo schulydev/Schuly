@@ -85,10 +85,9 @@ struct GradesView: View {
 
     private func large(_ c: Ctx, _ g: GradesModel, _ t: Theme, rows: Int) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .bottom, spacing: 16) {
                 average(c, g, t, size: 34)
-                Spacer()
-                if let label = g.label { Text(label).font(geist(12, .medium)).foregroundColor(t.secondary).lineLimit(1) }
+                Sparkline(points: g.sparkline, color: t.accent, baseline: t.hairline).frame(height: 30)
             }
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(g.rows.prefix(rows).enumerated()), id: \.offset) { _, r in
@@ -98,7 +97,7 @@ struct GradesView: View {
                             Spacer()
                             if let v = r.grade { Text(GradeMath.format(v)).font(geist(12, .semibold)).foregroundColor(r.tone.map { t.tone($0) } ?? t.secondary) }
                         }
-                        GradeLine(row: r, scale: g.scale, theme: t).frame(height: 18)
+                        GradeLine(row: r, scale: g.scale, theme: t).frame(height: 26)
                     }
                 }
             }
@@ -165,17 +164,17 @@ struct GradeLine: View {
             four.addLine(to: CGPoint(x: x(scale.fourPosition), y: size.height))
             ctx.stroke(four, with: .color(theme.secondary.opacity(0.7)), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
 
+            if let tick = row.tickPosition {
+                let bar = CGRect(x: x(tick) - 1.5, y: midY - 12, width: 3, height: 24)
+                ctx.fill(Path(roundedRect: bar, cornerRadius: 1.5), with: .color(theme.text))
+            }
+
             for d in row.dots {
                 let r = CGFloat(d.radius) * 0.9
                 let rect = CGRect(x: x(d.position) - r, y: midY - r, width: 2 * r, height: 2 * r)
                 ctx.fill(Path(ellipseIn: rect), with: .color(theme.tone(d.tone).opacity(0.85)))
             }
 
-            if let tick = row.tickPosition {
-                let tx = x(tick)
-                let bar = CGRect(x: tx - 1.25, y: 1, width: 2.5, height: size.height - 2)
-                ctx.fill(Path(roundedRect: bar, cornerRadius: 1.25), with: .color(theme.accent))
-            }
         }
     }
 }

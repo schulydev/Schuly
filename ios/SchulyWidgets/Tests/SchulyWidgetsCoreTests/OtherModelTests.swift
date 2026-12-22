@@ -241,7 +241,10 @@ final class SnapshotTests: XCTestCase {
         let cal = calendar()
         let running = DayModel.make(snapshot: s, now: date(2026, 11, 6, 10, 10), calendar: cal)
         XCTAssertEqual(running.mode, .running)
-        XCTAssertEqual(running.focus?.title, "Test Englisch")
+        XCTAssertEqual(running.focus?.title, "Englisch")
+        XCTAssertEqual(running.focus?.testName, "Vokabeltest")
+        XCTAssertEqual(running.focus?.type, .test)
+        XCTAssertNil(s.agenda.first?.testName)
         var attached = false
         for r in running.rows { if case .lesson(let l, _) = r, l.id == "t0" { attached = l.type == .test } }
         XCTAssertTrue(attached)
@@ -251,6 +254,7 @@ final class SnapshotTests: XCTestCase {
         let holiday = DayModel.make(snapshot: s, now: date(2026, 11, 24, 10), calendar: cal)
         XCTAssertEqual(holiday.mode, .holiday)
         XCTAssertEqual(holiday.holidayLastDay, date(2026, 11, 27))
+        XCTAssertEqual(holiday.holidayTitle, "Herbstferien")
     }
 
     func testMissingOptionalFieldsAreTolerated() {

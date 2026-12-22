@@ -44,7 +44,7 @@ struct LockLessonView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(m.mode == .running ? c.str.get("now") : c.str.get("next")).font(.system(size: 11, weight: .medium)).widgetAccentable()
                     Text(f.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                    Text([time, roomText(f)].compactMap { $0 }.joined(separator: "  ")).font(.system(size: 12)).lineLimit(1)
+                    Text([time, f.testName ?? roomText(f)].compactMap { $0 }.joined(separator: "  ")).font(.system(size: 12)).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

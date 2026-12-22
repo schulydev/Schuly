@@ -56,14 +56,16 @@ public struct AgendaEntry: Equatable, Decodable {
     public var title: String
     public var place: String?
     public var teacher: String?
+    /// The test's own name when it differs from the lesson title (type test only).
+    public var testName: String?
     public var start: Date
     public var end: Date?
 
-    public init(id: String, type: EntryType, title: String, place: String? = nil, teacher: String? = nil, start: Date, end: Date? = nil) {
-        self.id = id; self.type = type; self.title = title; self.place = place; self.teacher = teacher; self.start = start; self.end = end
+    public init(id: String, type: EntryType, title: String, place: String? = nil, teacher: String? = nil, testName: String? = nil, start: Date, end: Date? = nil) {
+        self.id = id; self.type = type; self.title = title; self.place = place; self.teacher = teacher; self.testName = testName; self.start = start; self.end = end
     }
 
-    enum CodingKeys: String, CodingKey { case id, type, title, place, teacher, start, end }
+    enum CodingKeys: String, CodingKey { case id, type, title, place, teacher, testName, start, end }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -74,6 +76,8 @@ public struct AgendaEntry: Equatable, Decodable {
         title = c.opt(.title) ?? ""
         place = c.opt(.place)
         teacher = c.opt(.teacher)
+        let tn: String? = c.opt(.testName)
+        testName = (tn?.isEmpty ?? true) ? nil : tn
         id = c.opt(.id) ?? "\(type.rawValue)-\(start.timeIntervalSince1970)"
     }
 

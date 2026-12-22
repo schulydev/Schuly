@@ -56,7 +56,7 @@ struct TodayView: View {
 
     private func stateTitle(_ c: Ctx, _ m: DayModel) -> String {
         switch m.mode {
-        case .holiday: return c.str.get("holidays")
+        case .holiday: return m.holidayTitle ?? c.str.get("holidays")
         case .done: return c.str.get("done")
         default: return c.str.get("noLessons")
         }
@@ -72,11 +72,14 @@ struct TodayView: View {
     @ViewBuilder
     private func focus(_ c: Ctx, _ m: DayModel, _ t: Theme, title: CGFloat, showBar: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(heading(c, m)).font(geist(12, .medium)).foregroundColor(t.secondary)
-            Spacer(minLength: 2)
+            if m.focus != nil || m.mode == .holiday {
+                Text(heading(c, m)).font(geist(12, .medium)).foregroundColor(t.secondary)
+                Spacer(minLength: 2)
+            }
             if let f = m.focus {
                 if f.type == .test { TypeTag(type: .test, str: c.str, theme: t) }
                 Text(f.title).tight(title).foregroundColor(t.text).lineLimit(2).minimumScaleFactor(0.7)
+                if let n = f.testName { Text(n).font(geist(12, .medium)).foregroundColor(t.test).lineLimit(1) }
                 HStack(spacing: 8) {
                     Text(timeText(c, m, f)).font(geist(13, .medium)).foregroundColor(t.text)
                     if let r = roomText(f) { Text(r).font(geist(13)).foregroundColor(t.secondary) }
@@ -84,12 +87,14 @@ struct TodayView: View {
                 if m.mode == .running && showBar {
                     ProgressBar(value: m.progress, track: t.muted, fill: t.accent).padding(.top, 6)
                 }
-            } else {
+            } else if m.mode == .holiday {
                 Text(stateTitle(c, m)).tight(title).foregroundColor(t.text).lineLimit(2).minimumScaleFactor(0.7)
                 if let line = holidayLine(c, m) { Text(line).font(geist(13)).foregroundColor(t.secondary) }
+            } else {
+                Text(stateTitle(c, m)).font(geist(15, .semibold)).foregroundColor(t.text).lineLimit(1).minimumScaleFactor(0.8)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: m.focus == nil && m.mode != .holiday ? .topLeading : .leading)
     }
 
     // MARK: families
@@ -111,6 +116,7 @@ struct TodayView: View {
                     ForEach(Array(m.following.prefix(3)), id: \.id) { e in
                         VStack(alignment: .leading, spacing: 1) {
                             Text(e.title).font(geist(14, .semibold)).foregroundColor(e.type == .test ? t.test : t.text).lineLimit(1)
+                            if let n = e.testName { Text(n).font(geist(11, .medium)).foregroundColor(t.test).lineLimit(1) }
                             HStack(spacing: 6) {
                                 Text(c.fmt.time(e.start)).font(geist(12, .medium)).foregroundColor(t.secondary)
                                 if let r = roomText(e) { Text(r).font(geist(12)).foregroundColor(t.secondary) }
@@ -157,7 +163,7 @@ struct TodayView: View {
         let rows = visible(m.rows, limit: limit)
         if rows.isEmpty {
             VStack(alignment: .leading, spacing: 3) {
-                Text(stateTitle(c, m)).font(geist(15, .semibold)).foregroundColor(t.text)
+                Text(stateTitle(c, m)).font(geist(15, .semibold)).foregroundColor(t.text).lineLimit(1)
                 if let line = holidayLine(c, m) { Text(line).font(geist(13)).foregroundColor(t.secondary) }
             }
         } else {
@@ -193,7 +199,8 @@ struct TodayView: View {
                             .foregroundColor(state == .past ? t.secondary : (e.type == .test ? t.test : t.text)).lineLimit(1)
                         if e.type == .test { TypeTag(type: .test, str: c.str, theme: t) }
                     }
-                    if let r = roomText(e) { Text(r).font(geist(11)).foregroundColor(t.secondary).lineLimit(1) }
+                    if let n = e.testName { Text(n).font(geist(11, .medium)).foregroundColor(t.test).lineLimit(1) }
+                    else if let r = roomText(e) { Text(r).font(geist(11)).foregroundColor(t.secondary).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
             }
