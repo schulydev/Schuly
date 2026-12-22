@@ -57,6 +57,21 @@ void main() {
     expect(today['start'], DateTime(2026, 11, 6, 8, 15).toUtc().millisecondsSinceEpoch);
   });
 
+  test('a test inside a lesson becomes that lesson as a test, named only when its name says more', () {
+    final now = DateTime(2026, 11, 6, 10, 30);
+    final map = widgetAgenda([
+      _entry('maths', AgendaEntryType.lesson, DateTime(2026, 11, 6, 8, 15), DateTime(2026, 11, 6, 9), title: 'Mathematik'),
+      _entry('t1', AgendaEntryType.test, DateTime(2026, 11, 6, 8, 15), DateTime(2026, 11, 6, 9), title: 'Mathematik Prüfung Funktionen'),
+      _entry('eng', AgendaEntryType.lesson, DateTime(2026, 11, 6, 10, 10), DateTime(2026, 11, 6, 11, 45), title: 'Englisch'),
+      _entry('t2', AgendaEntryType.test, DateTime(2026, 11, 6, 10, 10), DateTime(2026, 11, 6, 11, 45), title: 'Vocabulary Unit 5'),
+      _entry('alone', AgendaEntryType.test, DateTime(2026, 11, 6, 13), DateTime(2026, 11, 6, 14), title: 'Test Mietrecht'),
+    ], now);
+    expect([for (final e in map) e['id']], ['maths', 'eng', 'alone']);
+    expect([for (final e in map) e['type']], ['test', 'test', 'test']);
+    expect([for (final e in map) e['title']], ['Mathematik', 'Englisch', 'Test Mietrecht']);
+    expect([for (final e in map) e['testName']], [null, 'Vocabulary Unit 5', null]);
+  });
+
   test('only graded dots are listed', () {
     final exam = ExamDto((b) => b
       ..id = 'e'

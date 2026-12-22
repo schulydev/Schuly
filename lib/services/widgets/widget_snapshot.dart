@@ -84,25 +84,32 @@ String _type(AgendaEntryType t) => switch (t) {
 double _round(double v) => (v * 100).round() / 100;
 
 /// The entries a widget can need: from the start of yesterday to [kWidgetAgendaDaysAhead] days ahead, as plain maps with epoch milliseconds.
+/// A test that overlaps a lesson is part of that lesson, as in the app: it is one "test" entry with the lesson's title and times, and
+/// [testName] holds the test's own name when that says more than the lesson's.
 List<Map<String, Object?>> widgetAgenda(Iterable<AgendaEntryDto> agenda, DateTime now) {
   final from = DateTime(now.year, now.month, now.day - 1);
   final to = DateTime(now.year, now.month, now.day + kWidgetAgendaDaysAhead + 1);
-  final entries = [
+  final window = [
     for (final a in agenda)
       if (a.date.toLocal().isBefore(to) && (a.endDate ?? a.date).toLocal().isAfter(from)) a,
-  ]..sort((a, b) => a.date.compareTo(b.date));
-  return [
-    for (final a in entries)
-      {
+  ];
+  Map<String, Object?> entry(AgendaEntryDto a, {String? type, String? title, String? testName}) => {
         'id': a.id ?? '${a.entryType.name}-${_ms(a.date)}',
-        'type': _type(a.entryType),
-        'title': a.title,
+        'type': type ?? _type(a.entryType),
+        'title': title ?? a.title,
+        'testName': testName,
         'place': (a.place?.trim().isEmpty ?? true) ? null : a.place!.trim(),
         'teacher': a.entryType == AgendaEntryType.lesson && (a.description?.trim().isNotEmpty ?? false) ? stripShortCode(a.description!.trim()) : null,
         'start': _ms(a.date),
         'end': a.endDate == null ? null : _ms(a.endDate!),
-      },
+      };
+  final out = <Map<String, Object?>>[
+    for (final item in foldTests(window.where((a) => a.entryType != AgendaEntryType.holiday)))
+      entry(item.entry, type: item.isTest ? 'test' : null, testName: item.test == null ? null : item.testName),
+    for (final a in window)
+      if (a.entryType == AgendaEntryType.holiday) entry(a),
   ];
+  return out..sort((a, b) => (a['start'] as int).compareTo(b['start'] as int));
 }
 
 /// The snapshot the widgets read, as the map that is saved as JSON. Pure: [WidgetSnapshotInput.now] is the only clock.
