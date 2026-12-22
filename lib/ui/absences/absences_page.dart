@@ -19,6 +19,7 @@ import '../core/ui/motion.dart';
 import '../core/ui/pair_field.dart';
 import '../core/ui/sheet.dart';
 import '../grades/grade_data.dart';
+import '../dashboard/tab_requests.dart';
 import 'absence_detail_sheet.dart';
 import 'report_absence_sheet.dart';
 
@@ -49,6 +50,17 @@ class _AbsencesPageState extends State<AbsencesPage> {
     _reports.addListener(_onDataChanged);
     // This page is const in the dashboard, so its parent rebuilding does not reach it.
     SchoolDataService.instance.addListener(_onDataChanged);
+    TabRequests.reportAbsence.addListener(_onReportRequested);
+    // Built after the request was made (a cold start from a widget): act on it once the page is up.
+    if (TabRequests.reportAbsence.value) WidgetsBinding.instance.addPostFrameCallback((_) => _onReportRequested());
+  }
+
+  /// The report shortcut of a home screen widget: loads where reports go first, so the form is the right one.
+  Future<void> _onReportRequested() async {
+    if (!TabRequests.reportAbsence.value) return;
+    TabRequests.reportAbsence.value = false;
+    await _reports.load();
+    if (mounted) await _openReport(context);
   }
 
   @override
@@ -57,6 +69,7 @@ class _AbsencesPageState extends State<AbsencesPage> {
     SchoolDataService.instance.removeListener(_onDataChanged);
     _pages.dispose();
     _position.dispose();
+    TabRequests.reportAbsence.removeListener(_onReportRequested);
     super.dispose();
   }
 

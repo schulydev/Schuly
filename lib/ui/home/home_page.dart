@@ -23,7 +23,7 @@ import '../timetable/day_schedule.dart';
 import '../timetable/day_timeline.dart';
 
 /// The newest graded exams, at most [kHomeMaxItems].
-List<ExamDto> latestGradedExams(SchoolDataService svc) {
+List<ExamDto> latestGradedExams(SchoolDataService svc, {int limit = kHomeMaxItems}) {
   final mine = svc.myGradesByExam;
   final graded = svc.exams.where((e) => isGradedScore(mine[e.id]?.score)).toList()
     ..sort((a, b) {
@@ -32,11 +32,11 @@ List<ExamDto> latestGradedExams(SchoolDataService svc) {
       if (db == null) return -1;
       return db.compareTo(da);
     });
-  return graded.take(kHomeMaxItems).toList();
+  return graded.take(limit).toList();
 }
 
 /// What comes after today: tests and events from tomorrow on, and holidays not yet over, at most [kHomeMaxItems].
-List<AgendaEntryDto> comingUp(Iterable<AgendaEntryDto> agenda, DateTime now) {
+List<AgendaEntryDto> comingUp(Iterable<AgendaEntryDto> agenda, DateTime now, {int limit = kHomeMaxItems}) {
   final today = DateTime(now.year, now.month, now.day);
   final out = agenda.where((a) {
     final start = dayOf(a.date);
@@ -47,7 +47,7 @@ List<AgendaEntryDto> comingUp(Iterable<AgendaEntryDto> agenda, DateTime now) {
     };
   }).toList()
     ..sort((a, b) => a.date.compareTo(b.date));
-  return out.take(kHomeMaxItems).toList();
+  return out.take(limit).toList();
 }
 
 /// The day Home shows: today while lessons are left, and after the last one the next day with any, up to a week ahead.

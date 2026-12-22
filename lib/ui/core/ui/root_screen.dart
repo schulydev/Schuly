@@ -16,6 +16,7 @@ import '../../../services/push_service.dart';
 import '../../../services/school_data_service.dart';
 import '../../../services/secure_store.dart';
 import '../../../services/toast_service.dart';
+import '../../../services/widgets/widget_service.dart';
 import '../../auth/sign_in_screen.dart';
 import '../../linking/add_account_flow.dart';
 import 'kit.dart';
@@ -48,6 +49,7 @@ Future<void> signOutAndClear({AppMode? switchTo}) async {
   }
   SchoolDataService.instance.clear();
   await SchoolDataService.instance.clearCache();
+  await WidgetService.instance.clear();
 }
 
 /// Signs out of the current mode and continues in the other one. The settings screen confirms first.

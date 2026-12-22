@@ -14,6 +14,8 @@ import 'services/theme_service.dart';
 import 'services/toast_service.dart';
 import 'services/update/required_update_service.dart';
 import 'services/update/update_service.dart';
+import 'services/widgets/widget_links.dart';
+import 'services/widgets/widget_service.dart';
 import 'ui/core/theme/schuly_theme.dart';
 import 'ui/core/ui/root_screen.dart';
 import 'ui/update/required_update_screen.dart';
@@ -31,6 +33,7 @@ Future<void> main() async {
   await _startupStep('theme', ThemeService.instance.load);
   await _startupStep('cached school data', SchoolDataService.instance.loadCached);
   await _startupStep('updates', UpdateService.instance.load);
+  await _startupStep('widget links', WidgetLinks.instance.start);
   UpdateService.instance.presenter = presentUpdate;
   runApp(const SchulyApp());
   // Update check runs after the first frame so it never delays startup or races the navigator.
@@ -39,6 +42,7 @@ Future<void> main() async {
   );
   // Asks the server whether this version is still supported; offline it lets the app in.
   RequiredUpdateService.instance.start();
+  unawaited(WidgetService.instance.start());
   // Firebase touches disk and the network, so it starts after the first frame
   // and never delays startup.
   unawaited(startPush());

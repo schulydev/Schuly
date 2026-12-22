@@ -15,6 +15,9 @@ import '../account/account_page.dart';
 import '../grades/grades_page.dart';
 import '../home/home_page.dart';
 import '../timetable/timetable_page.dart';
+import '../../services/widgets/widget_links.dart';
+import '../account/student_id_page.dart';
+import '../authenticator/authenticator_vault_screen.dart';
 import 'tab_requests.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/reported_absences.dart';
@@ -49,6 +52,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     ActiveAccountService.instance.addListener(_onActiveChanged);
     TabRequests.pending.addListener(_onTabRequested);
     _onTabRequested();
+    WidgetLinks.instance.pending.addListener(_onWidgetLink);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onWidgetLink());
     ProfileRefreshRequests.pending.addListener(_onProfileRequested);
     ReportedAbsences.instance.start();
     WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
@@ -59,6 +64,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     WidgetsBinding.instance.removeObserver(this);
     ActiveAccountService.instance.removeListener(_onActiveChanged);
     TabRequests.pending.removeListener(_onTabRequested);
+    WidgetLinks.instance.pending.removeListener(_onWidgetLink);
     ProfileRefreshRequests.pending.removeListener(_onProfileRequested);
     super.dispose();
   }
@@ -105,6 +111,38 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     final index = DashboardTab.values.indexOf(tab);
     if (mounted && index != _index) setState(() => _index = index);
     TabRequests.clear();
+  }
+
+  /// A tap on a home screen widget. Only a mounted dashboard (signed in) acts on it, so a tap from a signed-out app waits.
+  void _onWidgetLink() {
+    if (!mounted) return;
+    final link = WidgetLinks.instance.take();
+    if (link == null) return;
+    final navigator = Navigator.of(context);
+    navigator.popUntil((r) => r.isFirst);
+    void tab(DashboardTab t) => setState(() => _index = DashboardTab.values.indexOf(t));
+    switch (link.target) {
+      case WidgetTarget.home:
+        tab(DashboardTab.home);
+      case WidgetTarget.timetable:
+        tab(DashboardTab.timetable);
+        if (link.day != null) TabRequests.day.value = link.day;
+      case WidgetTarget.grades:
+        tab(DashboardTab.grades);
+      case WidgetTarget.absences:
+        tab(DashboardTab.absences);
+      case WidgetTarget.account:
+        tab(DashboardTab.account);
+      case WidgetTarget.reportAbsence:
+        tab(DashboardTab.absences);
+        TabRequests.reportAbsence.value = true;
+      case WidgetTarget.authenticator:
+        navigator.push(SchulyRoute<void>(builder: (_) => const AuthenticatorVaultScreen()));
+      case WidgetTarget.studentId:
+        final me = SchoolDataService.instance.me;
+        final active = ActiveAccountService.instance.active;
+        unawaited(openStudentId(context, me == null ? null : StudentId.fromProfile(me, schoolName: active?.fullName ?? me.schoolName, photoUrl: _pictureUrl)));
+    }
   }
 
   String? _lastSchoolId;

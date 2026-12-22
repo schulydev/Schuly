@@ -652,5 +652,41 @@
   "dataEntryFallback": "Eintrag",
   "dataSchoolFallback": "Schule",
   "updateInstallerFailed": "Das Installationsprogramm konnte nicht geöffnet werden. Du kannst das Update stattdessen von der Release-Seite herunterladen.",
-  "calendarFallbackName": "Kalender"
+  "calendarFallbackName": "Kalender",
+  "widgetNext": "Nächste",
+  "widgetTomorrow": "Morgen",
+  "widgetNextSchoolDay": "Nächster Schultag",
+  "widgetNoLessons": "Kein Unterricht",
+  "widgetHolidays": "Ferien",
+  "widgetHolidayUntil": "bis {date}",
+  "@widgetHolidayUntil": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "widgetOpenSchuly": "Schuly öffnen",
+  "widgetMinLeft": "noch {n} Min.",
+  "@widgetMinLeft": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetInMin": "in {n} Min.",
+  "@widgetInMin": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetDone": "Schluss für heute",
+  "widgetNoGrades": "Noch keine Noten",
+  "widgetDaysLeft0": "heute",
+  "widgetDaysLeft1": "morgen",
+  "widgetDaysLeftN": "in {n} Tagen",
+  "@widgetDaysLeftN": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetBreak": "Pause",
+  "widgetNewGrades": "Neue Noten"
 }

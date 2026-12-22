@@ -13,6 +13,7 @@ import '../core/ui/kit.dart';
 import '../core/ui/motion.dart';
 import '../core/ui/now_ticker.dart';
 import '../core/ui/month_calendar.dart';
+import '../dashboard/tab_requests.dart';
 import 'day_strip.dart';
 import 'day_timeline.dart';
 import 'outlook_events.dart';
@@ -50,15 +51,18 @@ class _TimetablePageState extends State<TimetablePage> {
     super.initState();
     SchoolDataService.instance.addListener(_onDataChanged);
     OutlookCalendar.instance.addListener(_onDataChanged);
+    TabRequests.day.addListener(_onDayRequested);
     _autoAnchor();
     _days = _schoolDays();
     _pages = _controller();
+    if (TabRequests.day.value != null) WidgetsBinding.instance.addPostFrameCallback((_) => _onDayRequested());
   }
 
   @override
   void dispose() {
     SchoolDataService.instance.removeListener(_onDataChanged);
     OutlookCalendar.instance.removeListener(_onDataChanged);
+    TabRequests.day.removeListener(_onDayRequested);
     _pages.dispose();
     _strip.dispose();
     super.dispose();
@@ -73,6 +77,18 @@ class _TimetablePageState extends State<TimetablePage> {
         _days = days;
         _replacePages();
       });
+
+  /// A widget asked for a day: show it, whether the pages are built yet or not.
+  void _onDayRequested() {
+    final day = TabRequests.day.value;
+    if (day == null || !mounted) return;
+    TabRequests.day.value = null;
+    setState(() {
+      _userPicked = true;
+      _selected = _days.dayAt(_days.indexOf(day));
+      _replacePages();
+    });
+  }
 
   void _autoAnchor() {
     if (_userPicked || _selected != null) return;

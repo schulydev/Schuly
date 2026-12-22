@@ -1240,5 +1240,41 @@
   "dataEntryFallback": "Entry",
   "dataSchoolFallback": "School",
   "updateInstallerFailed": "Couldn't open the installer. You can download the update from the release page instead.",
-  "calendarFallbackName": "Calendar"
+  "calendarFallbackName": "Calendar",
+  "widgetNext": "Next",
+  "widgetTomorrow": "Tomorrow",
+  "widgetNextSchoolDay": "Next school day",
+  "widgetNoLessons": "No lessons",
+  "widgetHolidays": "Holidays",
+  "widgetHolidayUntil": "until {date}",
+  "@widgetHolidayUntil": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "widgetOpenSchuly": "Open Schuly",
+  "widgetMinLeft": "{n} min left",
+  "@widgetMinLeft": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetInMin": "in {n} min",
+  "@widgetInMin": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetDone": "Done for today",
+  "widgetNoGrades": "No grades yet",
+  "widgetDaysLeft0": "today",
+  "widgetDaysLeft1": "tomorrow",
+  "widgetDaysLeftN": "in {n} days",
+  "@widgetDaysLeftN": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "widgetBreak": "Break",
+  "widgetNewGrades": "New grades"
 }
