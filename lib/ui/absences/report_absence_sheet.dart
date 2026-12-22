@@ -7,6 +7,8 @@ import '../../services/backbone/remote_target.dart';
 import '../../services/toast_service.dart';
 import '../../utils/time_format.dart';
 import '../core/dates.dart';
+import '../core/ui/motion.dart';
+import '../core/ui/pair_field.dart';
 import '../core/ui/sheet.dart';
 
 /// Words a failed report for the student; the school's own message is shown when it rejected the report.
@@ -62,9 +64,6 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
   String? _error;
   List<String>? _reasons;
 
-  /// Bumped when the end date is moved programmatically, so its field picks up the new value.
-  int _toRevision = 0;
-
   @override
   void initState() {
     super.initState();
@@ -88,11 +87,13 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
     super.dispose();
   }
 
+  static String? _clock(FTime? time) => time == null ? null : formatClock(time.hour, time.minute);
+
   AbsenceDraft _draft() => AbsenceDraft(
         dateFrom: _from,
         dateTo: _to,
-        hourFrom: _partial && _start != null ? formatClock(_start!.hour, _start!.minute) : null,
-        hourTo: _partial && _end != null ? formatClock(_end!.hour, _end!.minute) : null,
+        hourFrom: _partial ? _clock(_start) : null,
+        hourTo: _partial ? _clock(_end) : null,
         reason: _reasonChoice == _otherReason ? _reason.text : _reasonChoice,
         customReason: _reasonChoice == _otherReason,
         comment: _comment.text,
@@ -132,8 +133,6 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
     final first = DateTime(today.year - 1);
     final last = DateTime(today.year + 1, 12, 31);
     final format = Dates(context).fieldFormat;
-    Widget chevron(BuildContext _, Object _, Set<Object> _) => Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 14), child: Icon(FLucideIcons.chevronDown, size: 16, color: colors.mutedForeground));
-    Widget pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]);
     return SchulySheet(
       title: t.absenceReportTitle,
       subtitle: t.absenceReportSubtitle,
@@ -144,44 +143,24 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          pair(
-            FDateField.calendar(
-              label: Text(t.absenceFrom),
-              calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(start: first, end: last)),
-              clearable: false,
-              format: (_, d, _) => format.format(d),
-              prefixBuilder: null,
-              suffixBuilder: chevron,
-              selectionControl: FDateSelectionControl.managedSingle(
-                toggleable: false,
-                initial: _from,
-                onChange: (d) {
-                  if (d == null) return;
-                  setState(() {
-                    _from = DateTime(d.year, d.month, d.day);
-                    if (_to.isBefore(_from)) {
-                      _to = _from;
-                      _toRevision++;
-                    }
-                  });
-                },
-              ),
-            ),
-            FDateField.calendar(
-              key: ValueKey(_toRevision),
-              label: Text(t.absenceTo),
-              calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(start: first, end: last)),
-              clearable: false,
-              format: (_, d, _) => format.format(d),
-              prefixBuilder: null,
-              suffixBuilder: chevron,
-              selectionControl: FDateSelectionControl.managedSingle(
-                toggleable: false,
-                initial: _to,
-                onChange: (d) {
-                  if (d != null) setState(() => _to = DateTime(d.year, d.month, d.day));
-                },
-              ),
+          PairField(
+            labels: (t.absenceFrom, t.absenceTo),
+            values: (format.format(_from), format.format(_to)),
+            picker: (context, field, close) => DayPicker(
+              value: field == 0 ? _from : _to,
+              first: field == 0 ? first : _from,
+              last: last,
+              onPick: (d) {
+                setState(() {
+                  if (field == 1) {
+                    _to = d;
+                  } else {
+                    _from = d;
+                    if (_to.isBefore(d)) _to = d;
+                  }
+                });
+                close();
+              },
             ),
           ),
           Row(
@@ -198,23 +177,19 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
               FSwitch(value: !_partial, onChange: _busy ? null : (v) => setState(() => _partial = !v)),
             ],
           ),
-          if (_partial)
-            pair(
-              FTimeField.picker(
-                label: Text(t.absenceTimeStart),
-                hour24: true,
-                prefixBuilder: null,
-                suffixBuilder: chevron,
-                control: FTimeFieldControl.managed(initial: _start, onChange: (v) => setState(() => _start = v)),
-              ),
-              FTimeField.picker(
-                label: Text(t.absenceTimeEnd),
-                hour24: true,
-                prefixBuilder: null,
-                suffixBuilder: chevron,
-                control: FTimeFieldControl.managed(initial: _end, onChange: (v) => setState(() => _end = v)),
+          Unfold(
+            open: _partial,
+            child: PairField(
+              labels: (t.absenceTimeStart, t.absenceTimeEnd),
+              values: (_clock(_start), _clock(_end)),
+              // The wheels always stand on a time, so opening them chooses it.
+              onOpen: (field) => setState(() => field == 0 ? _start ??= const FTime(8) : _end ??= const FTime(12)),
+              picker: (context, field, close) => SizedBox(
+                height: 180,
+                child: FTimePicker(hour24: true, control: .managed(initial: field == 0 ? _start : _end, onChange: (v) => setState(() => field == 0 ? _start = v : _end = v))),
               ),
             ),
+          ),
           FSelect<String>(
             label: Text(t.absenceReasonLabel),
             enabled: _reasons != null,

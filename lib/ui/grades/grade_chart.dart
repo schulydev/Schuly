@@ -42,7 +42,6 @@ class _GradeChartState extends State<GradeChart> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
     final colors = context.theme.colors;
     final tokens = context.tokens;
     final scale = GradeScale.fitting([
@@ -75,37 +74,13 @@ class _GradeChartState extends State<GradeChart> {
                   onExam: widget.onExam,
                 ),
               _Axis(scale: scale),
-              Container(height: 1, color: colors.border),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(_pad, 11, _pad, 12),
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 6,
-                  children: [
-                    _Legend(mark: Container(width: 9, height: 9, decoration: BoxDecoration(color: tokens.good, shape: BoxShape.circle)), label: t.gradesLegendYours),
-                    _Legend(mark: Container(width: 3, height: 13, decoration: BoxDecoration(color: colors.foreground, borderRadius: BorderRadius.circular(2))), label: t.gradesLegendAverage),
-                    // Its rings are on the lines of an unfolded subject.
-                    if (widget.subjects.any((s) => s.rows.any((r) => isGradedScore(r.exam.classAverage))))
-                      _Legend(mark: Container(width: 9, height: 9, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: colors.mutedForeground, width: 1.5))), label: t.gradesLegendClass),
-                  ],
-                ),
-              ),
+              const SizedBox(height: 4),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.mark, required this.label});
-
-  final Widget mark;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, spacing: 7, children: [mark, Text(label, style: context.theme.typography.body.xs2.copyWith(color: context.theme.colors.mutedForeground))]);
 }
 
 /// The whole grades under the rows, 4 in the text colour as it is the one that decides.
@@ -150,8 +125,8 @@ class _PassLine extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Ends above the axis numbers and the legend.
-    final bottom = size.height - 66;
+    // Ends above the axis numbers.
+    final bottom = size.height - 30;
     final x = _pad + scale.at(GradeScale.pass) * (size.width - 2 * _pad);
     final paint = Paint()
       ..color = color
@@ -264,6 +239,13 @@ class SubjectRow extends StatelessWidget {
                     children: [
                       Positioned(left: _pad, right: _pad, top: lineY - 0.75, child: Container(height: 1.5, color: colors.foreground.withValues(alpha: 0.11))),
                       Positioned(left: _pad, width: scale.at(GradeScale.pass) * width, top: lineY - 0.75, child: Container(height: 1.5, color: tokens.bad.withValues(alpha: 0.35))),
+                      // The average stands behind the dots and looks out above and below them.
+                      if (exact != null && graded > 1)
+                        Positioned(
+                          left: middle - 1.5,
+                          top: lineY - 12 * enter,
+                          child: Container(width: 3, height: 24 * enter, decoration: BoxDecoration(color: colors.foreground, borderRadius: BorderRadius.circular(2))),
+                        ),
                       // Report grades without exams still have their place on the line.
                       if (dots.isEmpty && subject.grade != null) _dot(context, middle, lineY, 5.5 * enter, subject.grade!),
                       for (final (i, r) in dots.indexed)
@@ -279,16 +261,6 @@ class SubjectRow extends StatelessWidget {
                             r.score,
                           );
                         }(),
-                      if (exact != null && graded > 1)
-                        Positioned(
-                          left: middle - 2.5,
-                          top: lineY - 9 * enter,
-                          child: Container(
-                            width: 5,
-                            height: 18 * enter,
-                            decoration: BoxDecoration(color: colors.foreground, borderRadius: BorderRadius.circular(3), border: Border.all(color: tokens.card, width: 1)),
-                          ),
-                        ),
                     ],
                   ),
                 ),

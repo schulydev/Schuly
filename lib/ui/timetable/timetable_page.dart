@@ -199,9 +199,9 @@ class _TimetablePageState extends State<TimetablePage> {
                 controller: _pages,
                 onPageChanged: _onPage,
                 itemCount: _view == _View.day ? _days.count : SchoolDays.weeks,
-                itemBuilder: (context, i) => MediaQuery.removePadding(
-                  context: context,
-                  removeTop: true,
+                itemBuilder: (context, i) => MediaQuery(
+                  // Under the day strip only the fade is left of the top.
+                  data: MediaQuery.of(context).copyWith(padding: inset.copyWith(top: 14)),
                   // The header above shows them.
                   child: PageNotices(notices: const [], child: Builder(builder: (context) => _view == _View.day ? _dayPage(context, _days.dayAt(i), now) : _weekPage(context, _days.dayAt(i * _days.perWeek), now))),
                 ),
@@ -223,7 +223,6 @@ class _TimetablePageState extends State<TimetablePage> {
 
   Widget _dayPage(BuildContext context, DateTime day, DateTime now) {
     final t = AppLocalizations.of(context)!;
-    final dates = Dates(context);
     final agenda = SchoolDataService.instance.agenda;
     final entries = agenda.where((a) => a.entryType != AgendaEntryType.holiday && sameDay(dayOf(a.date), day)).toList()..sort((a, b) => a.date.compareTo(b.date));
     final holiday = agenda.where((a) => a.entryType == AgendaEntryType.holiday && !dayOf(a.date).isAfter(day) && !dayOf(a.endDate ?? a.date).isBefore(day)).firstOrNull;
@@ -231,28 +230,19 @@ class _TimetablePageState extends State<TimetablePage> {
     return PageList(
       onRefresh: _refresh,
       children: [
-        SectionHead(dates.dayLong(day), top: 14),
         if (entries.isEmpty) EmptyNote(holiday != null ? holiday.title : t.nothingScheduled) else DayTimeline(entries: entries, now: now, isToday: sameDay(day, _today)),
         ...outlookSection(context, outlook),
       ],
     );
   }
 
-  Widget _weekPage(BuildContext context, DateTime monday, DateTime now) {
-    final agenda = SchoolDataService.instance.agenda;
-    final end = DateTime(monday.year, monday.month, monday.day + 7);
-    return PageList(
-      onRefresh: _refresh,
-      children: [
-        const SizedBox(height: 10),
-        WeekGlance(
+  Widget _weekPage(BuildContext context, DateTime monday, DateTime now) => Padding(
+        padding: EdgeInsets.fromLTRB(kGutter, 10, kGutter, MediaQuery.paddingOf(context).bottom + 6),
+        child: WeekGlance(
           days: [for (var i = 0; i < _days.perWeek; i++) DateTime(monday.year, monday.month, monday.day + i)],
-          entries: agenda.where((a) => !dayOf(a.date).isBefore(monday) && dayOf(a.date).isBefore(end)).toList(),
-          agenda: agenda,
+          agenda: SchoolDataService.instance.agenda,
           now: now,
           outlook: OutlookCalendar.instance.week(monday),
         ),
-      ],
-    );
-  }
+      );
 }

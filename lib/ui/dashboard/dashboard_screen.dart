@@ -239,7 +239,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               children: [
                 Positioned.fill(child: body),
                 Positioned(top: media.padding.top + 8, left: kGutter, width: 210, child: const Align(alignment: Alignment.centerLeft, child: SchoolHeader())),
-                Positioned(bottom: 0, left: 0, right: 0, child: EdgeFade(top: false, height: media.padding.bottom + kNavBar + 34, solid: 0.7)),
                 Positioned(
                   left: 0,
                   right: 0,

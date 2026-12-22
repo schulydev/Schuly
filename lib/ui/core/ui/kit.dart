@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart' show MaterialPageRoute, RefreshIndicator, SelectableText, showLicensePage;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
@@ -74,7 +75,7 @@ class EdgeFade extends StatelessWidget {
 
 /// A round 40 px control for the top bar: an icon, or an icon with a word.
 class BarButton extends StatelessWidget {
-  const BarButton({super.key, this.icon, this.label, this.trailing, this.semanticsLabel, this.filled = false, required this.onPress});
+  const BarButton({super.key, this.icon, this.label, this.trailing, this.semanticsLabel, this.filled = false, this.large = false, required this.onPress});
 
   final IconData? icon;
   final String? label;
@@ -83,23 +84,27 @@ class BarButton extends StatelessWidget {
 
   /// The page's main action, in the accent.
   final bool filled;
+
+  /// 48 px, for a button that floats over a page.
+  final bool large;
   final VoidCallback? onPress;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
+    final size = large ? 48.0 : 40.0;
     final fg = filled ? colors.primaryForeground : (onPress == null ? colors.mutedForeground.withValues(alpha: 0.5) : colors.foreground);
     return FTappable(
       onPress: onPress,
       semanticsLabel: semanticsLabel,
       builder: (context, states, _) => AnimatedContainer(
         duration: Motion.of(context, Motion.fast),
-        height: 40,
-        width: label == null ? 40 : null,
-        padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 14),
+        height: size,
+        width: label == null ? size : null,
+        padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : (large ? 18 : 14)),
         decoration: BoxDecoration(
           color: filled ? colors.primary : (states.contains(FTappableVariant.pressed) ? Color.lerp(colors.muted, colors.foreground, 0.08) : colors.muted),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(size / 2),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -152,7 +157,8 @@ class PageList extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(kGutter, inset.top, kGutter, bottom + inset.bottom),
             children: [...PageNotices.of(context), ...children],
           ),
-          if (inset.top > 0) Positioned(top: 0, left: 0, right: 0, child: EdgeFade(height: inset.top + 14, solid: 0.72)),
+          if (inset.top > 0) Positioned(top: 0, left: 0, right: 0, child: EdgeFade(height: inset.top + 14, solid: (inset.top - 8).clamp(0, 999) / (inset.top + 14))),
+          if (inset.bottom > 0) Positioned(bottom: 0, left: 0, right: 0, child: EdgeFade(top: false, height: inset.bottom + 34, solid: (inset.bottom - 6).clamp(0, 999) / (inset.bottom + 34))),
         ],
       ),
     );
@@ -160,13 +166,13 @@ class PageList extends StatelessWidget {
 }
 
 /// The page's headline in the website's two lines: the title in white, and below it, just as large but dimmed, what the
-/// page is showing. With [onSecond] the second line is a picker and carries a chevron.
+/// page is showing. With [options] the second line opens a menu of them and carries a chevron.
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.title, {super.key, this.second, this.onSecond, this.bottom = 24});
+  const PageTitle(this.title, {super.key, this.second, this.options = const [], this.bottom = 24});
 
   final String title;
   final String? second;
-  final VoidCallback? onSecond;
+  final List<PickOption> options;
   final double bottom;
 
   @override
@@ -182,7 +188,7 @@ class PageTitle extends StatelessWidget {
             child: Row(
               children: [
                 FadeSwap(alignment: Alignment.centerLeft, child: Text(second!, key: ValueKey(second), maxLines: 1, style: style.copyWith(color: dim))),
-                if (onSecond != null) Padding(padding: const EdgeInsets.only(left: 6, top: 3), child: Icon(FLucideIcons.chevronDown, size: 22, color: dim)),
+                if (options.length > 1) Padding(padding: const EdgeInsets.only(left: 6, top: 3), child: Icon(FLucideIcons.chevronDown, size: 22, color: dim)),
               ],
             ),
           );
@@ -193,7 +199,7 @@ class PageTitle extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(title, style: style),
-          if (line != null) onSecond == null ? line : FTappable(onPress: onSecond, child: line),
+          if (line != null) options.length < 2 ? line : PickMenu(options: options, builder: (context, toggle) => FTappable(onPress: toggle, child: line)),
         ],
       ),
     );
@@ -225,19 +231,56 @@ class PageBar extends StatelessWidget {
       );
 }
 
-/// Asks for one of [options] in a sheet; null when it was closed without a choice.
-Future<T?> pickFromSheet<T>(BuildContext context, {required String title, required List<(T, String)> options, required T? value}) => showSchulySheet<T>(
-      context,
-      builder: (ctx) => SchulySheet(
-        title: title,
-        body: FTileGroup(
-          divider: FItemDivider.full,
-          children: [
-            for (final (v, label) in options) FTile(title: Text(label), suffix: v == value ? Icon(FLucideIcons.check, size: 18, color: ctx.tokens.ink) : null, onPress: () => Navigator.of(ctx).pop(v)),
-          ],
-        ),
-      ),
-    );
+/// One choice of a [PickMenu].
+typedef PickOption = ({String label, bool selected, VoidCallback onPick});
+
+/// Opens a menu of [options] right under [child].
+class PickMenu extends StatefulWidget {
+  const PickMenu({super.key, required this.options, required this.builder, this.end = false});
+
+  final List<PickOption> options;
+  final Widget Function(BuildContext context, VoidCallback toggle) builder;
+
+  /// Lines the menu up with the child's right edge instead of its left one.
+  final bool end;
+
+  @override
+  State<PickMenu> createState() => _PickMenuState();
+}
+
+class _PickMenuState extends State<PickMenu> with SingleTickerProviderStateMixin {
+  late final FPopoverController _menu = FPopoverController(vsync: this);
+
+  @override
+  void dispose() {
+    _menu.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FPopoverMenu.tiles(
+        control: FPopoverControl.managed(controller: _menu),
+        menuAnchor: widget.end ? AlignmentDirectional.topEnd : AlignmentDirectional.topStart,
+        childAnchor: widget.end ? AlignmentDirectional.bottomEnd : AlignmentDirectional.bottomStart,
+        spacing: const FPortalSpacing(8),
+        menu: [
+          FTileGroup(
+            children: [
+              for (final o in widget.options)
+                FTile(
+                  title: Text(o.label),
+                  suffix: Icon(FLucideIcons.check, size: 18, color: o.selected ? context.tokens.ink : const Color(0x00000000)),
+                  onPress: () {
+                    _menu.hide();
+                    if (!o.selected) o.onPick();
+                  },
+                ),
+            ],
+          ),
+        ],
+        builder: (context, controller, _) => widget.builder(context, controller.toggle),
+      );
+}
 
 /// A section heading with an optional text link on the right.
 class SectionHead extends StatelessWidget {
@@ -417,7 +460,7 @@ class DateTile extends StatelessWidget {
 
 /// A segmented control whose thumb slides to the chosen segment.
 class Segmented<T> extends StatelessWidget {
-  const Segmented({super.key, required this.segments, required this.value, required this.onChange, this.width});
+  const Segmented({super.key, required this.segments, required this.value, required this.onChange, this.width, this.position});
 
   final List<(T, String)> segments;
   final T value;
@@ -426,12 +469,21 @@ class Segmented<T> extends StatelessWidget {
   /// The control's width; null fills the row.
   final double? width;
 
+  /// Where the pages this control switches stand, in segments, so the thumb moves with the finger.
+  final ValueListenable<double>? position;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
     final index = segments.indexWhere((s) => s.$1 == value).clamp(0, segments.length - 1);
     final dark = colors.brightness == Brightness.dark;
+    Alignment thumbAt(double at) => Alignment(segments.length < 2 ? 0 : at / (segments.length - 1) * 2 - 1, 0);
+    final thumb = FractionallySizedBox(
+      widthFactor: 1 / segments.length,
+      heightFactor: 1,
+      child: DecoratedBox(decoration: BoxDecoration(color: dark ? const Color(0xFF353941) : const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(17))),
+    );
     return Container(
       width: width,
       height: 40,
@@ -440,16 +492,9 @@ class Segmented<T> extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: AnimatedAlign(
-              duration: Motion.of(context, Motion.base),
-              curve: Motion.ease,
-              alignment: Alignment(segments.length < 2 ? 0 : index / (segments.length - 1) * 2 - 1, 0),
-              child: FractionallySizedBox(
-                widthFactor: 1 / segments.length,
-                heightFactor: 1,
-                child: DecoratedBox(decoration: BoxDecoration(color: dark ? const Color(0xFF353941) : const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(17))),
-              ),
-            ),
+            child: position == null
+                ? AnimatedAlign(duration: Motion.of(context, Motion.base), curve: Motion.ease, alignment: thumbAt(index.toDouble()), child: thumb)
+                : ValueListenableBuilder(valueListenable: position!, builder: (context, at, child) => Align(alignment: thumbAt(at), child: child), child: thumb),
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,

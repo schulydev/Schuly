@@ -16,6 +16,7 @@ import '../../services/toast_service.dart';
 import '../core/dates.dart';
 import '../core/ui/kit.dart';
 import '../core/ui/motion.dart';
+import '../core/ui/pair_field.dart';
 import '../core/ui/sheet.dart';
 import '../grades/grade_data.dart';
 import 'absence_detail_sheet.dart';
@@ -31,6 +32,10 @@ class AbsencesPage extends StatefulWidget {
 }
 
 class _AbsencesPageState extends State<AbsencesPage> {
+  final PageController _pages = PageController();
+
+  /// Where the pages stand, for the control above them.
+  final ValueNotifier<double> _position = ValueNotifier(0);
   _Filter _filter = _Filter.all;
   int? _period;
 
@@ -39,6 +44,7 @@ class _AbsencesPageState extends State<AbsencesPage> {
   @override
   void initState() {
     super.initState();
+    _pages.addListener(() => _position.value = _pages.page!);
     _reports.start();
     _reports.addListener(_onDataChanged);
     // This page is const in the dashboard, so its parent rebuilding does not reach it.
@@ -49,6 +55,8 @@ class _AbsencesPageState extends State<AbsencesPage> {
   void dispose() {
     _reports.removeListener(_onDataChanged);
     SchoolDataService.instance.removeListener(_onDataChanged);
+    _pages.dispose();
+    _position.dispose();
     super.dispose();
   }
 
@@ -69,113 +77,133 @@ class _AbsencesPageState extends State<AbsencesPage> {
 
     final periods = periodsFor(all.map((a) => semesterKey(a.from.toLocal())));
     final period = (_period != null && periods.contains(_period)) ? _period! : defaultPeriod(periods);
-    final absences = all.where((a) {
-      if (periods.length > 1 && !inPeriod(period, semesterKey(a.from.toLocal()))) return false;
-      return switch (_filter) {
-        _Filter.all => true,
-        _Filter.absences => a.type != AbsenceType.delay,
-        _Filter.delays => a.type == AbsenceType.delay,
-      };
-    }).toList();
+    final inTerm = all.where((a) => periods.length < 2 || inPeriod(period, semesterKey(a.from.toLocal()))).toList();
+    List<AbsenceDto> only(_Filter filter) => switch (filter) {
+          _Filter.all => inTerm,
+          _Filter.absences => inTerm.where((a) => a.type != AbsenceType.delay).toList(),
+          _Filter.delays => inTerm.where((a) => a.type == AbsenceType.delay).toList(),
+        };
 
     // The row's status in the web's words (the same the drawer shows).
     final webRows = {for (final r in absenceRowsNow()) if (r.absence?.id != null) r.absence!.id!: r};
 
-    final rows = <Widget>[];
-    String? month;
-    var group = <FTile>[];
-    void flush() {
-      if (group.isNotEmpty) rows.add(FTileGroup(divider: FItemDivider.full, children: group));
-      group = [];
-    }
+    List<Widget> rowsOf(List<AbsenceDto> absences) {
+      final rows = <Widget>[];
+      String? month;
+      var group = <FTile>[];
+      void flush() {
+        if (group.isNotEmpty) rows.add(FTileGroup(divider: FItemDivider.full, children: group));
+        group = [];
+      }
 
-    for (final a in absences) {
-      final from = a.from.toLocal();
-      final m = dates.monthYear(from);
-      if (m != month) {
-        flush();
-        month = m;
-        rows.add(Padding(
-          padding: const EdgeInsets.fromLTRB(2, 22, 2, 8),
-          child: Text(m, style: context.theme.typography.body.xs.copyWith(fontWeight: FontWeight.w500, color: context.theme.colors.mutedForeground)),
+      for (final a in absences) {
+        final from = a.from.toLocal();
+        final m = dates.monthYear(from);
+        if (m != month) {
+          flush();
+          month = m;
+          rows.add(Padding(
+            padding: const EdgeInsets.fromLTRB(2, 22, 2, 8),
+            child: Text(m, style: context.theme.typography.body.xs.copyWith(fontWeight: FontWeight.w500, color: context.theme.colors.mutedForeground)),
+          ));
+        }
+        final web = webRows[a.id];
+        final several = !sameDay(from, a.until.toLocal());
+        group.add(FTile(
+          prefix: DateTile(weekday: dates.weekdayShort(from), day: from.day),
+          title: Text(a.reason.trim().isEmpty ? absenceTitle(t, a) : a.reason.trim()),
+          subtitle: Padding(padding: const EdgeInsets.only(top: 2), child: (web == null ? null : absenceStatusLabel(context, web)) ?? absenceStateLabel(context, absenceState(a, reported))),
+          details: several ? Text('– ${dates.weekdayDayMonth(a.until.toLocal())}') : (a.type == AbsenceType.delay ? Text(t.absenceTypeDelay) : null),
+          suffix: chevron(),
+          onPress: () => _openDetail(context, a),
         ));
       }
-      final web = webRows[a.id];
-      final several = !sameDay(from, a.until.toLocal());
-      group.add(FTile(
-        prefix: DateTile(weekday: dates.weekdayShort(from), day: from.day),
-        title: Text(a.reason.trim().isEmpty ? absenceTitle(t, a) : a.reason.trim()),
-        subtitle: Padding(padding: const EdgeInsets.only(top: 2), child: (web == null ? null : absenceStatusLabel(context, web)) ?? absenceStateLabel(context, absenceState(a, reported))),
-        details: several ? Text('– ${dates.weekdayDayMonth(a.until.toLocal())}') : (a.type == AbsenceType.delay ? Text(t.absenceTypeDelay) : null),
-        suffix: chevron(),
-        onPress: () => _openDetail(context, a),
-      ));
+      flush();
+      return rows;
     }
-    flush();
 
     final canReport = !notOffered && (_reports.target != null || svc.me != null);
 
-    Future<void> pickPeriod() async {
-      final picked = await pickFromSheet<int>(context, title: t.tabAbsences, value: period, options: [for (final k in periods) (k, periodLabel(t, k))]);
-      if (picked != null && mounted) setState(() => _period = picked);
+    final inset = MediaQuery.paddingOf(context);
+    final reports = reported.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionHead(t.absenceWaitingTitle, top: 0),
+                FTileGroup(
+                  divider: FItemDivider.full,
+                  children: [
+                    for (final r in reported)
+                      FTile(
+                        title: Text(_reportWhen(dates, r)),
+                        subtitle: _reportText(r).isEmpty ? null : Text(_reportText(r)),
+                        suffix: FButton(variant: .secondary, mainAxisSize: MainAxisSize.min, onPress: () => _confirmWithdraw(context, r), child: Text(t.absenceWithdraw)),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          );
+
+    Widget page(_Filter filter) {
+      final absences = only(filter);
+      return PageList(
+        onRefresh: _refresh,
+        // The last row can be scrolled clear of the button.
+        bottom: canReport ? 76 : 24,
+        children: [
+          if (filter != _Filter.delays) ?reports,
+          if (absences.isEmpty) EmptyNote(t.absencesEmpty) else for (final (i, row) in rowsOf(absences).indexed) RiseIn(key: ValueKey((_period, i)), order: i, child: row),
+        ],
+      );
     }
+
+    final title = PageTitle(
+      t.tabAbsences,
+      second: periods.isEmpty ? null : periodLabel(t, period),
+      options: [for (final k in periods) (label: periodLabel(t, k), selected: k == period, onPick: () => setState(() => _period = k))],
+      bottom: 18,
+    );
+    if (notOffered) return PageList(onRefresh: _refresh, children: [title, NotOfferedNote(t.absencesNotOfferedDetail)]);
 
     return Stack(
       children: [
-        PageList(
-          onRefresh: _refresh,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageTitle(t.tabAbsences, second: periods.isEmpty ? null : periodLabel(t, period), onSecond: periods.length > 1 ? pickPeriod : null, bottom: 20),
-            if (reported.isNotEmpty)
-              RiseIn(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionHead(t.absenceWaitingTitle, top: 0),
-                    FTileGroup(
-                      divider: FItemDivider.full,
-                      children: [
-                        for (final r in reported)
-                          FTile(
-                            title: Text(_reportWhen(dates, r)),
-                            subtitle: _reportText(r).isEmpty ? null : Text(_reportText(r)),
-                            suffix: FButton(variant: .secondary, mainAxisSize: MainAxisSize.min, onPress: () => _confirmWithdraw(context, r), child: Text(t.absenceWithdraw)),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
-            if (!notOffered)
-              Segmented<_Filter>(
-                value: _filter,
-                onChange: (f) => setState(() => _filter = f),
-                segments: [(_Filter.all, t.absenceFilterAll), (_Filter.absences, t.absenceFilterAbsences), (_Filter.delays, t.absenceFilterDelays)],
-              ),
-            FadeSwap(
+            Padding(
+              padding: EdgeInsets.fromLTRB(kGutter, inset.top, kGutter, 0),
               child: Column(
-                key: ValueKey((_filter, _period)),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (notOffered)
-                    NotOfferedNote(t.absencesNotOfferedDetail)
-                  else if (absences.isEmpty)
-                    EmptyNote(t.absencesEmpty)
-                  else
-                    for (final (i, row) in rows.indexed) RiseIn(order: i, child: row),
+                  ...PageNotices.of(context),
+                  title,
+                  Segmented<_Filter>(
+                    value: _filter,
+                    position: _position,
+                    onChange: (f) => _pages.animateToPage(f.index, duration: Motion.of(context, const Duration(milliseconds: 420)) + const Duration(milliseconds: 1), curve: Motion.ease),
+                    segments: [(_Filter.all, t.absenceFilterAll), (_Filter.absences, t.absenceFilterAbsences), (_Filter.delays, t.absenceFilterDelays)],
+                  ),
                 ],
+              ),
+            ),
+            Expanded(
+              child: MediaQuery(
+                // Under the header only the fade is left of the top.
+                data: MediaQuery.of(context).copyWith(padding: inset.copyWith(top: 14)),
+                child: PageNotices(
+                  notices: const [],
+                  child: PageView(controller: _pages, onPageChanged: (i) => setState(() => _filter = _Filter.values[i]), children: [for (final f in _Filter.values) page(f)]),
+                ),
               ),
             ),
           ],
         ),
         if (canReport)
-          Positioned(
-            right: kGutter,
-            // In the top bar, level with the school button.
-            top: MediaQuery.paddingOf(context).top - kTopBar + 8,
-            child: BarButton(icon: FLucideIcons.plus, label: t.absenceReportTitle, filled: true, onPress: () => _openReport(context)),
-          ),
+          Positioned(right: kGutter, bottom: inset.bottom + 10, child: BarButton(icon: FLucideIcons.plus, label: t.absenceReportTitle, filled: true, large: true, onPress: () => _openReport(context))),
       ],
     );
   }
@@ -247,7 +275,6 @@ class _AbsenceFormState extends State<_AbsenceForm> {
   late DateTime _until;
   bool _busy = false;
   String? _error;
-  int _untilRevision = 0;
 
   @override
   void initState() {
@@ -255,8 +282,8 @@ class _AbsenceFormState extends State<_AbsenceForm> {
     final e = widget.existing;
     _reason = TextEditingController(text: e?.reason ?? '');
     _type = e?.type ?? AbsenceType.absence;
-    _from = e?.from ?? DateTime.now();
-    _until = e?.until ?? DateTime.now();
+    _from = dayOf(e?.from ?? DateTime.now());
+    _until = dayOf(e?.until ?? DateTime.now());
   }
 
   @override
@@ -328,18 +355,6 @@ class _AbsenceFormState extends State<_AbsenceForm> {
     final colors = context.theme.colors;
     final today = DateTime.now();
     final format = Dates(context).fieldFormat;
-    Widget chevron(BuildContext _, Object _, Set<Object> _) => Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 14), child: Icon(FLucideIcons.chevronDown, size: 16, color: colors.mutedForeground));
-    FDateField date(String label, DateTime initial, ValueChanged<DateTime> onChange, {Key? key}) => FDateField.calendar(
-          key: key,
-          label: Text(label),
-          calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(start: DateTime(today.year - 1), end: DateTime(today.year + 1, 12, 31))),
-          format: (_, d, _) => format.format(d),
-          prefixBuilder: null,
-          suffixBuilder: chevron,
-          selectionControl: FDateSelectionControl.managedSingle(initial: initial, toggleable: false, onChange: (d) {
-            if (d != null) onChange(d);
-          }),
-        );
     return SchulySheet(
       title: widget.existing == null ? t.absenceReportTitle : t.absenceEdit,
       action: t.absenceCancel,
@@ -358,19 +373,25 @@ class _AbsenceFormState extends State<_AbsenceForm> {
             onChange: (v) => setState(() => _type = v),
             segments: [(AbsenceType.absence, t.absenceTypeAbsence), (AbsenceType.delay, t.absenceTypeDelay)],
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: date(t.absenceFrom, _from, (d) => setState(() {
+          PairField(
+            labels: (t.absenceFrom, t.absenceTo),
+            values: (format.format(_from), format.format(_until)),
+            picker: (context, field, close) => DayPicker(
+              value: field == 0 ? _from : _until,
+              first: field == 0 ? DateTime(today.year - 1) : _from,
+              last: DateTime(today.year + 1, 12, 31),
+              onPick: (d) {
+                setState(() {
+                  if (field == 1) {
+                    _until = d;
+                  } else {
                     _from = d;
-                    if (_until.isBefore(_from)) {
-                      _until = _from;
-                      _untilRevision++;
-                    }
-                  }))),
-              const SizedBox(width: 10),
-              Expanded(child: date(t.absenceTo, _until, (d) => setState(() => _until = d), key: ValueKey(_untilRevision))),
-            ],
+                    if (_until.isBefore(d)) _until = d;
+                  }
+                });
+                close();
+              },
+            ),
           ),
           FTextField(control: FTextFieldControl.managed(controller: _reason), label: Text(t.absenceReasonLabel)),
           if (_error != null) Text(_error!, style: context.theme.typography.body.xs.copyWith(color: colors.destructive)),

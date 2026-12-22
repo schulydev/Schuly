@@ -15,9 +15,20 @@ sealed class DayItem {
 }
 
 final class LessonItem extends DayItem {
-  LessonItem(this.entry);
+  LessonItem(this.entry, {this.test});
 
   final AgendaEntryDto entry;
+
+  /// The test written in this lesson, when the school lists it as an entry of its own.
+  final AgendaEntryDto? test;
+
+  bool get isTest => test != null || entry.entryType == AgendaEntryType.test;
+
+  /// What the test is called, unless that says no more than the lesson's own title ("Prüfung Mathematik").
+  String? get testName {
+    final name = test?.title.trim() ?? '';
+    return name.isEmpty || name.toLowerCase().contains(entry.title.trim().toLowerCase()) ? null : name;
+  }
 
   @override
   DateTime get start => entry.date.toLocal();
@@ -51,14 +62,27 @@ final class BreakItem extends DayItem {
   }
 }
 
-List<DayItem> buildDaySchedule(List<AgendaEntryDto> entries, {bool withBreaks = true}) {
-  final sorted = List<AgendaEntryDto>.of(entries)
-    ..sort((a, b) => a.date.toLocal().compareTo(b.date.toLocal()));
+/// The entries as lessons in order, with every test folded into the lesson it overlaps, as the web does. A test without
+/// a lesson around it stays an entry of its own.
+List<LessonItem> foldTests(Iterable<AgendaEntryDto> entries) {
+  bool overlap(LessonItem a, LessonItem b) => a.start.isBefore(b.end) && b.start.isBefore(a.end);
+  final all = [for (final e in entries) LessonItem(e)]..sort((a, b) => a.start.compareTo(b.start));
+  final tests = [for (final i in all) if (i.entry.entryType == AgendaEntryType.test) i];
+  final folded = <LessonItem>{};
+  final out = <LessonItem>[];
+  for (final item in all) {
+    if (item.entry.entryType != AgendaEntryType.lesson) continue;
+    final test = tests.where((t) => overlap(t, item)).firstOrNull;
+    if (test != null) folded.add(test);
+    out.add(LessonItem(item.entry, test: test?.entry));
+  }
+  return [...out, for (final i in all) if (i.entry.entryType != AgendaEntryType.lesson && !folded.contains(i)) i]..sort((a, b) => a.start.compareTo(b.start));
+}
 
+List<DayItem> buildDaySchedule(List<AgendaEntryDto> entries, {bool withBreaks = true}) {
   final items = <DayItem>[];
   DateTime? previousEnd;
-  for (final entry in sorted) {
-    final lesson = LessonItem(entry);
+  for (final lesson in foldTests(entries)) {
     if (withBreaks && previousEnd != null) {
       final gapMinutes = lesson.start.difference(previousEnd).inMinutes;
       if (gapMinutes >= kMinBreakMinutes && gapMinutes <= kMaxBreakMinutes) {

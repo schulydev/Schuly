@@ -98,10 +98,6 @@
   "@entryTypeEvent": {
     "description": "Agenda entry type label for an event"
   },
-  "entryTypeHoliday": "Holiday",
-  "@entryTypeHoliday": {
-    "description": "Agenda entry type label for a holiday"
-  },
   "absenceReportTitle": "Report absence",
   "@absenceReportTitle": {
     "description": "Absence reporting: absenceReportTitle"
@@ -372,31 +368,6 @@
       }
     }
   },
-  "homeSubtitleTest": "{date} · {test} at {time}",
-  "@homeSubtitleTest": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "test": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSubtitleLessons": "{date} · {count, plural, =1{1 lesson} other{{count} lessons}}",
-  "@homeSubtitleLessons": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeToday": "Today",
   "homeTimetableLink": "Timetable",
   "homeNoLessons": "No lessons today",
@@ -442,17 +413,6 @@
   },
   "timetableDay": "Day",
   "timetableWeek": "Week",
-  "timetableWeekLine": "{month} · week {week}",
-  "@timetableWeekLine": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "week": {
-        "type": "int"
-      }
-    }
-  },
   "timetableLessons": "{count, plural, =0{No lessons} =1{1 lesson} other{{count} lessons}}",
   "@timetableLessons": {
     "placeholders": {
@@ -470,33 +430,12 @@
     }
   },
   "gradesEmpty": "No grades yet",
-  "gradesSemesterAverage": "Semester average",
-  "gradesOnTrack": "On track",
-  "gradesOnTrackDetail": "Every subject is 4 or better.",
-  "gradesBelowFour": "{count, plural, =1{1 subject below 4} other{{count} subjects below 4}}",
-  "@gradesBelowFour": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gradesLegendYours": "Your grades",
-  "gradesLegendClass": "Class average",
-  "gradesLegendAverage": "Subject average",
+  "gradesAverage": "Average",
   "gradesCount": "{count, plural, =1{1 grade} other{{count} grades}}",
   "@gradesCount": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "gradesClassAverage": "class ⌀ {average}",
-  "@gradesClassAverage": {
-    "placeholders": {
-      "average": {
-        "type": "String"
       }
     }
   },
@@ -648,8 +587,6 @@
   "absenceWholeDayHint": "Off: only some lessons",
   "absenceCommentHint": "Zeugnis folgt",
   "accountThisSchool": "This school",
-  "accountSwitch": "Switch",
-  "accountShow": "Show",
   "accountSchuly": "Schuly account",
   "accountPrivateMode": "Private mode",
   "accountDocuments": "Documents",
@@ -932,7 +869,6 @@
   },
   "gradesAllSemesters": "All semesters",
   "gradesOtherSubjects": "Other subjects",
-  "gradesClass": "Class",
   "gradesLastZeugnis": "Last Zeugnis, {label}",
   "@gradesLastZeugnis": {
     "placeholders": {

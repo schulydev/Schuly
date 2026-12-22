@@ -97,14 +97,17 @@ class _HomePageState extends State<HomePage> {
     final day = homeDay(svc.agenda, now);
     final entries = svc.agenda.where((a) => a.entryType != AgendaEntryType.holiday && sameDay(dayOf(a.date), day)).toList()..sort((a, b) => a.date.compareTo(b.date));
 
+    final holiday = svc.agenda.where((a) => a.entryType == AgendaEntryType.holiday && !dayOf(a.date).isAfter(today) && !dayOf(a.endDate ?? a.date).isBefore(today)).firstOrNull;
+
     final names = subjectNames(svc);
     final grades = latestGradedExams(svc);
     final group = gradeGroups(svc).firstOrNull;
     final semester = group?.semesters.lastOrNull;
     final average = group == null ? null : headlineAverage(group, semester).value;
     final trend = semester == null ? const <double>[] : averageTrend(semester);
-    // Only what the student has to see to: what is upcoming or waits for someone else is on the Absences tab.
-    final unexcused = [for (final r in absenceRowsNow()) if (r.absence != null && const {RowState.needsExcuse, RowState.unexcused, RowState.rejected}.contains(r.state)) r];
+    // Only what the student has to see to: what is upcoming or waits for someone else is on the Absences tab, and so are
+    // delays, which nobody can hand in an excuse for later.
+    final unexcused = [for (final r in absenceRowsNow()) if (r.absence != null && !r.isDelay && const {RowState.needsExcuse, RowState.unexcused, RowState.rejected}.contains(r.state)) r];
     final upcoming = comingUp(svc.agenda, now);
 
     final firstName = svc.me?.firstName.trim().isNotEmpty == true ? svc.me!.firstName.trim() : DashboardScope.maybeOf(context)?.userName?.split(' ').first;
@@ -116,10 +119,18 @@ class _HomePageState extends State<HomePage> {
 
     // What needs doing comes right after the day, as on the web.
     final sections = <List<Widget>>[
-      [
-        SectionHead(sameDay(day, today) ? t.homeToday : dates.dayLong(day), link: t.homeTimetableLink, onLink: () => TabRequests.request(DashboardTab.timetable), top: 0),
-        if (entries.isEmpty) EmptyNote(t.homeNoLessons) else DayTimeline(entries: entries, now: now, isToday: sameDay(day, today), compact: true, foldPast: true),
-      ],
+      if (entries.isEmpty)
+        // A day without lessons is one line, not a section.
+        [
+          FTileGroup(children: [
+            FTile(title: Text(holiday?.title ?? t.homeNoLessons), details: Text(t.homeTimetableLink), suffix: chevron(), onPress: () => TabRequests.request(DashboardTab.timetable)),
+          ]),
+        ]
+      else
+        [
+          SectionHead(sameDay(day, today) ? t.homeToday : dates.dayLong(day), link: t.homeTimetableLink, onLink: () => TabRequests.request(DashboardTab.timetable), top: 0),
+          DayTimeline(entries: entries, now: now, isToday: sameDay(day, today), compact: true, foldPast: true),
+        ],
       [
         if (unexcused.isNotEmpty) ...[
           SectionHead(t.homeUnexcused, link: t.homeAllAbsences, onLink: () => TabRequests.request(DashboardTab.absences)),
@@ -146,7 +157,7 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       CountTo(average, format: oneDecimal, style: typography.body.xl4.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.4)),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(t.gradesSemesterAverage, style: typography.body.xs.copyWith(color: context.theme.colors.mutedForeground))),
+                      Expanded(child: Text(t.gradesAverage, style: typography.body.xs.copyWith(color: context.theme.colors.mutedForeground))),
                       if (trend.length > 1) Sparkline(trend, width: 104, height: 40),
                     ],
                   ),
@@ -176,7 +187,7 @@ class _HomePageState extends State<HomePage> {
     return PageList(
       onRefresh: () => Future.wait([svc.refresh(), ReportedAbsences.instance.load()]),
       children: [
-        PageTitle(greetingText, second: dates.dayLong(now), bottom: 28),
+        PageTitle(greetingText, second: dates.dayLong(now), bottom: entries.isEmpty ? 20 : 28),
         for (final (i, section) in sections.indexed) RiseIn(order: i, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: section)),
       ],
     );

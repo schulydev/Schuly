@@ -64,7 +64,7 @@ void main() {
         ..id = 't$i'
         ..entryType = AgendaEntryType.test
         ..title = 'Test $i'
-        ..date = DateTime(now.year, now.month, now.day + 2 + i, 10)),
+        ..date = DateTime(now.year, now.month, now.day + 10 + i, 10)),
   ];
 
   setUp(() {

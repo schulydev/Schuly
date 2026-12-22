@@ -206,7 +206,7 @@ class _LessonCard extends StatelessWidget {
     final typography = context.theme.typography;
     final entry = lesson.entry;
     final isEvent = entry.entryType == AgendaEntryType.event;
-    final isTest = entry.entryType == AgendaEntryType.test;
+    final isTest = lesson.isTest;
     final teacher = entry.description == null ? null : stripShortCode(entry.description!);
     final place = entry.place;
     final meta = isEvent && compact
@@ -214,6 +214,8 @@ class _LessonCard extends StatelessWidget {
         : [place, isEvent ? null : teacher, if (showUntil) t.timelineUntil(formatHm(lesson.end))];
     final metaText = meta.whereType<String>().where((s) => s.isNotEmpty).join(' · ');
     final title = entry.title.isNotEmpty ? entry.title : (isEvent ? t.entryTypeEvent : t.entryTypeLesson);
+
+    Widget tag(String text, Color color, Color background) => Padding(padding: const EdgeInsets.only(top: 2), child: Tag(text, color: color, background: background));
 
     final BoxDecoration? decoration = isEvent
         ? BoxDecoration(
@@ -235,16 +237,18 @@ class _LessonCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(text: title),
-              // Each tag keeps 7 px from the title before it.
-              if (running) WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(start: 7), child: Tag(t.timelineNow, color: tokens.ink, background: tokens.soft))),
-              if (isTest) WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(start: 7), child: Tag(t.entryTypeTest, color: tokens.warn, background: tokens.warnBackground))),
-              if (isEvent) WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(start: 7), child: Tag(t.entryTypeEvent, color: tokens.calendarEvent, background: tokens.calendarEvent.withValues(alpha: 0.16)))),
-            ]),
-            style: typography.body.md.copyWith(fontWeight: FontWeight.w500),
+          // The tag stays on the title's first line, also when the title needs two.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Flexible(child: Text(title, style: typography.body.md.copyWith(fontWeight: FontWeight.w500))),
+              if (running) tag(t.timelineNow, tokens.ink, tokens.soft),
+              if (isTest) tag(t.entryTypeTest, tokens.warn, tokens.warnBackground),
+              if (isEvent) tag(t.entryTypeEvent, tokens.calendarEvent, tokens.calendarEvent.withValues(alpha: 0.16)),
+            ],
           ),
+          if (lesson.testName != null) Text(lesson.testName!, style: typography.body.xs.copyWith(color: colors.foreground)),
           if (metaText.isNotEmpty) Text(metaText, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
         ],
       ),

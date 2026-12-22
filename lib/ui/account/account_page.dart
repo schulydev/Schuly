@@ -69,10 +69,12 @@ class _AccountPageState extends State<AccountPage> {
     _loadVersion();
     _loadSyncStatus();
     _loadCodes();
+    warmStudentId();
   }
 
   @override
   void dispose() {
+    forgetStudentId();
     _accountService.removeListener(_onActiveChanged);
     SchoolDataService.instance.removeListener(_onData);
     _linked.removeListener(_onData);
@@ -108,6 +110,7 @@ class _AccountPageState extends State<AccountPage> {
     final key = _currentPluginKey();
     if (key == _pluginKey) return;
     _pluginKey = key;
+    warmStudentId();
     _loadVersion();
     _loadSyncStatus();
   }
@@ -258,7 +261,7 @@ class _AccountPageState extends State<AccountPage> {
           order: 1,
           child: StudentIdPeek(
             card: me == null ? null : StudentId.fromProfile(me, schoolName: active?.fullName ?? me.schoolName, photoUrl: schoolPicture ?? widget.pictureUrl),
-            onPress: () => openStudentId(context, me == null ? null : StudentId.fromProfile(me, schoolName: active?.fullName ?? me.schoolName, photoUrl: schoolPicture ?? widget.pictureUrl)),
+            onPress: (from) => openStudentId(context, from: from, me == null ? null : StudentId.fromProfile(me, schoolName: active?.fullName ?? me.schoolName, photoUrl: schoolPicture ?? widget.pictureUrl)),
           ),
         ),
         SectionHead(t.accountThisSchool, top: 14),

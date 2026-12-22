@@ -1,4 +1,5 @@
 import '../core/ui/auth_image.dart';
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show Factory;
@@ -18,6 +19,7 @@ import '../../services/student_id_card_service.dart';
 import '../core/dates.dart';
 import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/motion.dart';
 
 /// What the Lernendenausweis shows. Filled from the school profile; programme, validity and the student number come
 /// once the school connection provides them (after mydrift's `StudentIdCard.fromProfile`).
@@ -56,13 +58,70 @@ class StudentId {
   String get fullName => '$firstName $lastName'.trim();
 }
 
-/// Opens the Lernendenausweis. [fallback] is the self-built card, shown only when the school does not offer the official one.
-Future<void> openStudentId(BuildContext context, StudentId? fallback) =>
-    Navigator.of(context).push(
-      SchulyRoute<void>(
-        builder: (_) => StudentIdPage(fallback: fallback),
-      ),
-    );
+/// Opens the Lernendenausweis. [fallback] is the self-built card, shown only when the school does not offer the official
+/// one. With [from], the place of the card on the screen it is opened from, the page grows out of it.
+Future<void> openStudentId(BuildContext context, StudentId? fallback, {Rect? from}) {
+  final page = StudentIdPage(fallback: fallback);
+  return Navigator.of(context).push(from == null ? SchulyRoute<void>(builder: (_) => page) : _CardRoute(from: from, child: page));
+}
+
+/// Lifts the card out of the page below: its outline grows to the whole screen while the card's surface turns into the
+/// page. The page keeps its final size all the way, so nothing in it moves or wraps.
+class _CardRoute extends PageRouteBuilder<void> {
+  _CardRoute({required Rect from, required Widget child})
+      : super(
+          opaque: false,
+          transitionDuration: const Duration(milliseconds: 460),
+          reverseTransitionDuration: const Duration(milliseconds: 340),
+          pageBuilder: (_, _, _) => child,
+          transitionsBuilder: (context, animation, _, child) {
+            if (Motion.reduced(context)) return FadeTransition(opacity: animation, child: child);
+            final size = MediaQuery.sizeOf(context);
+            return AnimatedBuilder(
+              animation: animation,
+              child: child,
+              builder: (context, child) {
+                final t = Motion.ease.transform(animation.value);
+                final rect = Rect.lerp(from, Offset.zero & size, t)!;
+                return Stack(
+                  children: [
+                    Positioned.fromRect(
+                      rect: rect,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(SchulyRadii.card * (1 - t)),
+                        child: ColoredBox(
+                          color: context.tokens.idCardTop,
+                          child: Opacity(
+                            opacity: (t * 1.6 - 0.2).clamp(0.0, 1.0),
+                            child: OverflowBox(alignment: Alignment.topCenter, minWidth: size.width, maxWidth: size.width, minHeight: size.height, maxHeight: size.height, child: child),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+}
+
+/// Lets go of the card kept ready, when the account is left.
+void forgetStudentId() => _LoadedCard.drop();
+
+/// Gets the saved card ready before it is opened, so opening it only has to show it.
+Future<void> warmStudentId() async {
+  if (WebViewPlatform.instance == null) return;
+  try {
+    final service = StudentIdCardService.instance;
+    final target = await service.resolveTarget(active: ActiveAccountService.instance.active);
+    if (target == null) return;
+    // Without a saved copy yet, the first one is fetched here, so already the first opening has it.
+    _LoadedCard.warm((await service.cached(target) ?? await service.fetch(target)).html);
+  } catch (_) {
+    // Only a head start: the page loads the card itself.
+  }
+}
 
 /// Only the card itself may load in the WebView: it comes as an HTML string (about:blank) with `data:` images.
 bool studentIdCardAllowsNavigation(String url) {
@@ -138,18 +197,36 @@ class _StudentIdPageState extends State<StudentIdPage> {
   StudentIdCard? _card;
   StudentIdCardFailure? _failure;
   bool _loading = true;
-  late final Future<bool> _entered;
+  Future<bool>? _entered;
+  Animation<double>? _arrival;
 
   @override
   void initState() {
     super.initState();
-    _entered = widget.screen.enter();
     _start();
+  }
+
+  // Hiding the system bars changes the page's insets, so that waits until the page has arrived.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_arrival != null || _entered != null) return;
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null || animation.isCompleted) {
+      _entered = widget.screen.enter();
+    } else {
+      _arrival = animation..addStatusListener(_onArrival);
+    }
+  }
+
+  void _onArrival(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _entered ??= widget.screen.enter();
   }
 
   @override
   void dispose() {
-    _entered.then((wasAwake) => widget.screen.leave(wasAwake: wasAwake));
+    _arrival?.removeStatusListener(_onArrival);
+    _entered?.then((wasAwake) => widget.screen.leave(wasAwake: wasAwake));
     super.dispose();
   }
 
@@ -200,9 +277,8 @@ class _StudentIdPageState extends State<StudentIdPage> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final card = _card;
-    final height = math.max(420.0, MediaQuery.sizeOf(context).height * 0.62);
-
-    if (card != null) return _fullscreen(context, card);
+    // The card's page from the first frame: while it loads, its outline stands where the card will be.
+    if (card != null || _failure == null) return _fullscreen(context, card);
 
     final List<Widget> body;
     if (_failure == StudentIdCardFailure.notOffered) {
@@ -217,13 +293,6 @@ class _StudentIdPageState extends State<StudentIdPage> {
           _SelfBuiltCard(card: fallback)
         else
           EmptyNote(t.studentIdNotOfficialTitle),
-      ];
-    } else if (_loading) {
-      body = [
-        SizedBox(
-          height: height,
-          child: const Center(child: FCircularProgress()),
-        ),
       ];
     } else {
       body = [
@@ -247,7 +316,7 @@ class _StudentIdPageState extends State<StudentIdPage> {
 
   /// The official card on the whole screen: no title, only a small close button in the top corner and one line at the
   /// bottom with the date, the refresh and what went wrong. A card taller than the screen scrolls inside the WebView.
-  Widget _fullscreen(BuildContext context, StudentIdCard card) {
+  Widget _fullscreen(BuildContext context, StudentIdCard? card) {
     final t = AppLocalizations.of(context)!;
     final colors = context.theme.colors;
     final typography = context.theme.typography;
@@ -268,9 +337,9 @@ class _StudentIdPageState extends State<StudentIdPage> {
               children: [
                 Positioned.fill(
                   child: ColoredBox(
-                    key: const ValueKey('student-id-official'),
+                    key: card == null ? null : const ValueKey('student-id-official'),
                     color: const Color(0xFFFFFFFF),
-                    child: (widget.cardView ?? (html) => _OfficialCard(html: html))(card.html),
+                    child: card != null && widget.cardView != null ? widget.cardView!(card.html) : _OfficialCard(html: card?.html),
                   ),
                 ),
                 Positioned(
@@ -300,7 +369,7 @@ class _StudentIdPageState extends State<StudentIdPage> {
                           style: typography.body.xs2.copyWith(color: context.tokens.bad),
                         ),
                       Text(
-                        t.studentIdAsOf('${dates.full(card.fetchedAt)} ${dates.hm(card.fetchedAt)}'),
+                        card == null ? '' : t.studentIdAsOf('${dates.full(card.fetchedAt)} ${dates.hm(card.fetchedAt)}'),
                         style: typography.body.xs2.copyWith(color: colors.mutedForeground),
                       ),
                     ],
@@ -355,44 +424,124 @@ class _RoundButton extends StatelessWidget {
   }
 }
 
-/// The Schulnetz HTML, untouched: JavaScript off, white background, and no way to navigate anywhere.
+/// The card's HTML in a WebView that has it on screen or is getting there: JavaScript off, white background, and no way
+/// to navigate anywhere.
+class _LoadedCard {
+  _LoadedCard(this.html) {
+    controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.disabled)
+      ..setBackgroundColor(const Color(0xFFFFFFFF))
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onNavigationRequest: (request) => studentIdCardAllowsNavigation(request.url) ? NavigationDecision.navigate : NavigationDecision.prevent,
+          onPageFinished: (_) => _ready.complete(),
+        ),
+      )
+      ..loadHtmlString(html);
+  }
+
+  static _LoadedCard? _warm;
+
+  static void warm(String html) {
+    if (_warm?.html != html) _warm = _LoadedCard(html);
+  }
+
+  /// The card loaded ahead for this very HTML, or a new one.
+  static _LoadedCard of(String html) {
+    warm(html);
+    return _warm!;
+  }
+
+  static void drop() => _warm = null;
+
+  final String html;
+  late final WebViewController controller;
+  final _ready = _Once();
+  Future<void> get ready => _ready.future;
+}
+
+/// A completer that takes being completed twice, as a page can finish loading more than once.
+class _Once {
+  final _completer = Completer<void>();
+  Future<void> get future => _completer.future;
+  void complete() {
+    if (!_completer.isCompleted) _completer.complete();
+  }
+}
+
+/// The official card, with its outline until it is on screen. A fresh copy takes over only once it has loaded, so an open
+/// card never blinks.
 class _OfficialCard extends StatefulWidget {
   const _OfficialCard({required this.html});
 
-  final String html;
+  final String? html;
 
   @override
   State<_OfficialCard> createState() => _OfficialCardState();
 }
 
 class _OfficialCardState extends State<_OfficialCard> {
-  late final WebViewController _controller = WebViewController()
-    ..setJavaScriptMode(JavaScriptMode.disabled)
-    ..setBackgroundColor(const Color(0xFFFFFFFF))
-    ..setNavigationDelegate(
-      NavigationDelegate(
-        onNavigationRequest: (request) =>
-            studentIdCardAllowsNavigation(request.url)
-            ? NavigationDecision.navigate
-            : NavigationDecision.prevent,
-      ),
-    )
-    ..loadHtmlString(widget.html);
+  _LoadedCard? _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
 
   @override
   void didUpdateWidget(covariant _OfficialCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.html != widget.html) _controller.loadHtmlString(widget.html);
+    if (oldWidget.html != widget.html) _load();
+  }
+
+  Future<void> _load() async {
+    final html = widget.html;
+    if (html == null) return;
+    final card = _LoadedCard.of(html);
+    await card.ready;
+    if (mounted && widget.html == html) setState(() => _shown = card);
   }
 
   @override
-  Widget build(BuildContext context) => WebViewWidget(
-    controller: _controller,
-    // Drags on the card scroll the card, not the page, so a card taller than its box can be scrolled to its end.
-    gestureRecognizers: {
-      Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
-    },
-  );
+  Widget build(BuildContext context) {
+    final card = _shown;
+    return AnimatedSwitcher(
+      duration: Motion.of(context, Motion.base),
+      layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
+      child: card == null
+          ? const _CardOutline()
+          : WebViewWidget(
+              key: ObjectKey(card),
+              controller: card.controller,
+              // Drags on the card scroll the card, not the page, so a card taller than its box can be scrolled to its end.
+              gestureRecognizers: {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)},
+            ),
+    );
+  }
+}
+
+/// Where the picture, the lines and the code of a card will be.
+class _CardOutline extends StatelessWidget {
+  const _CardOutline();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget block(double width, double height, [double radius = 6]) => Container(width: width, height: height, decoration: BoxDecoration(color: const Color(0xFFECEEF1), borderRadius: BorderRadius.circular(radius)));
+    return Padding(
+      padding: EdgeInsets.fromLTRB(28, MediaQuery.paddingOf(context).top + 72, 28, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          block(132, 172, 10),
+          const SizedBox(height: 28),
+          for (final width in const [90.0, 190.0, 150.0, 210.0]) Padding(padding: const EdgeInsets.only(bottom: 14), child: block(width, 14)),
+          const SizedBox(height: 14),
+          block(168, 168, 10),
+        ],
+      ),
+    );
+  }
 }
 
 /// The card Schuly draws itself from the school profile; tap or "Turn over" flips it.
@@ -480,7 +629,9 @@ class StudentIdPeek extends StatelessWidget {
   const StudentIdPeek({super.key, required this.card, required this.onPress});
 
   final StudentId? card;
-  final VoidCallback onPress;
+
+  /// Gets the card's place on the screen, for the page to grow out of.
+  final ValueChanged<Rect> onPress;
 
   @override
   Widget build(BuildContext context) {
@@ -489,7 +640,10 @@ class StudentIdPeek extends StatelessWidget {
     final typography = context.theme.typography;
     final card = this.card;
     return FTappable(
-      onPress: onPress,
+      onPress: () {
+        final box = context.findRenderObject()! as RenderBox;
+        onPress(box.localToGlobal(Offset.zero) & box.size);
+      },
       semanticsLabel: t.studentIdTitle,
       child: ClipRect(
         child: ShaderMask(
