@@ -7,7 +7,7 @@ struct OpenSchulyView: View {
     var compact = false
 
     var body: some View {
-        let str = Strings(snapshot.strings)
+        let str = Strings(snapshot.strings, locale: snapshot.locale)
         Themed(snapshot.accent) { t in
             VStack(alignment: .leading, spacing: 4) {
                 Text("Schuly").font(geist(compact ? 12 : 13, .medium)).foregroundColor(t.secondary)

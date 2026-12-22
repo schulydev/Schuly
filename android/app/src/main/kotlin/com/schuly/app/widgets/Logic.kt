@@ -17,6 +17,14 @@ private const val MAX_BREAK = 120
 data class Row(val entry: Entry?, val start: Long, val end: Long) {
     val isBreak get() = entry == null
     val minutes get() = ((end - start) / MINUTE).toInt()
+
+    /** A break of half an hour or more between 11:00 and 13:30 is the lunch break, as in the app. */
+    fun isLunch(zone: ZoneId): Boolean {
+        if (entry != null || minutes < 30) return false
+        val from = Instant.ofEpochMilli(start).atZone(zone)
+        val to = Instant.ofEpochMilli(end).atZone(zone)
+        return from.hour * 60 + from.minute >= 11 * 60 && to.hour * 60 + to.minute <= 13 * 60 + 30
+    }
 }
 
 enum class Kind { RUNNING, NEXT, HOLIDAY, EMPTY }
@@ -35,6 +43,9 @@ data class TodayView(
     val following: List<Entry>,
     val holidayUntil: LocalDate?,
     val holidayTitle: String?,
+    /** In holidays: the first school day after them that the snapshot knows, and its rows. */
+    val afterDay: LocalDate? = null,
+    val afterRows: List<Row> = emptyList(),
 ) {
     /** The lesson the small widget is about. */
     val focus get() = current ?: next
@@ -79,13 +90,15 @@ fun resolveToday(entries: List<Entry>, now: Long, zone: ZoneId): TodayView {
     val todayHasMore = slotsOf(today).any { it.endOrDefault > now }
     if (todayHasMore) return view(today, true)
 
+    fun holidayView(h: Entry, day: LocalDate, after: LocalDate?) = TodayView(Kind.HOLIDAY, day, true, emptyList(), null, null, emptyList(), dayOf((h.end ?: h.start) - 1, zone), h.title, after, after?.let { dayRows(entries, it, zone) } ?: emptyList())
+
     val holiday = entries.firstOrNull { it.isHoliday && now >= it.start && now < (it.end ?: it.start) }
     val upcomingDay = entries.filter { it.isSlot && dayOf(it.start, zone) > today }.minOfOrNull { dayOf(it.start, zone) }
     if (holiday != null && slotsOf(today).isEmpty()) {
-        return TodayView(Kind.HOLIDAY, today, true, emptyList(), null, null, emptyList(), dayOf((holiday.end ?: holiday.start) - 1, zone), holiday.title)
+        return holidayView(holiday, today, upcomingDay)
     }
     if (upcomingDay != null) return view(upcomingDay, false)
-    if (holiday != null) return TodayView(Kind.HOLIDAY, today, true, emptyList(), null, null, emptyList(), dayOf((holiday.end ?: holiday.start) - 1, zone), holiday.title)
+    if (holiday != null) return holidayView(holiday, today, null)
     return TodayView(Kind.EMPTY, today, true, emptyList(), null, null, emptyList(), null, null)
 }
 

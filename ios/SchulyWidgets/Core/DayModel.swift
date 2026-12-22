@@ -50,6 +50,9 @@ public struct DayModel: Equatable {
     public var holiday: AgendaEntry?
     /// Last day of the holiday.
     public var holidayLastDay: Date?
+    /// In holidays: the first school day after them (local midnight) and its lessons, when the snapshot has them.
+    public var afterDay: Date? = nil
+    public var afterLessons: [AgendaEntry] = []
 
     public static let breakRange: ClosedRange<TimeInterval> = (5 * 60)...(120 * 60)
 
@@ -89,13 +92,13 @@ public struct DayModel: Equatable {
         }
 
         let holiday = coveringHoliday(snapshot.agenda, day: today, cal: cal)
-        if todays.isEmpty, let h = holiday { return holidayModel(model(.holiday, day: today), h, cal) }
+        if todays.isEmpty, let h = holiday { return holidayModel(model(.holiday, day: today), h, lessons, cal) }
 
         if let later = lessons.first(where: { $0.start >= tomorrow }) {
             let day = cal.startOfDay(for: later.start)
             return model(.nextDay, day: day, focus: later)
         }
-        if let h = holiday { return holidayModel(model(.holiday, day: today), h, cal) }
+        if let h = holiday { return holidayModel(model(.holiday, day: today), h, lessons, cal) }
         return model(todays.isEmpty ? .empty : .done, day: today)
     }
 
@@ -119,12 +122,19 @@ public struct DayModel: Equatable {
         return cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: h.start))!
     }
 
-    static func holidayModel(_ base: DayModel, _ h: AgendaEntry, _ cal: Calendar) -> DayModel {
+    static func holidayModel(_ base: DayModel, _ h: AgendaEntry, _ lessons: [AgendaEntry], _ cal: Calendar) -> DayModel {
         var m = base
         m.mode = .holiday
         m.holiday = h
         // Ending at 00:00 means the day before was the last one; 23:59 means that day itself.
         m.holidayLastDay = cal.startOfDay(for: holidayEnd(h, cal).addingTimeInterval(-1))
+        let from = cal.date(byAdding: .day, value: 1, to: m.holidayLastDay!)!
+        if let first = lessons.first(where: { $0.start >= from }) {
+            let d = cal.startOfDay(for: first.start)
+            let next = cal.date(byAdding: .day, value: 1, to: d)!
+            m.afterDay = d
+            m.afterLessons = lessons.filter { $0.start >= d && $0.start < next }
+        }
         return m
     }
 
@@ -163,5 +173,56 @@ extension DayModel {
     public var holidayTitle: String? {
         guard let t = holiday?.title, !t.isEmpty else { return nil }
         return t
+    }
+}
+
+extension DayModel {
+    /// A break of at least 30 minutes that starts at or after 11:00 and ends at or before 13:30 is the lunch break.
+    public static func isLunch(start: Date, end: Date, calendar cal: Calendar) -> Bool {
+        guard end.timeIntervalSince(start) >= 30 * 60 else { return false }
+        let s = cal.dateComponents([.hour, .minute], from: start)
+        let e = cal.dateComponents([.hour, .minute], from: end)
+        let sm = (s.hour ?? 0) * 60 + (s.minute ?? 0)
+        let em = (e.hour ?? 0) * 60 + (e.minute ?? 0)
+        return sm >= 11 * 60 && em <= 13 * 60 + 30 && em > sm
+    }
+}
+
+/// Text helpers for the narrow widgets.
+public enum Wrap {
+    static let tails = ["unterricht", "prüfung", "pruefung", "ferien", "woche", "stunde", "test", "tag"]
+
+    /// U+200B before common compound tails of long words, so a line may break between word parts only.
+    public static func softBreaks(_ text: String) -> String {
+        text.split(separator: " ", omittingEmptySubsequences: false).map { w -> String in
+            let word = String(w)
+            guard word.count > 12 else { return word }
+            let lower = word.lowercased()
+            for tail in tails where lower.hasSuffix(tail) && word.count > tail.count {
+                let idx = word.index(word.endIndex, offsetBy: -tail.count)
+                return String(word[..<idx]) + "\u{200B}" + String(word[idx...])
+            }
+            return word
+        }.joined(separator: " ")
+    }
+
+    /// The longest unbreakable part (split on spaces and U+200B).
+    public static func longestPart(_ text: String) -> Int {
+        text.components(separatedBy: CharacterSet(charactersIn: " \u{200B}")).map { $0.count }.max() ?? 0
+    }
+
+    /// A font size so that the longest part fits `width` (about 0.56 em per character), within min...max.
+    public static func fontSize(for text: String, width: Double, min lo: Double, max hi: Double) -> Double {
+        let n = Double(Swift.max(1, longestPart(softBreaks(text))))
+        return Swift.min(hi, Swift.max(lo, width / (n * 0.56)))
+    }
+}
+
+public enum SchoolYear {
+    /// August to July: "2026/27" for any date from 1 Aug 2026 to 31 Jul 2027.
+    public static func label(_ d: Date, calendar cal: Calendar) -> String {
+        let c = cal.dateComponents([.year, .month], from: d)
+        let y = (c.month ?? 1) >= 8 ? (c.year ?? 2000) : (c.year ?? 2000) - 1
+        return String(format: "%d/%02d", y, (y + 1) % 100)
     }
 }

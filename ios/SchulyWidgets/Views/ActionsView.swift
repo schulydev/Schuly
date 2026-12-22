@@ -7,7 +7,7 @@ struct ActionsView: View {
 
     var body: some View {
         let s = entry.snapshot
-        let str = Strings(s.strings)
+        let str = Strings(s.strings, locale: s.locale)
         if s.isReady {
             Themed(s.accent) { t in
                 if family == .systemSmall { small(str, t) } else { medium(str, t) }
@@ -40,21 +40,22 @@ struct ActionsView: View {
 
     private func medium(_ str: Strings, _ t: Theme) -> some View {
         let kinds = [ActionKind.studentId, .authenticator, .reportAbsence, .timetable].filter { $0.available(entry.snapshot.caps) }
-        return HStack(spacing: 8) {
+        return HStack(spacing: 10) {
             ForEach(kinds, id: \.rawValue) { k in
                 Link(destination: k.url) {
                     VStack(spacing: 8) {
-                        Image(systemName: k.symbol).font(.system(size: 22, weight: .medium)).foregroundColor(t.text)
-                            .frame(width: 58, height: 58)
+                        Image(systemName: k.symbol).font(.system(size: 21, weight: .medium)).foregroundColor(t.text)
+                            .frame(width: 56, height: 56)
                             .background(Circle().fill(t.muted))
                             .widgetAccentable()
-                        Text(str.get(k.stringKey)).font(geist(11, .medium)).foregroundColor(t.text)
-                            .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                        Text(str.get(k.shortKey)).font(geist(11, .medium)).foregroundColor(t.text)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                            .frame(width: 60)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(width: 60)
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -27,13 +28,24 @@ import com.schuly.app.R
 
 private const val ACTIONS_PREFS = "schuly_widget_actions"
 
-fun savedAction(context: Context, appWidgetId: Int): Shortcut = Shortcut.of(context.getSharedPreferences(ACTIONS_PREFS, Context.MODE_PRIVATE).getString("action_$appWidgetId", null))
+fun savedAction(context: Context, appWidgetId: Int): Shortcut = Shortcut.of(context.getSharedPreferences(ACTIONS_PREFS, Context.MODE_PRIVATE).getString("action_$appWidgetId", null) ?: Shortcut.AUTHENTICATOR.name)
 
 fun saveAction(context: Context, appWidgetId: Int, which: Shortcut) = context.getSharedPreferences(ACTIONS_PREFS, Context.MODE_PRIVATE).edit().putString("action_$appWidgetId", which.name).apply()
 
+/** The short one-line label under a round button. */
 fun shortcutLabel(context: Context, which: Shortcut): String = context.getString(
     when (which) {
-        Shortcut.STUDENT_ID -> R.string.w_student_id_short
+        Shortcut.STUDENT_ID -> R.string.w_action_id
+        Shortcut.AUTHENTICATOR -> R.string.w_action_codes
+        Shortcut.REPORT_ABSENCE -> R.string.w_action_absence
+        Shortcut.TIMETABLE -> R.string.w_action_timetable
+    },
+)
+
+/** The full name, for the configuration screen. */
+fun shortcutName(context: Context, which: Shortcut): String = context.getString(
+    when (which) {
+        Shortcut.STUDENT_ID -> R.string.w_student_id
         Shortcut.AUTHENTICATOR -> R.string.w_authenticator
         Shortcut.REPORT_ABSENCE -> R.string.w_report_absence
         Shortcut.TIMETABLE -> R.string.w_timetable
@@ -61,29 +73,27 @@ class StudentIdWidget : GlanceAppWidget() {
     }
 }
 
+private fun schoolYear(ms: Long): String {
+    val d = dayOf(ms, zone())
+    val start = if (d.monthValue >= 8) d.year else d.year - 1
+    return "$start/${((start + 1) % 100).toString().padStart(2, '0')}"
+}
+
+/** The app's card face, as a picture: its gradient, hairline and the accent's light in the corner, with the name and school on it. */
 @Composable
 private fun StudentIdCard(context: Context, s: Snapshot) {
-    val ink = Ink.of(context, s)
-    val medium = fit() != Fit.SMALL
-    Frame(link(context, "studentId"), bg = if (medium) Pal.idCard else Pal.card) {
-        if (!medium) {
-            Column(GlanceModifier.fillMaxSize()) {
-                Img(Glyphs.draw(context, Shortcut.STUDENT_ID, 28f, ink.text))
-                Box(GlanceModifier.defaultWeight().fillMaxWidth()) {}
-                T(context.getString(R.string.w_student_id_short), 16, Pal.text.provider, FontWeight.Bold, 2)
-                s.studentName?.let { T(it, 12, Pal.sub.provider) }
-            }
-        } else {
-            Row(GlanceModifier.fillMaxSize()) {
-                Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
-                    T(context.getString(R.string.w_student_id), 12, Pal.sub.provider, FontWeight.Medium)
-                    Box(GlanceModifier.defaultWeight().fillMaxWidth()) {}
-                    s.studentName?.let { T(it, 20, Pal.text.provider, FontWeight.Bold, 2) }
-                    s.school?.let { T(it, 13, Pal.sub.provider, lines = 2) }
-                }
-                Img(Glyphs.draw(context, Shortcut.STUDENT_ID, 26f, ink.sub))
-            }
-        }
+    val size = LocalSize.current
+    val medium = LocalSize.current.width >= 200.dp
+    val face = Charts.idFace(
+        context, size.width.value, size.height.value,
+        label = context.getString(R.string.w_student_id).uppercase(),
+        year = schoolYear(System.currentTimeMillis()),
+        name = s.studentName,
+        school = if (medium) s.school else null,
+        nameSp = if (medium) 20f else 15f,
+    )
+    Box(GlanceModifier.fillMaxSize().clickable(link(context, "studentId"))) {
+        Pic(face, accentOf(s), describe = (s.studentName ?: "") + ", " + context.getString(R.string.w_student_id))
     }
 }
 
@@ -102,26 +112,24 @@ class ActionsWidget : GlanceAppWidget() {
 
 @Composable
 private fun Round(context: Context, s: Snapshot, which: Shortcut, size: Int) {
-    val ink = Ink.of(context, s)
     Column(GlanceModifier.width((size + 14).dp).clickable(link(context, which.path)), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
         Box(GlanceModifier.width(size.dp).height(size.dp).background(Pal.muted.provider).cornerRadius((size / 2).dp), contentAlignment = Alignment.Center) {
-            Img(Glyphs.draw(context, which, size * 0.44f, ink.text))
+            Pic(Glyphs.layers(context, which, size * 0.44f), accentOf(s))
         }
         VSpace(6)
-        androidx.glance.text.Text(shortcutLabel(context, which), style = androidx.glance.text.TextStyle(color = Pal.text.provider, fontSize = 11.sp, fontWeight = FontWeight.Medium, textAlign = androidx.glance.text.TextAlign.Center), maxLines = 2)
+        T(shortcutLabel(context, which), 11, Pal.text.provider, FontWeight.Medium)
     }
 }
 
 @Composable
 private fun Actions(context: Context, s: Snapshot, chosen: Shortcut) {
-    Frame(link(context, if (fit() == Fit.SMALL) chosen.path else "home"), padding = 10) {
-        if (fit() == Fit.SMALL) {
+    Frame(link(context, if (LocalSize.current.width < 200.dp) chosen.path else "home"), padding = 10) {
+        if (LocalSize.current.width < 200.dp) {
             Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) { Round(context, s, chosen, 58) }
         } else {
-            Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Vertical.CenterVertically) {
-                availableShortcuts(s).forEach { which ->
-                    Box(GlanceModifier.defaultWeight().fillMaxHeight(), contentAlignment = Alignment.Center) { Round(context, s, which, 52) }
-                }
+            // One line of round buttons, as a group in the middle.
+            Row(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.Horizontal.CenterHorizontally, verticalAlignment = Alignment.Vertical.CenterVertically) {
+                availableShortcuts(s).forEach { which -> Round(context, s, which, 52) }
             }
         }
     }

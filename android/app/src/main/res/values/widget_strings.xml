@@ -15,6 +15,7 @@
     <string name="w_next">Next</string>
     <string name="w_today">Today</string>
     <string name="w_tomorrow">Tomorrow</string>
+    <string name="w_next_school_day">Next school day</string>
     <string name="w_no_lessons">No lessons</string>
     <string name="w_holidays">Holidays</string>
     <string name="w_holiday_until">until %1$s</string>
@@ -38,4 +39,14 @@
     <string name="w_timetable">Timetable</string>
     <string name="w_actions_label">Quick action</string>
     <string name="w_break">Break %1$d min</string>
+    <string name="w_lunch_name">Lunch break</string>
+    <string name="w_lunch">Lunch break %1$d min</string>
+    <plurals name="w_grades_count">
+        <item quantity="one">%1$d grade</item>
+        <item quantity="other">%1$d grades</item>
+    </plurals>
+    <string name="w_action_id">ID</string>
+    <string name="w_action_codes">Codes</string>
+    <string name="w_action_absence">Absence</string>
+    <string name="w_action_timetable">Timetable</string>
 </resources>

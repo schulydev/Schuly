@@ -688,5 +688,6 @@
     }
   },
   "widgetBreak": "Pause",
-  "widgetNewGrades": "Neue Noten"
+  "widgetNewGrades": "Neue Noten",
+  "widgetLunchBreak": "Mittagspause"
 }

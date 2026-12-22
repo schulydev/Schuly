@@ -64,9 +64,9 @@ class ActionsConfigActivity : Activity() {
                 isClickable = true
                 setOnClickListener { choose(which) }
             }
-            row.addView(ImageView(this).apply { setImageBitmap(Glyphs.draw(this@ActionsConfigActivity, which, 24f, ink.text)) })
+            row.addView(ImageView(this).apply { setImageBitmap(Glyphs.bitmap(this@ActionsConfigActivity, which, 24f, ink.text)) })
             row.addView(TextView(this).apply {
-                text = shortcutLabel(this@ActionsConfigActivity, which)
+                text = shortcutName(this@ActionsConfigActivity, which)
                 setTextColor(ink.text)
                 textSize = 16f
                 typeface = Typeface.create(Charts.geist(this@ActionsConfigActivity, "Medium"), Typeface.NORMAL)

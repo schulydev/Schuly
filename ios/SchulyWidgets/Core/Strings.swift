@@ -3,8 +3,9 @@ import Foundation
 /// Localized texts come from the snapshot (`strings`); English defaults keep a widget readable when a key is missing.
 public struct Strings: Equatable {
     public var map: [String: String]
+    public var locale: String
 
-    public init(_ map: [String: String] = [:]) { self.map = map }
+    public init(_ map: [String: String] = [:], locale: String = "en") { self.map = map; self.locale = locale }
 
     public static let english: [String: String] = [
         "now": "Now",
@@ -35,10 +36,30 @@ public struct Strings: Equatable {
         "timetable": "Timetable",
         "breakLabel": "Break",
         "newGrades": "New grades",
+        // Not in the contract list: the snapshot may supply them, these are the fallbacks.
+        "lunchBreak": "Lunch break",
+        "gradesCount": "{n} grades",
+        "gradesCountOne": "1 grade",
+        "shortStudentId": "ID",
+        "shortAuthenticator": "Codes",
+        "shortReportAbsence": "Absence",
+        "shortTimetable": "Timetable",
+    ]
+
+    public static let german: [String: String] = [
+        "now": "Jetzt", "next": "Als Nächstes", "today": "Heute", "tomorrow": "Morgen", "nextSchoolDay": "Nächster Schultag",
+        "noLessons": "Kein Unterricht", "holidays": "Ferien", "holidayUntil": "bis {date}", "openSchuly": "Schuly öffnen",
+        "until": "bis {time}", "done": "Für heute fertig", "semesterAverage": "Schnitt", "noGrades": "Noch keine Noten",
+        "nothingComing": "Nichts in Sicht", "daysLeft0": "heute", "daysLeft1": "morgen", "daysLeftN": "in {n} Tagen",
+        "test": "Prüfung", "event": "Anlass", "holiday": "Ferien", "studentId": "Lernendenausweis", "authenticator": "Authenticator",
+        "reportAbsence": "Absenz melden", "timetable": "Stundenplan", "breakLabel": "Pause", "newGrades": "Neue Noten",
+        "lunchBreak": "Mittagspause", "gradesCount": "{n} Noten", "gradesCountOne": "1 Note",
+        "shortStudentId": "Ausweis", "shortAuthenticator": "Codes", "shortReportAbsence": "Absenz", "shortTimetable": "Plan",
     ]
 
     public func get(_ key: String) -> String {
         if let v = map[key], !v.isEmpty { return v }
+        if locale.hasPrefix("de"), let v = Strings.german[key] { return v }
         return Strings.english[key] ?? key
     }
 
@@ -95,8 +116,15 @@ public struct Fmt {
     public func weekdayShort(_ d: Date) -> String { make("EEE").string(from: d) }
     public func weekdayLong(_ d: Date) -> String { make("EEEE").string(from: d) }
     public func dayNumber(_ d: Date) -> String { make(nil, fixed: "d").string(from: d) }
-    public func dateShort(_ d: Date) -> String { make("dMMM").string(from: d) }
-    public func dateWithWeekday(_ d: Date) -> String { make("EEEdMMM").string(from: d) }
+    private var german: Bool { locale.identifier.hasPrefix("de") }
+    /// "6 Nov" in English, "6. Nov." in German.
+    public func dayMonth(_ d: Date) -> String { make(nil, fixed: german ? "d. MMM" : "d MMM").string(from: d) }
+    /// "Fri, 6 Nov" in English, "Fr, 6. Nov." in German (weekday without its trailing dot).
+    public func dateShort(_ d: Date) -> String {
+        var wd = weekdayShort(d)
+        if wd.hasSuffix(".") { wd.removeLast() }
+        return "\(wd), \(dayMonth(d))"
+    }
     /// yyyy-MM-dd for the /timetable?day= deep link.
     public func isoDay(_ d: Date) -> String { make(nil, fixed: "yyyy-MM-dd").string(from: d) }
 }

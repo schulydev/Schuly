@@ -36,6 +36,9 @@ struct Theme {
     var test: Color { pick("#DE2024", "#F87171") }
     var event: Color { pick("#8254C4", "#A98BDF") }
     var holiday: Color { pick("#B77610", "#FBBF24") }
+    var idCardTop: Color { pick("#F7F7F7", "#1D2027") }
+    var idCardBottom: Color { pick("#EAEAEA", "#0E0F13") }
+    var idCardBorder: Color { dark ? Color.white.opacity(0.15) : Color(hex: "#D4D4D4") }
     /// Text on a filled tone pill.
     var onTone: Color { dark ? Color(hex: "#07080A") : Color.white }
     /// The card that inverts the page: light on dark, dark on light.
@@ -129,7 +132,7 @@ struct Ctx {
     let snapshot: Snapshot
     let now: Date
     let cal = Calendar.current
-    var str: Strings { Strings(snapshot.strings) }
+    var str: Strings { Strings(snapshot.strings, locale: snapshot.locale) }
     var fmt: Fmt { Fmt(calendar: cal, localeId: snapshot.locale) }
     var day: DayModel { DayModel.make(snapshot: snapshot, now: now, calendar: cal) }
 

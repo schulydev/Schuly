@@ -49,6 +49,7 @@ struct SchulyStudentIdWidget: Widget {
             .configurationDisplayName(LocalizedStringKey("widget.studentId.name"))
             .description(LocalizedStringKey("widget.studentId.description"))
             .supportedFamilies([.systemSmall, .systemMedium])
+            .contentMarginsDisabled()
     }
 }
 

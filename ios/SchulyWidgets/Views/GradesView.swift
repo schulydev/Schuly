@@ -48,7 +48,7 @@ struct GradesView: View {
         VStack(alignment: .leading, spacing: 4) {
             average(c, g, t, size: 52)
             Spacer(minLength: 0)
-            Sparkline(points: g.sparkline, color: t.accent, baseline: t.hairline).frame(height: 36)
+            Sparkline(points: g.sparkline, color: t.accent).frame(height: 44)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -58,7 +58,7 @@ struct GradesView: View {
             VStack(alignment: .leading, spacing: 4) {
                 average(c, g, t, size: 46)
                 Spacer(minLength: 0)
-                Sparkline(points: g.sparkline, color: t.accent, baseline: t.hairline).frame(height: 30)
+                Sparkline(points: g.sparkline, color: t.accent).frame(height: 40)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             Rectangle().fill(t.hairline).frame(width: 1)
@@ -83,65 +83,106 @@ struct GradesView: View {
         }
     }
 
+    private func countText(_ c: Ctx, _ n: Int) -> String {
+        n == 1 ? c.str.get("gradesCountOne") : c.str.fill("gradesCount", ["n": String(n)])
+    }
+
     private func large(_ c: Ctx, _ g: GradesModel, _ t: Theme, rows: Int) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .bottom, spacing: 16) {
                 average(c, g, t, size: 34)
-                Sparkline(points: g.sparkline, color: t.accent, baseline: t.hairline).frame(height: 30)
+                Sparkline(points: g.sparkline, color: t.accent).frame(height: 40)
             }
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(g.rows.prefix(rows).enumerated()), id: \.offset) { _, r in
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(r.name).font(geist(12, .semibold)).foregroundColor(t.text).lineLimit(1)
+                        HStack(alignment: .center) {
+                            // The dashed line at 4 runs behind the words: they sit on the page colour.
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(r.name).font(geist(13, .medium)).foregroundColor(t.text).lineLimit(1)
+                                Text(countText(c, r.count)).font(geist(10)).foregroundColor(t.secondary).lineLimit(1)
+                            }
+                            .padding(.horizontal, 3)
+                            .background(t.page)
                             Spacer()
-                            if let v = r.grade { Text(GradeMath.format(v)).font(geist(12, .semibold)).foregroundColor(r.tone.map { t.tone($0) } ?? t.secondary) }
+                            if let v = r.grade, let tone = r.tone {
+                                GradePill(text: GradeMath.format(v), tone: tone, theme: t, size: 12)
+                            }
                         }
                         GradeLine(row: r, scale: g.scale, theme: t).frame(height: 26)
                     }
                 }
             }
+            .background(FourLine(scale: g.scale, theme: t))
             Spacer(minLength: 0)
             ScaleLabels(scale: g.scale, theme: t)
         }
     }
 }
 
-/// The trend as a thin line, rising to the right when the average rises.
+/// The trend as a smooth curve with a soft area below it. Mirrors the app's grade chart spark painter.
 struct Sparkline: View {
     let points: [Double]
     let color: Color
-    let baseline: Color
 
     var body: some View {
         Canvas { ctx, size in
+            let inset: CGFloat = 5
             guard points.count >= 2 else {
                 var p = Path()
-                p.move(to: CGPoint(x: 0, y: size.height / 2))
-                p.addLine(to: CGPoint(x: size.width, y: size.height / 2))
-                ctx.stroke(p, with: .color(baseline), lineWidth: 1.5)
+                p.move(to: CGPoint(x: inset, y: size.height / 2))
+                p.addLine(to: CGPoint(x: size.width - inset, y: size.height / 2))
+                ctx.stroke(p, with: .color(color.opacity(0.4)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 return
             }
-            let pad: CGFloat = 3
-            let h = size.height - 2 * pad
-            let step = size.width / CGFloat(points.count - 1)
-            var path = Path()
-            for (i, v) in points.enumerated() {
-                let pt = CGPoint(x: CGFloat(i) * step, y: pad + h * CGFloat(1 - v))
-                if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            let w = size.width - 2 * inset
+            let h = size.height - 2 * inset
+            let step = w / CGFloat(points.count - 1)
+            let pts = points.enumerated().map { CGPoint(x: inset + CGFloat($0.offset) * step, y: inset + h * CGFloat(1 - $0.element)) }
+
+            var line = Path()
+            line.move(to: pts[0])
+            for i in 1..<pts.count {
+                let a = pts[i - 1], b = pts[i]
+                let mid = (a.x + b.x) / 2
+                line.addCurve(to: b, control1: CGPoint(x: mid, y: a.y), control2: CGPoint(x: mid, y: b.y))
             }
-            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            if let last = points.last {
-                let r: CGFloat = 3.5
-                let c = CGPoint(x: size.width - r, y: pad + h * CGFloat(1 - last))
-                ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(color))
-            }
+
+            var area = line
+            area.addLine(to: CGPoint(x: pts[pts.count - 1].x, y: size.height))
+            area.addLine(to: CGPoint(x: pts[0].x, y: size.height))
+            area.closeSubpath()
+            ctx.fill(area, with: .linearGradient(
+                Gradient(colors: [color.opacity(0.22), color.opacity(0)]),
+                startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: size.height)))
+
+            ctx.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            let last = pts[pts.count - 1]
+            let r: CGFloat = 3.5
+            ctx.fill(Path(ellipseIn: CGRect(x: last.x - r, y: last.y - r, width: 2 * r, height: 2 * r)), with: .color(color))
         }
     }
 }
 
-/// One subject on the shared grade line: dots per grade (radius from weight), a tick for the average and a dashed
-/// line at 4. The same position means the same grade in every row.
+/// The dashed line at 4, one line behind all rows.
+struct FourLine: View {
+    let scale: GradeScale
+    let theme: Theme
+
+    var body: some View {
+        GeometryReader { g in
+            Path { p in
+                let x = 8 + (g.size.width - 16) * CGFloat(scale.fourPosition)
+                p.move(to: CGPoint(x: x, y: 0))
+                p.addLine(to: CGPoint(x: x, y: g.size.height))
+            }
+            .stroke(theme.secondary.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+        }
+    }
+}
+
+/// One subject on the shared grade line: a 1.5pt rail (the part left of 4 in the bad colour), the average tick, then
+/// the dots on top with a ring in the page colour. The same position means the same grade in every row.
 struct GradeLine: View {
     let row: GradesModel.Row
     let scale: GradeScale
@@ -153,16 +194,16 @@ struct GradeLine: View {
             let w = size.width - 2 * inset
             let midY = size.height / 2
             func x(_ pos: Double) -> CGFloat { inset + w * CGFloat(pos) }
+            let four = x(scale.fourPosition)
 
-            var base = Path()
-            base.move(to: CGPoint(x: inset, y: midY))
-            base.addLine(to: CGPoint(x: inset + w, y: midY))
-            ctx.stroke(base, with: .color(theme.hairline), lineWidth: 1)
-
-            var four = Path()
-            four.move(to: CGPoint(x: x(scale.fourPosition), y: 0))
-            four.addLine(to: CGPoint(x: x(scale.fourPosition), y: size.height))
-            ctx.stroke(four, with: .color(theme.secondary.opacity(0.7)), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+            var rail = Path()
+            rail.move(to: CGPoint(x: four, y: midY))
+            rail.addLine(to: CGPoint(x: inset + w, y: midY))
+            ctx.stroke(rail, with: .color(theme.text.opacity(0.11)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            var low = Path()
+            low.move(to: CGPoint(x: inset, y: midY))
+            low.addLine(to: CGPoint(x: four, y: midY))
+            ctx.stroke(low, with: .color(theme.bad.opacity(0.35)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
 
             if let tick = row.tickPosition {
                 let bar = CGRect(x: x(tick) - 1.5, y: midY - 12, width: 3, height: 24)
@@ -170,11 +211,11 @@ struct GradeLine: View {
             }
 
             for d in row.dots {
-                let r = CGFloat(d.radius) * 0.9
+                let r = CGFloat(d.radius)
                 let rect = CGRect(x: x(d.position) - r, y: midY - r, width: 2 * r, height: 2 * r)
-                ctx.fill(Path(ellipseIn: rect), with: .color(theme.tone(d.tone).opacity(0.85)))
+                ctx.fill(Path(ellipseIn: rect), with: .color(theme.tone(d.tone)))
+                ctx.stroke(Path(ellipseIn: rect), with: .color(theme.page), lineWidth: 1.5)
             }
-
         }
     }
 }

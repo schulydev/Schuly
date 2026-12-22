@@ -59,6 +59,7 @@ Map<String, String> widgetStrings(AppLocalizations t) => {
       'reportAbsence': t.absenceReportTitle,
       'timetable': t.tabTimetable,
       'breakLabel': t.widgetBreak,
+      'lunchBreak': t.widgetLunchBreak,
       'newGrades': t.widgetNewGrades,
     };
 

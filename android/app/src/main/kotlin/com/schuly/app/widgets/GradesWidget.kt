@@ -35,7 +35,7 @@ class GradesWidget : GlanceAppWidget() {
 
 @Composable
 private fun Grades(context: Context, s: Snapshot) {
-    val ink = Ink.of(context, s)
+    val accent = accentOf(s)
     Frame(link(context, "grades")) {
         if (s.average == null && s.subjects.isEmpty()) {
             Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Vertical.CenterVertically) {
@@ -46,17 +46,17 @@ private fun Grades(context: Context, s: Snapshot) {
         } else when (fit()) {
             Fit.SMALL -> Column(GlanceModifier.fillMaxSize()) {
                 T(context.getString(R.string.w_semester_average), 12, Pal.sub.provider, FontWeight.Medium)
-                s.average?.let { Img(Charts.number(context, oneDecimal(it), 46f, ink.text)) }
+                s.average?.let { Pic(Charts.number(context, oneDecimal(it), 46f), accent) }
                 Box(GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
-                    if (s.trend.size > 1) Img(Charts.sparkline(context, s.trend, LocalSize.current.width.value - 28, 40f, ink.accent), GlanceModifier.fillMaxWidth().height(40.dp))
+                    if (s.trend.size > 1) Pic(Charts.sparkline(context, s.trend, LocalSize.current.width.value - 28, 40f), accent)
                 }
             }
             Fit.MEDIUM -> Row(GlanceModifier.fillMaxSize()) {
                 Column(GlanceModifier.width(104.dp).fillMaxHeight()) {
                     T(context.getString(R.string.w_semester_average), 12, Pal.sub.provider, FontWeight.Medium)
-                    s.average?.let { Img(Charts.number(context, oneDecimal(it), 46f, ink.text)) }
+                    s.average?.let { Pic(Charts.number(context, oneDecimal(it), 46f), accent) }
                     Box(GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
-                        if (s.trend.size > 1) Img(Charts.sparkline(context, s.trend, 100f, 30f, ink.accent), GlanceModifier.fillMaxWidth().height(30.dp))
+                        if (s.trend.size > 1) Pic(Charts.sparkline(context, s.trend, 100f, 30f), accent)
                     }
                 }
                 HSpace(18)
@@ -70,23 +70,23 @@ private fun Grades(context: Context, s: Snapshot) {
                                 if (g.subject.isNotEmpty()) T(g.subject, 11, Pal.sub.provider)
                             }
                             HSpace(6)
-                            Img(Charts.pill(context, gradeLabel(g.score), tone(g.score), ink, 22f))
+                            Pic(Charts.pill(context, gradeLabel(g.score), tone(g.score), 22f), accent)
                         }
                     }
                 }
             }
             Fit.LARGE -> Column(GlanceModifier.fillMaxSize()) {
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
-                    s.average?.let { Img(Charts.number(context, oneDecimal(it), 36f, ink.text)) }
+                    s.average?.let { Pic(Charts.number(context, oneDecimal(it), 36f), accent) }
                     HSpace(10)
                     Column(GlanceModifier.defaultWeight()) {
                         T(context.getString(R.string.w_semester_average), 13, Pal.sub.provider, FontWeight.Medium)
                     }
-                    if (s.trend.size > 1) Img(Charts.sparkline(context, s.trend, 70f, 30f, ink.accent))
+                    if (s.trend.size > 1) Pic(Charts.sparkline(context, s.trend, 70f, 30f), accent)
                 }
                 VSpace(6)
                 val size = LocalSize.current
-                if (s.subjects.isNotEmpty()) Img(Charts.gradeChart(context, s.subjects, size.width.value - 28, size.height.value - 28 - 50, ink, compact = size.width < 200.dp), GlanceModifier.fillMaxWidth().padding(top = 2.dp))
+                if (s.subjects.isNotEmpty()) Pic(Charts.gradeChart(context, s.subjects, size.width.value - 28, size.height.value - 28 - 50, compact = size.width < 200.dp), accent)
             }
         }
     }

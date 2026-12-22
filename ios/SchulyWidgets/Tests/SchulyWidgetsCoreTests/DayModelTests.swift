@@ -242,3 +242,80 @@ final class TestNameTests: XCTestCase {
         XCTAssertNil(m.holidayTitle)
     }
 }
+
+final class RoundThreeTests: XCTestCase {
+    let cal = calendar()
+
+    func testDateFormats() {
+        let en = Fmt(calendar: cal, localeId: "en")
+        XCTAssertEqual(en.dateShort(date(2026, 11, 6)), "Fri, 6 Nov")
+        XCTAssertEqual(en.dayMonth(date(2027, 1, 1)), "1 Jan")
+        let de = Fmt(calendar: cal, localeId: "de")
+        XCTAssertEqual(de.dayMonth(date(2027, 1, 1)), "1. Jan.")
+        let d = de.dateShort(date(2026, 11, 6))
+        XCTAssertTrue(d.hasPrefix("Fr, 6. Nov"), d)
+    }
+
+    func testLunchBreakRule() {
+        XCTAssertTrue(DayModel.isLunch(start: date(2026, 11, 6, 11, 35), end: date(2026, 11, 6, 13, 30), calendar: cal))
+        XCTAssertTrue(DayModel.isLunch(start: date(2026, 11, 6, 12, 0), end: date(2026, 11, 6, 12, 30), calendar: cal))
+        XCTAssertFalse(DayModel.isLunch(start: date(2026, 11, 6, 12, 0), end: date(2026, 11, 6, 12, 29), calendar: cal))
+        XCTAssertFalse(DayModel.isLunch(start: date(2026, 11, 6, 10, 45), end: date(2026, 11, 6, 12, 0), calendar: cal))
+        XCTAssertFalse(DayModel.isLunch(start: date(2026, 11, 6, 12, 0), end: date(2026, 11, 6, 13, 31), calendar: cal))
+    }
+
+    func testStringsLunchAndGermanFallbacks() {
+        XCTAssertEqual(Strings([:], locale: "en").get("lunchBreak"), "Lunch break")
+        XCTAssertEqual(Strings([:], locale: "de").get("lunchBreak"), "Mittagspause")
+        XCTAssertEqual(Strings([:], locale: "de").get("shortReportAbsence"), "Absenz")
+        XCTAssertEqual(Strings(["lunchBreak": "X"], locale: "de").get("lunchBreak"), "X")
+        XCTAssertEqual(Strings([:], locale: "en").fill("gradesCount", ["n": "3"]), "3 grades")
+    }
+
+    func testSoftBreaks() {
+        XCTAssertEqual(Wrap.softBreaks("Herbstferien"), "Herbstferien") // 12 characters stays whole
+        XCTAssertEqual(Wrap.softBreaks("Weihnachtsferien"), "Weihnachts\u{200B}ferien")
+        XCTAssertEqual(Wrap.softBreaks("Projektwoche 2026"), "Projektwoche 2026")
+        XCTAssertEqual(Wrap.softBreaks("Sommerferienwoche"), "Sommerferien\u{200B}woche")
+        XCTAssertEqual(Wrap.softBreaks("Kurz"), "Kurz")
+        XCTAssertEqual(Wrap.longestPart(Wrap.softBreaks("Weihnachtsferien")), 10)
+        XCTAssertGreaterThan(Wrap.fontSize(for: "Weihnachtsferien", width: 120, min: 15, max: 26), Wrap.fontSize(for: "Weihnachtsferienzeit", width: 120, min: 15, max: 26) - 0.001)
+        XCTAssertEqual(Wrap.fontSize(for: "Ferien", width: 120, min: 15, max: 26), 26)
+    }
+
+    func testSchoolYear() {
+        XCTAssertEqual(SchoolYear.label(date(2026, 8, 1), calendar: cal), "2026/27")
+        XCTAssertEqual(SchoolYear.label(date(2027, 7, 31), calendar: cal), "2026/27")
+        XCTAssertEqual(SchoolYear.label(date(2027, 8, 1), calendar: cal), "2027/28")
+        XCTAssertEqual(SchoolYear.label(date(2099, 9, 1), calendar: cal), "2099/00")
+    }
+
+    func testHolidayKnowsTheFirstSchoolDayAfterIt() {
+        let h = AgendaEntry(id: "h", type: .holiday, title: "Ferien", start: date(2026, 11, 2), end: date(2026, 11, 9))
+        let a = [h, lesson("m1", "Mathe", date(2026, 11, 9, 8, 0)), lesson("m2", "Deutsch", date(2026, 11, 9, 9, 0)), lesson("d", "Spaeter", date(2026, 11, 10, 8))]
+        let m = DayModel.make(snapshot: snap(a), now: date(2026, 11, 4, 10), calendar: cal)
+        XCTAssertEqual(m.mode, .holiday)
+        XCTAssertEqual(m.afterDay, date(2026, 11, 9))
+        XCTAssertEqual(m.afterLessons.map { $0.id }, ["m1", "m2"])
+    }
+
+    func testHolidayWithoutLaterLessonsHasNoAfterDay() {
+        let h = AgendaEntry(id: "h", type: .holiday, title: "Ferien", start: date(2026, 11, 2), end: date(2026, 11, 9))
+        let m = DayModel.make(snapshot: snap([h]), now: date(2026, 11, 4, 10), calendar: cal)
+        XCTAssertNil(m.afterDay)
+        XCTAssertTrue(m.afterLessons.isEmpty)
+    }
+
+    func testSparklineRangeIsAtLeastHalfAGradeAndAtMostFive() {
+        let tiny = GradesModel.normalise([4.8, 4.85])
+        XCTAssertEqual(tiny[0], 0.5 - 0.025 / 0.5, accuracy: 0.0001)
+        let wide = GradesModel.normalise([1, 6])
+        XCTAssertEqual(wide[0], 0.0, accuracy: 0.0001)
+        XCTAssertEqual(wide[1], 1.0, accuracy: 0.0001)
+    }
+
+    func testRowCountsDots() {
+        let g = Grades(label: nil, average: 4.5, trend: [], subjects: [SubjectGrades(name: "A", grade: 4.5, exact: nil, dots: [GradeDot(s: 4, w: 1), GradeDot(s: 5, w: 1)])], newest: [])
+        XCTAssertEqual(GradesModel(g).rows[0].count, 2)
+    }
+}

@@ -50,6 +50,7 @@ public struct GradesModel: Equatable {
         public var tickPosition: Double?
         public var tone: Tone?
         public var dots: [Dot]
+        public var count: Int
     }
 
     public struct Pill: Equatable {
@@ -86,7 +87,8 @@ public struct GradesModel: Equatable {
             return Row(
                 name: s.name, grade: s.grade ?? s.exact, tickPosition: tick.map { sc.position($0) },
                 tone: (s.grade ?? s.exact).map { Tone.of($0) },
-                dots: s.dots.map { Dot(position: sc.position($0.s), radius: GradeMath.dotRadius(weight: $0.w), tone: Tone.of($0.s)) })
+                dots: s.dots.map { Dot(position: sc.position($0.s), radius: GradeMath.dotRadius(weight: $0.w), tone: Tone.of($0.s)) },
+                count: s.dots.count)
         }
         pills = g.newest.prefix(3).map { Pill(title: $0.title, subject: $0.subject, text: GradeMath.format($0.score), tone: Tone.of($0.score), date: $0.date) }
         sparkline = GradesModel.normalise(g.trend)
@@ -96,7 +98,7 @@ public struct GradesModel: Equatable {
     static func normalise(_ t: [Double]) -> [Double] {
         guard t.count >= 2, let lo = t.min(), let hi = t.max() else { return [] }
         // A flat trend sits in the middle; a small one is not blown up to the full height.
-        let span = max(hi - lo, 0.5)
+        let span = min(5, max(hi - lo, 0.5))
         let mid = (hi + lo) / 2
         return t.map { min(1, max(0, 0.5 + ($0 - mid) / span)) }
     }

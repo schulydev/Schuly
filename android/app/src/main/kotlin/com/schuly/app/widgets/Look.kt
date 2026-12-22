@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
@@ -55,6 +56,16 @@ object Pal {
     val event = Tok(0xFF8254C4, 0xFFBC98F9)
     val holiday = Tok(0xFFB77610, 0xFFFBBF24)
     val good = Tok(0xFF00884B, 0xFF4ADE80)
+    val dim = Tok(0xFFA7ABB3, 0xFF5E636D)
+    val bad = Tok(0xFFDE2024, 0xFFF87171)
+    val warn = Tok(0xFFB77610, 0xFFFBBF24)
+    val ok = Tok(0xFF484848, 0xFFD3D6DC)
+    val goodBg = Tok(0xFFD5F9E0, 0xFF12291C)
+    val warnBg = Tok(0xFFFFF0C5, 0xFF30260D)
+    val badBg = Tok(0xFFFFE5E1, 0xFF351A1C)
+    val okBg = Tok(0xFFF1F2F4, 0xFF1C1E24)
+    val idTop = Tok(0xFFF7F7F7, 0xFF1D2027)
+    val idBottom = Tok(0xFFEAEAEA, 0xFF0E0F13)
     val idCard = Tok(0xFFF7F7F7, 0xFF1D2027)
 }
 
@@ -70,10 +81,16 @@ fun zone(): ZoneId = ZoneId.systemDefault()
 
 object Fmt {
     private fun f(pattern: String) = DateTimeFormatter.ofPattern(pattern, Locale.getDefault())
+    private val de get() = Locale.getDefault().language == "de"
     fun hm(ms: Long): String = f("HH:mm").format(java.time.Instant.ofEpochMilli(ms).atZone(zone()))
     fun weekday(d: LocalDate): String = f("EEEE").format(d)
     fun weekdayShort(d: LocalDate): String = f("EEE").format(d).trimEnd('.')
-    fun dayMonth(d: LocalDate): String = f("d. MMM").format(d)
+
+    /** "6 Nov" in English, "6. Nov." in German. */
+    fun dayMonth(d: LocalDate): String = if (de) f("d. MMM").format(d).trimEnd('.') + "." else f("d MMM").format(d)
+
+    /** "Fri, 6 Nov" in English, "Fr, 6. Nov." in German. */
+    fun dayShortDate(d: LocalDate): String = weekdayShort(d) + ", " + dayMonth(d)
     fun dayLong(d: LocalDate): String = f("EEEE, d. MMMM").format(d)
 }
 
@@ -107,8 +124,15 @@ fun fit(): Fit {
 fun T(text: String, size: Int, color: ColorProvider, weight: FontWeight = FontWeight.Normal, lines: Int = 1, modifier: GlanceModifier = GlanceModifier) =
     Text(text, modifier, style = TextStyle(color = color, fontSize = size.sp, fontWeight = weight), maxLines = lines)
 
+/** A [Layers] picture at its own size; each layer is tinted with its day/night colour, so a theme switch recolours it at once. */
 @Composable
-fun Img(bitmap: Bitmap, modifier: GlanceModifier = GlanceModifier) = Image(ImageProvider(bitmap), null, modifier, ContentScale.Fit)
+fun Pic(layers: Layers, accent: ColorProvider, modifier: GlanceModifier = GlanceModifier, describe: String? = null) {
+    Box(modifier.width(layers.wDp.dp).height(layers.hDp.dp)) {
+        for ((key, bitmap) in layers.entries()) {
+            Image(ImageProvider(bitmap), describe, GlanceModifier.fillMaxSize(), ContentScale.FillBounds, colorFilter = ColorFilter.tint(if (key === Layers.ACCENT) accent else (key as Tok).provider))
+        }
+    }
+}
 
 /** The widget's surface: the card colour, round, tapping anywhere leads to [tap]. */
 @Composable
@@ -143,8 +167,23 @@ fun FullRow(modifier: GlanceModifier = GlanceModifier, vertical: Alignment.Verti
 @Composable
 fun localContext(): Context = LocalContext.current
 
-/** The largest size, up to [maxSp], at which the longest word of [text] still fits [widthDp]; a word is never broken in the middle. */
-fun fitSize(text: String, widthDp: Float, maxSp: Int, minSp: Int = 11): Int {
-    val longest = text.split(' ', '-', '/').maxOfOrNull { it.length } ?: 1
-    return (widthDp / (longest.coerceAtLeast(1) * 0.6f)).toInt().coerceIn(minSp, maxSp)
+/** Where a long compound may break: before these tails, never in the middle of a part. */
+private val TAILS = listOf("ferien", "woche", "tag", "prüfung", "stunde", "unterricht", "test", "arbeit", "lektion", "break", "holidays", "week", "exam", "lesson")
+
+/** [title] with a break point before each known tail of a long word, and after hyphens and slashes. */
+fun softBreaks(title: String): String = title.split(' ').joinToString(" ") { word ->
+    var w = word.replace("-", "-\u200B").replace("/", "/\u200B")
+    if (word.length > 10) for (t in TAILS) {
+        val i = w.lowercase().indexOf(t, 3)
+        if (i > 0 && w[i - 1] != '\u200B' && w[i - 1] != '-') { w = w.substring(0, i) + "\u200B" + w.substring(i); break }
+    }
+    w
 }
+
+private fun longestPart(text: String) = text.split(' ', '-', '/', '\u200B').maxOfOrNull { it.length } ?: 1
+
+/** The largest size, up to [maxSp], at which the longest part of [text] still fits [widthDp]; a part is never broken in the middle. */
+fun fitSize(text: String, widthDp: Float, maxSp: Int, minSp: Int = 11): Int = (widthDp / (longestPart(text).coerceAtLeast(1) * 0.6f)).toInt().coerceIn(minSp, maxSp)
+
+/** Whether the longest part fits [widthDp] even at [minSp]; when not, the text is cut with an ellipsis on one line instead. */
+fun fitsWord(text: String, widthDp: Float, minSp: Int) = longestPart(text) * 0.6f * minSp <= widthDp

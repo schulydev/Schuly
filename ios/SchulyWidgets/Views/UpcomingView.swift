@@ -28,7 +28,7 @@ struct UpcomingView: View {
             if let n = m.nextTest {
                 TypeTag(type: .test, str: c.str, theme: t)
                 Spacer(minLength: 2)
-                Text(n.title).font(geist(15, .semibold)).foregroundColor(t.text).lineLimit(2)
+                Text(n.title).font(geist(15, .semibold)).foregroundColor(t.text).lineLimit(n.title.contains(" ") ? 2 : 1).truncationMode(.tail)
                 Text(c.fmt.dateShort(n.start)).font(geist(12)).foregroundColor(t.secondary)
                 Spacer(minLength: 2)
                 Text(c.str.daysLeft(n.daysLeft)).tight(26, .bold).foregroundColor(t.text).lineLimit(1).minimumScaleFactor(0.6).widgetAccentable()
@@ -48,11 +48,12 @@ struct UpcomingView: View {
                 Text(c.str.get("nothingComing")).tight(20).foregroundColor(t.text)
                 Spacer(minLength: 0)
             } else {
+                Spacer(minLength: 0)
                 ForEach(Array(m.items.prefix(limit).enumerated()), id: \.offset) { _, i in
                     HStack(spacing: 12) {
                         DayTile(weekday: c.fmt.weekdayShort(i.tileDate), day: c.fmt.dayNumber(i.tileDate), theme: t, size: 44)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(i.title).font(geist(14, .semibold)).foregroundColor(t.text).lineLimit(1)
+                            Text(i.title).font(geist(14, .semibold)).foregroundColor(t.text).lineLimit(1).truncationMode(.tail)
                             HStack(spacing: 8) {
                                 TypeTag(type: i.type, str: c.str, theme: t)
                                 Text(c.str.daysLeft(i.daysLeft)).font(geist(11)).foregroundColor(t.secondary)
@@ -64,6 +65,6 @@ struct UpcomingView: View {
                 Spacer(minLength: 0)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }

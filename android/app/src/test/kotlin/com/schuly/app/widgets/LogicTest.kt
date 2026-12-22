@@ -46,6 +46,20 @@ class LogicTest {
         assertEquals(LocalDate.of(2026, 11, 6), v.holidayUntil)
     }
 
+    @Test fun aHolidayKnowsTheFirstSchoolDayAfterIt() {
+        val holiday = Entry("h", "holiday", "Herbstferien", null, null, ms(2026, 11, 2), ms(2026, 11, 6, 23, 59))
+        val v = resolveToday(friday.drop(2) + holiday, ms(2026, 11, 6, 10, 0), zone)
+        assertEquals(LocalDate.of(2026, 11, 10), v.afterDay)
+        assertEquals(1, v.afterRows.size)
+    }
+
+    @Test fun aLongBreakAroundNoonIsLunch() {
+        val rows = dayRows(listOf(lesson("Maths", 6, 10, 10, 11, 45), lesson("Sport", 6, 12, 45, 14, 20), lesson("Last", 6, 14, 30, 15, 15)), LocalDate.of(2026, 11, 6), zone)
+        assertEquals(listOf(false, true, false, true, false), rows.map { it.isBreak })
+        assertEquals(true, rows[1].isLunch(zone))
+        assertEquals(false, rows[3].isLunch(zone))
+    }
+
     @Test fun nothingAtAllIsEmpty() {
         assertEquals(Kind.EMPTY, resolveToday(emptyList(), ms(2026, 11, 6, 10, 0), zone).kind)
     }

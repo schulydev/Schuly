@@ -27,6 +27,16 @@ enum ActionKind: String, AppEnum {
 
     var stringKey: String { rawValue }
 
+    /// One short word for the round buttons.
+    var shortKey: String {
+        switch self {
+        case .studentId: return "shortStudentId"
+        case .authenticator: return "shortAuthenticator"
+        case .reportAbsence: return "shortReportAbsence"
+        case .timetable: return "shortTimetable"
+        }
+    }
+
     var symbol: String {
         switch self {
         case .studentId: return "person.text.rectangle"
@@ -49,7 +59,7 @@ struct ActionConfigurationIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Action"
     static let description = IntentDescription("Choose the shortcut this widget opens.")
 
-    @Parameter(title: "Action", default: .studentId)
+    @Parameter(title: "Action", default: .authenticator)
     var action: ActionKind
 }
 

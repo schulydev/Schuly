@@ -1276,5 +1276,6 @@
     }
   },
   "widgetBreak": "Break",
-  "widgetNewGrades": "New grades"
+  "widgetNewGrades": "New grades",
+  "widgetLunchBreak": "Lunch break"
 }
