@@ -210,9 +210,9 @@ class _RootScreenState extends State<RootScreen> {
         title: t.pushPromptTitle,
         body: Text(t.pushPromptBody),
         footer: SheetButtons(
-          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(sheetCtx).pop(), child: Text(t.pushPromptNotNow)),
+          left: FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(), child: Text(t.pushPromptNotNow)),
           right: FButton(
-            style: blockButton(FButtonStyle.primary),
+            variant: .primary, size: .lg,
             onPress: () {
               Navigator.of(sheetCtx).pop();
               unawaited(PushService.instance.enable());
@@ -287,7 +287,7 @@ class _RootScreenState extends State<RootScreen> {
     final colors = context.theme.colors;
     final isPrivate = AppModeService.instance.isPrivate;
 
-    final muted = context.theme.typography.lg.copyWith(color: colors.mutedForeground);
+    final muted = context.theme.typography.body.md.copyWith(color: colors.mutedForeground);
     return FScaffold(
       child: SafeArea(
         child: Column(
@@ -302,9 +302,9 @@ class _RootScreenState extends State<RootScreen> {
                     children: [
                       ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset('assets/app_icon.png', width: 88, height: 88)),
                       const SizedBox(height: 24),
-                      Text(t.appTitle, style: context.theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
+                      Text(t.appTitle, style: context.theme.typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
                       const SizedBox(height: 6),
-                      if (_notice != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(_notice!, textAlign: TextAlign.center, style: context.theme.typography.lg)),
+                      if (_notice != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(_notice!, textAlign: TextAlign.center, style: context.theme.typography.body.md)),
                       Text(isPrivate ? t.gatePrivateNote : t.gateSignInNote, textAlign: TextAlign.center, style: muted),
                     ],
                   ),
@@ -312,11 +312,11 @@ class _RootScreenState extends State<RootScreen> {
               ),
             ),
             if (isPrivate) ...[
-              FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _connectPrivate, child: Text(t.gateConnectSchool)),
-              FButton(style: blockButton(FButtonStyle.outline), onPress: () => AppModeService.instance.setMode(AppMode.account), child: Text(t.gateUseAccount)),
+              FButton(variant: .primary, size: .lg, onPress: _busy ? null : _connectPrivate, child: Text(t.gateConnectSchool)),
+              FButton(variant: .outline, size: .lg, onPress: () => AppModeService.instance.setMode(AppMode.account), child: Text(t.gateUseAccount)),
             ] else ...[
-              FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _signIn, child: Text(t.signIn)),
-              FButton(style: blockButton(FButtonStyle.outline), onPress: () => AppModeService.instance.setMode(AppMode.private), child: Text(t.gateUsePrivate)),
+              FButton(variant: .primary, size: .lg, onPress: _busy ? null : _signIn, child: Text(t.signIn)),
+              FButton(variant: .outline, size: .lg, onPress: () => AppModeService.instance.setMode(AppMode.private), child: Text(t.gateUsePrivate)),
             ],
             const CheckForUpdatesLink(),
             const SizedBox(height: 8),

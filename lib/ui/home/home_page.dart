@@ -144,9 +144,9 @@ class _HomePageState extends State<HomePage> {
                   onPress: () => TabRequests.request(DashboardTab.grades),
                   child: Row(
                     children: [
-                      CountTo(average, format: oneDecimal, style: typography.xl4.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.4)),
+                      CountTo(average, format: oneDecimal, style: typography.body.xl4.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.4)),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(t.gradesSemesterAverage, style: typography.sm.copyWith(color: context.theme.colors.mutedForeground))),
+                      Expanded(child: Text(t.gradesSemesterAverage, style: typography.body.xs.copyWith(color: context.theme.colors.mutedForeground))),
                       if (trend.length > 1) Sparkline(trend, width: 104, height: 40),
                     ],
                   ),
@@ -216,7 +216,7 @@ class _HomePageState extends State<HomePage> {
       prefix: DateTile(weekday: dates.weekdayShort(start), day: start.day),
       title: Text(a.title.isNotEmpty ? a.title : kind),
       subtitle: Text(sub),
-      details: Text(kind, style: typography.xs.copyWith(fontWeight: FontWeight.w500, color: color)),
+      details: Text(kind, style: typography.body.xs2.copyWith(fontWeight: FontWeight.w500, color: color)),
     );
   }
 }

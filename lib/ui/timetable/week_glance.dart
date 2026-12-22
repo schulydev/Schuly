@@ -75,7 +75,7 @@ class WeekGlance extends StatelessWidget {
       final box = Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
         decoration: BoxDecoration(color: a.color.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(4)),
-        child: Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.xs.copyWith(fontSize: 10, fontWeight: FontWeight.w500, color: a.color, height: 1.3)),
+        child: Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.xs2.copyWith(fontSize: 10, fontWeight: FontWeight.w500, color: a.color, height: 1.3)),
       );
       return a.onTap == null ? box : FTappable(onPress: a.onTap, child: box);
     }
@@ -108,10 +108,15 @@ class WeekGlance extends StatelessWidget {
                       if (items.length > 1)
                         FButton(
                           onPress: () => _showMore(context, t, dates, d, items),
-                          style: FButtonStyle.outline((s) => s.copyWith(
-                                decoration: s.decoration.map((b) => b.copyWith(color: const Color(0x00000000), borderRadius: BorderRadius.circular(4))),
-                                contentStyle: (c) => c.copyWith(padding: const EdgeInsets.symmetric(vertical: 2), textStyle: c.textStyle.map((ts) => ts.copyWith(fontSize: 10, color: colors.mutedForeground))),
-                              )),
+                          variant: .outline,
+                          style: .delta(
+                            decoration: .delta([.all(.shapeDelta(color: const Color(0x00000000), shape: RoundedRectangleBorder(side: BorderSide(color: colors.border), borderRadius: BorderRadius.circular(4))))]),
+                            contentStyle: .delta(
+                              constraints: const BoxConstraints(minHeight: 18),
+                              padding: const .value(EdgeInsets.zero),
+                              textStyle: .delta([.all(.delta(fontSize: 10, color: colors.mutedForeground))]),
+                            ),
+                          ),
                           child: Text('+${items.length - 1}'),
                         ),
                     ],
@@ -137,7 +142,7 @@ class WeekGlance extends StatelessWidget {
                   Positioned(
                     top: (h - startHour) * 60 * pxm - 6,
                     right: 4,
-                    child: Text('$h', style: typography.xs.copyWith(fontSize: 9, color: colors.mutedForeground, height: 1.3)),
+                    child: Text('$h', style: typography.body.xs2.copyWith(fontSize: 9, color: colors.mutedForeground, height: 1.3)),
                   ),
               ],
             ),
@@ -162,7 +167,7 @@ class WeekGlance extends StatelessWidget {
     );
 
     Widget dot(Color c) => Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 6), decoration: BoxDecoration(color: c, shape: BoxShape.circle));
-    Widget legend(Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [dot(c), Text(label, style: typography.xs.copyWith(color: colors.mutedForeground))]);
+    Widget legend(Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [dot(c), Text(label, style: typography.body.xs2.copyWith(color: colors.mutedForeground))]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -207,7 +212,7 @@ class WeekGlance extends StatelessWidget {
               for (final a in items)
                 FTile(
                   title: Text(a.title),
-                  details: Text(a.kind, style: context.theme.typography.xs.copyWith(fontWeight: FontWeight.w500, color: a.color)),
+                  details: Text(a.kind, style: context.theme.typography.body.xs2.copyWith(fontWeight: FontWeight.w500, color: a.color)),
                   onPress: a.onTap,
                 ),
             ],
@@ -337,8 +342,8 @@ class _DayColumn extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.xs.copyWith(fontSize: 10, fontWeight: FontWeight.w600, height: 1.2)),
-                              if (a.place?.isNotEmpty == true) Text(a.place!, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.xs.copyWith(fontSize: 10, color: colors.mutedForeground, height: 1.2)),
+                              Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.xs2.copyWith(fontSize: 10, fontWeight: FontWeight.w600, height: 1.2)),
+                              if (a.place?.isNotEmpty == true) Text(a.place!, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.xs2.copyWith(fontSize: 10, color: colors.mutedForeground, height: 1.2)),
                             ],
                           ),
                         ),

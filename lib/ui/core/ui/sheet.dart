@@ -65,8 +65,8 @@ class SchulySheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title, style: typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.18)),
-                          if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: typography.sm.copyWith(color: colors.mutedForeground))),
+                          Text(title, style: typography.body.lg.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.18)),
+                          if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: typography.body.xs.copyWith(color: colors.mutedForeground))),
                         ],
                       ),
                     ),
@@ -75,12 +75,14 @@ class SchulySheet extends StatelessWidget {
                     FButton(
                       onPress: onAction ?? () => Navigator.of(context).pop(),
                       mainAxisSize: MainAxisSize.min,
-                      style: FButtonStyle.ghost((s) => s.copyWith(
-                            contentStyle: (c) => c.copyWith(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                              textStyle: FWidgetStateMap.all(typography.base.copyWith(fontWeight: FontWeight.w500, color: tokens.ink, height: 1)),
-                            ),
-                          )),
+                      variant: .ghost,
+                      style: .delta(
+                        contentStyle: .delta(
+                          constraints: const BoxConstraints(minHeight: 34),
+                          padding: const .value(EdgeInsets.symmetric(horizontal: 8)),
+                          textStyle: .delta([.all(.delta(color: tokens.ink))]),
+                        ),
+                      ),
                       child: Text(action!),
                     ),
                 ],

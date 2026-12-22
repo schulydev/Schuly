@@ -87,11 +87,11 @@ class _PastLine extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: 44 + 10),
-            SizedBox(width: 14, child: Center(child: Icon(FIcons.check, size: 14, color: colors.mutedForeground))),
+            SizedBox(width: 14, child: Center(child: Icon(FLucideIcons.check, size: 14, color: colors.mutedForeground))),
             const SizedBox(width: 10 + 14),
-            Text(AppLocalizations.of(context)!.timetableLessons(count), style: context.theme.typography.sm.copyWith(color: colors.mutedForeground)),
+            Text(AppLocalizations.of(context)!.timetableLessons(count), style: context.theme.typography.body.xs.copyWith(color: colors.mutedForeground)),
             const SizedBox(width: 4),
-            AnimatedRotation(turns: open ? 0.5 : 0, duration: Motion.of(context, Motion.base), curve: Motion.ease, child: Icon(FIcons.chevronDown, size: 16, color: colors.mutedForeground)),
+            AnimatedRotation(turns: open ? 0.5 : 0, duration: Motion.of(context, Motion.base), curve: Motion.ease, child: Icon(FLucideIcons.chevronDown, size: 16, color: colors.mutedForeground)),
           ],
         ),
       ),
@@ -136,8 +136,8 @@ class _Row extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(formatHm(item.start), textAlign: TextAlign.right, style: (isBreak ? typography.xs : typography.sm).copyWith(color: colors.mutedForeground, height: 1.25)),
-          if (showEnd) Text(formatHm(item.end), textAlign: TextAlign.right, style: typography.xs.copyWith(color: colors.mutedForeground.withValues(alpha: 0.75), height: 1.25)),
+          Text(formatHm(item.start), textAlign: TextAlign.right, style: (isBreak ? typography.body.xs2 : typography.body.xs).copyWith(color: colors.mutedForeground, height: 1.25)),
+          if (showEnd) Text(formatHm(item.end), textAlign: TextAlign.right, style: typography.body.xs2.copyWith(color: colors.mutedForeground.withValues(alpha: 0.75), height: 1.25)),
         ],
       ),
     );
@@ -146,7 +146,7 @@ class _Row extends StatelessWidget {
       BreakItem b => Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           margin: const EdgeInsets.only(bottom: 6),
-          child: Text(b.isLunch ? t.timelineLunchBreak(b.minutes) : t.timelineBreak(b.minutes), style: typography.sm.copyWith(color: colors.mutedForeground)),
+          child: Text(b.isLunch ? t.timelineLunchBreak(b.minutes) : t.timelineBreak(b.minutes), style: typography.body.xs.copyWith(color: colors.mutedForeground)),
         ),
       LessonItem l => _LessonCard(lesson: l, running: state == _State.running, compact: compact, showUntil: compact && lastLesson && state == _State.running, t: t),
     };
@@ -243,9 +243,9 @@ class _LessonCard extends StatelessWidget {
               if (isTest) WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(start: 7), child: Tag(t.entryTypeTest, color: tokens.warn, background: tokens.warnBackground))),
               if (isEvent) WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(start: 7), child: Tag(t.entryTypeEvent, color: tokens.calendarEvent, background: tokens.calendarEvent.withValues(alpha: 0.16)))),
             ]),
-            style: typography.lg.copyWith(fontWeight: FontWeight.w500),
+            style: typography.body.md.copyWith(fontWeight: FontWeight.w500),
           ),
-          if (metaText.isNotEmpty) Text(metaText, style: typography.sm.copyWith(color: colors.mutedForeground)),
+          if (metaText.isNotEmpty) Text(metaText, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
         ],
       ),
     );

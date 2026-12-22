@@ -30,7 +30,7 @@ class ReauthBanner extends StatelessWidget {
       child: FTile(
         title: Text(t.reauthBannerTitle),
         subtitle: Text(t.reauthBannerDetail(request.title)),
-        suffix: FButton(style: FButtonStyle.primary(), mainAxisSize: MainAxisSize.min, onPress: () => _open(context), child: Text(t.accountsSignInAgain)),
+        suffix: FButton(variant: .primary, mainAxisSize: MainAxisSize.min, onPress: () => _open(context), child: Text(t.accountsSignInAgain)),
         onPress: () => _open(context),
       ),
     );

@@ -117,8 +117,8 @@ class _Day extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 9),
-          Text(dates.weekdayShort(day), style: typography.xs.copyWith(height: 1.2, color: Color.lerp(colors.mutedForeground, on.withValues(alpha: 0.7), chosen))),
-          Text('${day.day}', style: typography.xl.copyWith(height: 1.25, fontWeight: FontWeight.w600, color: Color.lerp(isToday ? context.tokens.ink : colors.foreground, on, chosen))),
+          Text(dates.weekdayShort(day), style: typography.body.xs2.copyWith(height: 1.2, color: Color.lerp(colors.mutedForeground, on.withValues(alpha: 0.7), chosen))),
+          Text('${day.day}', style: typography.body.lg.copyWith(height: 1.25, fontWeight: FontWeight.w600, color: Color.lerp(isToday ? context.tokens.ink : colors.foreground, on, chosen))),
           const SizedBox(height: 3),
           Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: color == null ? null : Color.lerp(color, on, chosen))),
         ],

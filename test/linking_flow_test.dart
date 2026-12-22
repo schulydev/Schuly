@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show MaterialApp;
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -15,7 +15,8 @@ LinkedAccountsController _controller(FakeLinkingApi api, {void Function()? onRef
 Widget _app(Widget home) => MaterialApp(
       localizationsDelegates: const [...AppLocalizations.localizationsDelegates, ...FLocalizations.localizationsDelegates],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: FTheme(data: FThemes.zinc.light, child: home),
+      builder: (context, child) => FTheme(data: FTheme.neutral.light.touch, child: child!),
+      home: home,
     );
 
 /// A screen with a button that opens a link flow and records how it ended.

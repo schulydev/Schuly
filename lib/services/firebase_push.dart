@@ -32,13 +32,17 @@ class _FirebasePushMessaging implements PushMessaging {
         await Future<void>.delayed(const Duration(milliseconds: 500));
       }
     }
+    // The server sends to FCM tokens. The newer register() hands out installation ids instead, which it can't address yet.
+    // ignore: deprecated_member_use
     return _messaging.getToken();
   }
 
   @override
+  // ignore: deprecated_member_use
   Future<void> deleteToken() => _messaging.deleteToken();
 
   @override
+  // ignore: deprecated_member_use
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
   @override

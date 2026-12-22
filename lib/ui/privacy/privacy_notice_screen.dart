@@ -5,7 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/backbone/school_backbone.dart';
 import '../../services/privacy_notice_service.dart';
-import '../core/ui/kit.dart';
 
 /// The sign-up notice with its policy link. Same words as the web app (`PRIVACY_NOTICE` in SchulyServer's `core/privacy-notice.ts`).
 class PrivacyNoticeText extends StatelessWidget {
@@ -25,7 +24,7 @@ class PrivacyNoticeText extends StatelessWidget {
         Text(
           Backbone.current.can(BackboneCapability.serverAccount) ? t.privacySignUpNotice : t.privacyPrivateNotice,
           textAlign: textAlign,
-          style: typography.xs.copyWith(color: colors.mutedForeground),
+          style: typography.body.xs2.copyWith(color: colors.mutedForeground),
         ),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -33,7 +32,7 @@ class PrivacyNoticeText extends StatelessWidget {
           child: Text(
             t.privacyPolicyLink,
             textAlign: textAlign,
-            style: typography.xs.copyWith(color: colors.foreground, decoration: TextDecoration.underline),
+            style: typography.body.xs2.copyWith(color: colors.foreground, decoration: TextDecoration.underline),
           ),
         ),
       ],
@@ -88,7 +87,7 @@ class _PrivacyNoticeScreenState extends State<PrivacyNoticeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            Text(t.privacyNoticeTitle, style: context.theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
+            Text(t.privacyNoticeTitle, style: context.theme.typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
             PrivacyNoticeText(url: widget.info.url),
             if (widget.info.swissSchoolConfirmationRequired)
               FCheckbox(
@@ -96,9 +95,9 @@ class _PrivacyNoticeScreenState extends State<PrivacyNoticeScreen> {
                 value: _swissConfirmed,
                 onChange: (value) => setState(() => _swissConfirmed = value),
               ),
-            if (_error != null) Text(_error!, style: context.theme.typography.sm.copyWith(color: context.theme.colors.destructive)),
-            FButton(style: blockButton(FButtonStyle.primary), onPress: _canContinue ? _accept : null, child: Text(t.privacyNoticeContinue)),
-            FButton(style: FButtonStyle.ghost(), onPress: _busy ? null : widget.onSignOut, child: Text(t.privacyNoticeSignOut)),
+            if (_error != null) Text(_error!, style: context.theme.typography.body.xs.copyWith(color: context.theme.colors.destructive)),
+            FButton(variant: .primary, size: .lg, onPress: _canContinue ? _accept : null, child: Text(t.privacyNoticeContinue)),
+            FButton(variant: .ghost, onPress: _busy ? null : widget.onSignOut, child: Text(t.privacyNoticeSignOut)),
           ],
         ),
       )),

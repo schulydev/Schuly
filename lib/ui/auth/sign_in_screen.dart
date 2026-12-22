@@ -289,7 +289,7 @@ class _SignInScreenState extends State<SignInScreen> {
             Align(
               alignment: Alignment.centerLeft,
               child: BarButton(
-                icon: FIcons.arrowLeft,
+                icon: FLucideIcons.arrowLeft,
                 semanticsLabel: t.back,
                 onPress: () => _step == _Step.code || _step == _Step.verifyEmail || _step == _Step.forgot ? _go(_Step.signIn) : Navigator.of(context).pop(false),
               ),
@@ -300,9 +300,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 key: ValueKey(_step),
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_title, style: theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
+                  Text(_title, style: theme.typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
                   const SizedBox(height: 6),
-                  Text(_subtitle, style: theme.typography.lg.copyWith(color: theme.colors.mutedForeground)),
+                  Text(_subtitle, style: theme.typography.body.md.copyWith(color: theme.colors.mutedForeground)),
                 ],
               ),
             ),
@@ -396,34 +396,34 @@ class _SignInScreenState extends State<SignInScreen> {
                       autofillHints: const [AutofillHints.email],
                       autocorrect: false,
                     ),
-                  if (_error != null) Text(_error!, style: theme.typography.sm.copyWith(color: theme.colors.destructive)),
-                  if (_emailNotice != null) Text(_emailNotice!, style: theme.typography.sm.copyWith(color: theme.colors.foreground)),
-                  if (_notice != null) Text(_notice!, style: theme.typography.sm.copyWith(color: theme.colors.foreground)),
+                  if (_error != null) Text(_error!, style: theme.typography.body.xs.copyWith(color: theme.colors.destructive)),
+                  if (_emailNotice != null) Text(_emailNotice!, style: theme.typography.body.xs.copyWith(color: theme.colors.foreground)),
+                  if (_notice != null) Text(_notice!, style: theme.typography.body.xs.copyWith(color: theme.colors.foreground)),
                   FButton(
-                    style: blockButton(FButtonStyle.primary),
+                    variant: .primary, size: .lg,
                     onPress: _busy || (_step == _Step.verifyEmail && !_emailChallenge!.isCode) ? null : _submit,
                     child: _busy ? const SizedBox(width: 16, height: 16, child: FCircularProgress()) : Text(_action),
                   ),
                   if (_step == _Step.signIn) ...[
                     if (_providers.isNotEmpty) ProviderButtons(providers: _providers, busy: _busy, onSelect: _signInWith),
-                    FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.forgot), child: Text(t.signInForgotLink)),
-                    FButton(style: blockButton(FButtonStyle.outline), onPress: () => _go(_Step.register), child: Text(t.signInCreateLink)),
+                    FButton(variant: .ghost, onPress: () => _go(_Step.forgot), child: Text(t.signInForgotLink)),
+                    FButton(variant: .outline, size: .lg, onPress: () => _go(_Step.register), child: Text(t.signInCreateLink)),
                   ],
                   if (_step == _Step.register && _providers.isNotEmpty) ProviderButtons(providers: _providers, busy: _busy, onSelect: _signInWith),
                   if (_step == _Step.register) const PrivacyNoticeText(),
-                  if (_step == _Step.register) FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.signIn), child: Text(t.signInHaveAccount)),
+                  if (_step == _Step.register) FButton(variant: .ghost, onPress: () => _go(_Step.signIn), child: Text(t.signInHaveAccount)),
                   if (_step == _Step.signIn || _step == _Step.register) const CheckForUpdatesLink(),
                   if (_step == _Step.verifyEmail) ...[
                     FButton(
-                      style: blockButton(FButtonStyle.outline),
+                      variant: .outline, size: .lg,
                       onPress: _busy || _resendLeft > 0 ? null : _resendEmail,
                       child: Text(_resendLeft > 0 ? AppLocalizations.of(context)!.verifyEmailResendIn(_resendLeft) : AppLocalizations.of(context)!.verifyEmailResend),
                     ),
-                    FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.signIn), child: Text(AppLocalizations.of(context)!.verifyEmailBack)),
+                    FButton(variant: .ghost, onPress: () => _go(_Step.signIn), child: Text(AppLocalizations.of(context)!.verifyEmailBack)),
                   ],
                   if (_step == _Step.code)
                     FButton(
-                      style: FButtonStyle.ghost(),
+                      variant: .ghost,
                       onPress: () => setState(() {
                         _usingRecoveryCode = !_usingRecoveryCode;
                         _code.clear();

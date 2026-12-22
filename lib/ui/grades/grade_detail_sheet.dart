@@ -67,8 +67,8 @@ class GradeDetailSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(comparison, style: typography.base.copyWith(fontWeight: FontWeight.w500)),
-                      if (classAvg != null) Text(t.gradeClassAverage(classAvg.toStringAsFixed(1)), style: typography.sm.copyWith(color: colors.mutedForeground)),
+                      Text(comparison, style: typography.body.sm.copyWith(fontWeight: FontWeight.w500)),
+                      if (classAvg != null) Text(t.gradeClassAverage(classAvg.toStringAsFixed(1)), style: typography.body.xs.copyWith(color: colors.mutedForeground)),
                     ],
                   ),
                 ),
@@ -76,7 +76,7 @@ class GradeDetailSheet extends StatelessWidget {
             ),
           ),
           if (graded) _Comparison(you: score!, classAverage: classAvg, youLabel: t.gradeYou),
-          if (exam.description?.isNotEmpty == true) Padding(padding: const EdgeInsets.only(top: 10), child: Text(exam.description!, style: typography.sm.copyWith(color: colors.mutedForeground))),
+          if (exam.description?.isNotEmpty == true) Padding(padding: const EdgeInsets.only(top: 10), child: Text(exam.description!, style: typography.body.xs.copyWith(color: colors.mutedForeground))),
           const SizedBox(height: 14),
           FTileGroup(
             divider: FItemDivider.full,
@@ -99,8 +99,8 @@ class GradeDetailSheet extends StatelessWidget {
   static String _num(double w) => w == w.roundToDouble() ? w.toStringAsFixed(0) : w.toString();
 
   static FTile _fact(BuildContext context, String label, String value) => FTile(
-        title: Text(label, style: context.theme.typography.sm.copyWith(color: context.theme.colors.mutedForeground, fontWeight: FontWeight.w400)),
-        details: Text(value, style: context.theme.typography.base.copyWith(fontWeight: FontWeight.w500, color: context.theme.colors.foreground)),
+        title: Text(label, style: context.theme.typography.body.xs.copyWith(color: context.theme.colors.mutedForeground, fontWeight: FontWeight.w400)),
+        details: Text(value, style: context.theme.typography.body.sm.copyWith(fontWeight: FontWeight.w500, color: context.theme.colors.foreground)),
       );
 }
 
@@ -143,8 +143,8 @@ class _Comparison extends StatelessWidget {
                   top: y - 9,
                   child: Container(width: 18, height: 18, decoration: BoxDecoration(color: gradeDotColor(context, you), shape: BoxShape.circle, border: Border.all(color: tokens.card, width: 2.5))),
                 ),
-                Positioned(left: (at - 30).clamp(0, c.maxWidth - 60), width: 60, top: 4, child: Text(youLabel, textAlign: at < 30 ? TextAlign.left : (at > c.maxWidth - 30 ? TextAlign.right : TextAlign.center), style: typography.xs.copyWith(fontWeight: FontWeight.w600, height: 1.2))),
-                for (final g in scale.ticks) Positioned(top: 48, left: x(g) - 10, width: 20, child: Text('$g', textAlign: TextAlign.center, style: typography.xs.copyWith(color: colors.mutedForeground))),
+                Positioned(left: (at - 30).clamp(0, c.maxWidth - 60), width: 60, top: 4, child: Text(youLabel, textAlign: at < 30 ? TextAlign.left : (at > c.maxWidth - 30 ? TextAlign.right : TextAlign.center), style: typography.body.xs2.copyWith(fontWeight: FontWeight.w600, height: 1.2))),
+                for (final g in scale.ticks) Positioned(top: 48, left: x(g) - 10, width: 20, child: Text('$g', textAlign: TextAlign.center, style: typography.body.xs2.copyWith(color: colors.mutedForeground))),
               ],
             );
           },

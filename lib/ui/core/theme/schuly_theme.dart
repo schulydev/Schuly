@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
 /// The accents a student can pick, [schuly] first (the website's white buttons and blue), and [custom], any colour from the colour wheel. The accent marks what is active (the running lesson, the active tab, the
@@ -118,7 +118,6 @@ AccentColors customAccentColors(Color picked, Brightness brightness) {
 abstract final class SchulyRadii {
   static const double sm = 6;
   static const double md = 8;
-  static const double button = 999;
   static const double base = 12;
   static const double field = 14;
   static const double list = 20;
@@ -282,7 +281,7 @@ FColors _colors(Brightness brightness, AppAccent accent) {
   return brightness == Brightness.dark
       ? FColors(
           brightness: Brightness.dark,
-          systemOverlayStyle: FThemes.zinc.dark.colors.systemOverlayStyle,
+          systemOverlayStyle: FColors.neutralDark.systemOverlayStyle,
           barrier: const Color(0x8C000000),
           background: const Color(0xFF07080A),
           foreground: const Color(0xFFF1F2F4),
@@ -296,11 +295,12 @@ FColors _colors(Brightness brightness, AppAccent accent) {
           destructiveForeground: const Color(0xFF1C1C1C),
           error: const Color(0xFFFF6467),
           errorForeground: const Color(0xFF1C1C1C),
+          card: const Color(0xFF111216),
           border: const Color(0x14FFFFFF),
         )
       : FColors(
           brightness: Brightness.light,
-          systemOverlayStyle: FThemes.zinc.light.colors.systemOverlayStyle,
+          systemOverlayStyle: FColors.neutralLight.systemOverlayStyle,
           barrier: const Color(0x4D000000),
           background: const Color(0xFFF7F8FA),
           foreground: const Color(0xFF0A0A0A),
@@ -314,20 +314,23 @@ FColors _colors(Brightness brightness, AppAccent accent) {
           destructiveForeground: const Color(0xFFFAFAFA),
           error: const Color(0xFFE7000B),
           errorForeground: const Color(0xFFFAFAFA),
+          card: const Color(0xFFFFFFFF),
           border: const Color(0xFFE4E6EA),
         );
 }
 
 FTypography _typography(FColors colors) {
-  TextStyle s(double size, double height) => TextStyle(color: colors.foreground, fontFamily: kFontFamily, fontSize: size, height: height, fontFeatures: kTabularFigures);
-  // base is the body text (14 px, as on the web); sm and xs carry secondary lines.
-  return FTypography(
-    defaultFontFamily: kFontFamily,
-    xs: s(12, 1.3),
-    sm: s(13, 1.4),
-    base: s(14, 1.45),
-    lg: s(15, 1.4),
-    xl: s(18, 1.3),
+  TextStyle s(double size, double height) => TextStyle(color: colors.foreground, fontFamily: kFontFamily, fontSize: size, height: height, leadingDistribution: TextLeadingDistribution.even, fontFeatures: kTabularFigures);
+  // sm is the body text (14 px, as on the web); xs and xs2 carry secondary lines, xl2 the headlines.
+  final face = FTypeface(
+    fontFamily: kFontFamily,
+    xs3: s(10, 1.2),
+    xs2: s(12, 1.3),
+    xs: s(13, 1.4),
+    sm: s(14, 1.45),
+    md: s(15, 1.4),
+    lg: s(18, 1.3),
+    xl: s(22, 1.2),
     xl2: s(30, 1.1),
     xl3: s(34, 1.1),
     xl4: s(36, 1.2),
@@ -336,189 +339,124 @@ FTypography _typography(FColors colors) {
     xl7: s(72, 1),
     xl8: s(96, 1),
   );
+  return FTypography(display: face, body: face);
 }
 
-/// The Forui theme for a brightness and accent, with the web app's tokens applied to every Forui widget.
+/// The Forui theme for a brightness and accent, with the website's tokens applied to every Forui widget.
 FThemeData buildSchulyTheme(Brightness brightness, AppAccent accent) {
   final colors = _colors(brightness, accent);
   final typography = _typography(colors);
   final tokens = SchulyTokens.build(brightness, accent);
-  final base = FStyle.inherit(colors: colors, typography: typography);
+  const radius = FBorderRadius(sm: BorderRadius.all(Radius.circular(SchulyRadii.md)), md: BorderRadius.all(Radius.circular(SchulyRadii.field)), lg: BorderRadius.all(Radius.circular(SchulyRadii.card)));
+  final base = FStyle.inherit(colors: colors, typography: typography, touch: true);
   final style = FStyle(
     formFieldStyle: base.formFieldStyle,
-    focusedOutlineStyle: FFocusedOutlineStyle(color: tokens.ink, borderRadius: BorderRadius.circular(SchulyRadii.base)),
+    focusedOutlineStyle: FFocusedOutlineStyle(color: tokens.ink, borderRadius: radius.md),
     iconStyle: IconThemeData(color: colors.foreground, size: 20),
+    sizes: base.sizes,
     tappableStyle: base.tappableStyle,
-    borderRadius: BorderRadius.circular(SchulyRadii.base),
+    borderRadius: radius,
     shadow: const [],
   );
-  final theme = FThemeData(
+  final offThumb = brightness == Brightness.dark ? const Color(0xFFFAFAFA) : const Color(0xFFFFFFFF);
+  final offTrack = brightness == Brightness.dark ? const Color(0xFF353941) : const Color(0xFFD4D7DC);
+  final fields = _fields(colors, typography, tokens);
+  return FThemeData(
     debugLabel: 'Schuly ${brightness.name} ${accent.name}',
     colors: colors,
+    touch: true,
     typography: typography,
     style: style,
-    tileStyle: _tileStyle(colors, typography, style, tokens, outlined: true),
-    tileGroupStyle: _tileGroupStyle(colors, typography, style, tokens),
-    buttonStyles: _buttonStyles(colors, typography, style, tokens),
     extensions: [tokens],
-  );
-  final offThumb = brightness == Brightness.dark ? const Color(0xFFFAFAFA) : const Color(0xFFFFFFFF);
-  return _neutralFields(theme).copyWith(
-    switchStyle: (s) => s.copyWith(
+  ).copyWith(
+    tileStyles: .delta([.all(_tile(colors, typography, tokens, outlined: true))]),
+    tileGroupStyle: .delta(
+      decoration: .value(BoxDecoration(border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(SchulyRadii.list))),
+      tileStyles: .delta([.all(_tile(colors, typography, tokens, outlined: false))]),
+      labelTextStyle: .delta([.all(.delta(fontSize: 15, fontWeight: FontWeight.w600))]),
+    ),
+    buttonStyles: .delta([
+      .all(.delta([.all(_button(const StadiumBorder())), .exact({.lg}, const .delta(contentStyle: .delta(constraints: BoxConstraints(minHeight: 52), padding: .value(EdgeInsets.symmetric(horizontal: 18)))))])),
+      .exact({.outline}, .delta([.all(.delta(decoration: .delta([.all(.shapeDelta(shape: StadiumBorder(side: BorderSide(color: tokens.input))))])))])),
+    ]),
+    switchStyle: .delta(
       focusColor: tokens.ink,
-      trackColor: FWidgetStateMap({
-        WidgetState.disabled & WidgetState.selected: colors.disable(colors.primary),
-        WidgetState.disabled: brightness == Brightness.dark ? colors.muted : const Color(0xFFE5E5E5),
-        WidgetState.selected: colors.primary,
-        WidgetState.any: brightness == Brightness.dark ? colors.muted : const Color(0xFFD4D4D4),
+      trackColor: FVariants(offTrack, variants: {
+        [.selected]: colors.primary,
+        [.disabled]: colors.muted,
+        [.disabled.and(.selected)]: colors.disable(colors.primary),
       }),
-      thumbColor: FWidgetStateMap({
-        WidgetState.disabled: offThumb.withValues(alpha: 0.45),
-        WidgetState.selected: colors.primaryForeground,
-        WidgetState.any: offThumb,
+      thumbColor: FVariants(offThumb, variants: {
+        [.selected]: colors.primaryForeground,
+        [.disabled]: offThumb.withValues(alpha: 0.45),
       }),
     ),
+    textFieldStyles: fields,
+    selectStyle: .delta(fieldStyles: fields),
+    dateFieldStyle: .delta(fieldStyles: fields),
+    timeFieldStyle: .delta(fieldStyles: fields),
   );
 }
 
-/// A row: 14 px sides, medium title, muted line below, muted details and chevrons on the right.
-FItemContentStyle _rowContent(FColors colors, FTypography typography) => FItemContentStyle(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 16, 13),
-      prefixIconStyle: FWidgetStateMap.all(IconThemeData(color: colors.foreground, size: 18)),
-      titleTextStyle: FWidgetStateMap({
-        WidgetState.disabled: typography.base.copyWith(fontWeight: FontWeight.w500, color: colors.disable(colors.foreground)),
-        WidgetState.any: typography.base.copyWith(fontWeight: FontWeight.w500),
-      }),
-      subtitleTextStyle: FWidgetStateMap.all(typography.sm.copyWith(color: colors.mutedForeground)),
-      detailsTextStyle: FWidgetStateMap.all(typography.sm.copyWith(color: colors.mutedForeground)),
-      suffixIconStyle: FWidgetStateMap.all(IconThemeData(color: colors.mutedForeground, size: 16)),
+/// A row: 16 px sides, medium title, muted line below, muted details and chevrons on the right. An outlined tile carries
+/// its own border and radius, a tile in a group leaves both to the group.
+FTileStyleDelta _tile(FColors colors, FTypography typography, SchulyTokens tokens, {required bool outlined}) {
+  final shape = outlined ? RoundedRectangleBorder(side: BorderSide(color: colors.border), borderRadius: BorderRadius.circular(SchulyRadii.list)) : const RoundedRectangleBorder();
+  Decoration deco(Color color) => ShapeDecoration(color: color, shape: shape);
+  const padding = EdgeInsetsDirectional.fromSTEB(16, 13, 16, 13);
+  return .delta(
+    backgroundColor: FVariants.all(outlined ? const Color(0x00000000) : tokens.card),
+    contentDecoration: FVariants(deco(tokens.card), variants: {[.pressed]: deco(colors.muted)}),
+    contentStyle: .delta(
+      suffixedPadding: const .value(padding),
+      unsuffixedPadding: const .value(padding),
+      prefixIconStyle: .delta([.all(.delta(color: colors.foreground, size: 18))]),
+      titleTextStyle: .delta([.all(const .delta(fontWeight: FontWeight.w500))]),
+      subtitleTextStyle: .delta([.all(.delta(fontSize: 13, height: 1.4, color: colors.mutedForeground))]),
+      detailsTextStyle: .delta([.all(.delta(fontSize: 13, color: colors.mutedForeground))]),
+      suffixIconStyle: .delta([.all(.delta(size: 16, color: colors.mutedForeground))]),
+      // The line height carries the spacing between a row's lines.
+      titleTextHeightBehavior: const TextHeightBehavior(),
+      subtitleTextHeightBehavior: const TextHeightBehavior(),
       prefixIconSpacing: 12,
       titleSpacing: 1,
       middleSpacing: 12,
       suffixIconSpacing: 4,
+    ),
+    rawContentStyle: .delta(padding: const .value(padding), prefixIconSpacing: 12, childTextHeightBehavior: const TextHeightBehavior()),
+    tappableStyle: const .delta(motion: FTappableMotion.none, pressedEnterDuration: Duration.zero, pressedExitDuration: Duration(milliseconds: 140)),
+    shape: () => shape,
+  );
+}
+
+/// Round buttons that give a little when pressed.
+FButtonStyleDelta _button(OutlinedBorder shape) => .delta(
+      decoration: .delta([.all(.shapeDelta(shape: shape))]),
+      contentStyle: .delta(
+        constraints: const BoxConstraints(minHeight: 38),
+        padding: const .value(EdgeInsets.symmetric(horizontal: 15)),
+        spacing: 6,
+        textStyle: .delta([.all(const .delta(fontSize: 15, height: 1.1, fontWeight: FontWeight.w500))]),
+        iconStyle: .delta([.all(const .delta(size: 18))]),
+      ),
     );
 
-/// Tiles sit on the raised card surface; an outlined tile carries its own border and radius, a tile in a group
-/// leaves both to the group.
-FTileStyle _tileStyle(FColors colors, FTypography typography, FStyle style, SchulyTokens tokens, {required bool outlined}) {
-  BoxDecoration deco(Color color) => outlined
-      ? BoxDecoration(color: color, border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(SchulyRadii.list))
-      : BoxDecoration(color: color);
-  return FTileStyle(
-    backgroundColor: FWidgetStateMap.all(outlined ? const Color(0x00000000) : tokens.card),
-    decoration: FWidgetStateMap({
-      WidgetState.disabled: deco(tokens.card),
-      WidgetState.pressed: deco(colors.muted),
-      WidgetState.any: deco(tokens.card),
-    }),
-    contentStyle: _rowContent(colors, typography),
-    rawItemContentStyle: FRawItemContentStyle(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 16, 13),
-      prefixIconStyle: FWidgetStateMap.all(IconThemeData(color: colors.foreground, size: 18)),
-      childTextStyle: FWidgetStateMap.all(typography.base),
-      prefixIconSpacing: 12,
-    ),
-    tappableStyle: style.tappableStyle.copyWith(motion: (_) => FTappableMotion.none, pressedEnterDuration: Duration.zero, pressedExitDuration: const Duration(milliseconds: 140)),
-    focusedOutlineStyle: style.focusedOutlineStyle,
-  );
-}
-
-/// A bordered list on the card surface with hairlines between rows, radius 12.
-FTileGroupStyle _tileGroupStyle(FColors colors, FTypography typography, FStyle style, SchulyTokens tokens) {
-  final base = FTileGroupStyle.inherit(colors: colors, typography: typography, style: style);
-  return base.copyWith(
-    decoration: BoxDecoration(color: tokens.card, border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(SchulyRadii.list)),
-    tileStyle: (_) => _tileStyle(colors, typography, style, tokens, outlined: false),
-    dividerColor: FWidgetStateMap.all(colors.border),
-    labelTextStyle: FWidgetStateMap.all(typography.lg.copyWith(fontWeight: FontWeight.w600)),
-  );
-}
-
-/// Round buttons that give a little when pressed: the accent for primary, the card surface with a border for outline.
-FButtonStyles _buttonStyles(FColors colors, FTypography typography, FStyle style, SchulyTokens tokens) {
-  final base = FButtonStyles.inherit(
-    colors: colors,
-    typography: typography,
-    style: FStyle(
-      formFieldStyle: style.formFieldStyle,
-      focusedOutlineStyle: style.focusedOutlineStyle,
-      iconStyle: style.iconStyle,
-      tappableStyle: style.tappableStyle,
-      borderRadius: BorderRadius.circular(SchulyRadii.button),
-      shadow: const [],
-    ),
-  );
-  FButtonStyle sized(FButtonStyle s) => s.copyWith(
-        contentStyle: (c) => c.copyWith(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          spacing: 6,
-          iconStyle: c.iconStyle.map((i) => i.copyWith(size: 18)),
-        ),
-      );
-  BoxDecoration outline(Color fill) => BoxDecoration(color: fill, border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(SchulyRadii.button));
-  return FButtonStyles(
-    primary: sized(base.primary),
-    secondary: sized(base.secondary),
-    destructive: sized(base.destructive),
-    outline: sized(base.outline.copyWith(
-      decoration: FWidgetStateMap({
-        WidgetState.disabled: outline(tokens.card),
-        WidgetState.pressed: outline(colors.muted),
-        WidgetState.any: outline(tokens.card),
+/// Fields stay neutral, on the page colour with the stronger input border: the accent only marks what is active.
+FVariantsDelta<FTextFieldSizeVariantConstraint, FTextFieldSizeVariant, FTextFieldStyle, FTextFieldStyleDelta> _fields(FColors colors, FTypography typography, SchulyTokens tokens) {
+  OutlineInputBorder border(Color color) => OutlineInputBorder(borderSide: BorderSide(color: color), borderRadius: BorderRadius.circular(SchulyRadii.field));
+  return .delta([
+    .all(.delta(
+      color: FVariants.all(colors.background),
+      constraints: const BoxConstraints(minHeight: 50),
+      contentPadding: const .value(EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
+      contentTextStyle: .delta([.all(const .delta(fontSize: 15))]),
+      labelTextStyle: .delta([.all(const .delta(fontSize: 14, height: 1.4, fontWeight: FontWeight.w500))]),
+      cursorColor: tokens.ink,
+      border: FVariants(border(tokens.input), variants: {
+        [.focused]: border(colors.mutedForeground),
+        [.disabled]: border(colors.disable(tokens.input)),
+        [.error]: border(colors.error),
       }),
     )),
-    ghost: sized(base.ghost),
-  );
-}
-
-/// Forui paints field text and the focused border in the primary colour, which turns every input and dropdown into
-/// the accent once one is chosen. Fields stay neutral, on the page background with the stronger input border.
-FThemeData _neutralFields(FThemeData theme) {
-  final colors = theme.colors;
-  final tokens = theme.extensions.whereType<SchulyTokens>().first;
-  FTextFieldStyle neutral(FTextFieldStyle field) {
-    final base = field.contentTextStyle.maybeResolve({}) ?? theme.typography.base;
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-          borderSide: BorderSide(color: color, width: theme.style.borderWidth),
-          borderRadius: BorderRadius.circular(SchulyRadii.field),
-        );
-    return field.copyWith(
-      contentTextStyle: FWidgetStateMap({
-        WidgetState.disabled: base.copyWith(color: colors.disable(colors.foreground), fontSize: 15),
-        WidgetState.any: base.copyWith(color: colors.foreground, fontSize: 15),
-      }),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      fillColor: colors.background,
-      filled: true,
-      border: FWidgetStateMap({
-        WidgetState.error: border(colors.error),
-        WidgetState.disabled: border(colors.disable(tokens.input)),
-        WidgetState.focused: border(colors.mutedForeground),
-        WidgetState.any: border(tokens.input),
-      }),
-    );
-  }
-
-  final itemText = FWidgetStateMap({
-    WidgetState.disabled: theme.typography.base.copyWith(color: colors.disable(colors.foreground)),
-    WidgetState.any: theme.typography.base.copyWith(color: colors.foreground),
-  });
-
-  return theme.copyWith(
-    textFieldStyle: neutral,
-    selectStyle: (s) => s.copyWith(
-      selectFieldStyle: neutral,
-      iconStyle: s.iconStyle.copyWith(color: colors.mutedForeground),
-      contentStyle: (c) => c.copyWith(
-        sectionStyle: (section) => section.copyWith(
-          itemStyle: (item) => item.copyWith(
-            contentStyle: (content) => content.copyWith(titleTextStyle: itemText),
-            rawItemContentStyle: (raw) => raw.copyWith(childTextStyle: itemText),
-          ),
-        ),
-      ),
-    ),
-    dateFieldStyle: (s) => s.copyWith(textFieldStyle: neutral),
-    timeFieldStyle: (s) => s.copyWith(textFieldStyle: neutral),
-  );
+  ]);
 }

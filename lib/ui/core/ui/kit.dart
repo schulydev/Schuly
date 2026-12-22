@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show MaterialPageRoute, RefreshIndicator, SelectableText, showLicensePage;
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute, RefreshIndicator, SelectableText, showLicensePage;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
@@ -98,7 +98,7 @@ class BarButton extends StatelessWidget {
         width: label == null ? 40 : null,
         padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 14),
         decoration: BoxDecoration(
-          color: filled ? colors.primary : (states.contains(WidgetState.pressed) ? Color.lerp(colors.muted, colors.foreground, 0.08) : colors.muted),
+          color: filled ? colors.primary : (states.contains(FTappableVariant.pressed) ? Color.lerp(colors.muted, colors.foreground, 0.08) : colors.muted),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -107,7 +107,7 @@ class BarButton extends StatelessWidget {
           spacing: 6,
           children: [
             if (icon != null) Icon(icon, size: 18, color: fg),
-            if (label != null) Flexible(child: Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.theme.typography.base.copyWith(color: fg, fontWeight: FontWeight.w500, height: 1))),
+            if (label != null) Flexible(child: Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.theme.typography.body.sm.copyWith(color: fg, fontWeight: FontWeight.w500, height: 1))),
             if (trailing != null) Icon(trailing, size: 16, color: filled ? fg : colors.mutedForeground),
           ],
         ),
@@ -173,7 +173,7 @@ class PageTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final style = context.theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1);
+    final style = context.theme.typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1);
     final dim = Color.lerp(colors.mutedForeground, colors.background, 0.28)!;
     final line = second == null
         ? null
@@ -183,7 +183,7 @@ class PageTitle extends StatelessWidget {
             child: Row(
               children: [
                 FadeSwap(alignment: Alignment.centerLeft, child: Text(second!, key: ValueKey(second), maxLines: 1, style: style.copyWith(color: dim))),
-                if (onSecond != null) Padding(padding: const EdgeInsets.only(left: 6, top: 3), child: Icon(FIcons.chevronDown, size: 22, color: dim)),
+                if (onSecond != null) Padding(padding: const EdgeInsets.only(left: 6, top: 3), child: Icon(FLucideIcons.chevronDown, size: 22, color: dim)),
               ],
             ),
           );
@@ -225,8 +225,8 @@ class PageBar extends StatelessWidget {
           child: Row(
             spacing: 14,
             children: [
-              BarButton(icon: FIcons.arrowLeft, semanticsLabel: AppLocalizations.of(context)!.back, onPress: onBack),
-              Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.theme.typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.4))),
+              BarButton(icon: FLucideIcons.arrowLeft, semanticsLabel: AppLocalizations.of(context)!.back, onPress: onBack),
+              Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.theme.typography.body.lg.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.4))),
               ?action,
             ],
           ),
@@ -242,7 +242,7 @@ Future<T?> pickFromSheet<T>(BuildContext context, {required String title, requir
         body: FTileGroup(
           divider: FItemDivider.full,
           children: [
-            for (final (v, label) in options) FTile(title: Text(label), suffix: v == value ? Icon(FIcons.check, size: 18, color: ctx.tokens.ink) : null, onPress: () => Navigator.of(ctx).pop(v)),
+            for (final (v, label) in options) FTile(title: Text(label), suffix: v == value ? Icon(FLucideIcons.check, size: 18, color: ctx.tokens.ink) : null, onPress: () => Navigator.of(ctx).pop(v)),
           ],
         ),
       ),
@@ -262,7 +262,7 @@ class SectionHead extends StatelessWidget {
         padding: EdgeInsets.only(top: top, bottom: 10),
         child: Row(
           children: [
-            Expanded(child: Text(title, style: context.theme.typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.3))),
+            Expanded(child: Text(title, style: context.theme.typography.body.lg.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.3))),
             if (link != null) TextLink(link!, onPress: onLink),
           ],
         ),
@@ -281,33 +281,22 @@ class TextLink extends StatelessWidget {
     final colors = context.theme.colors;
     return FButton(
       onPress: onPress,
+      variant: .ghost,
       mainAxisSize: MainAxisSize.min,
-      style: FButtonStyle.ghost((s) => s.copyWith(
-            contentStyle: (c) => c.copyWith(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              textStyle: FWidgetStateMap.all(context.theme.typography.sm.copyWith(color: colors.mutedForeground, height: 1)),
-            ),
-          )),
+      style: .delta(
+        contentStyle: .delta(
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const .value(EdgeInsets.symmetric(horizontal: 6)),
+          textStyle: .delta([.all(.delta(fontSize: 13, color: colors.mutedForeground))]),
+        ),
+      ),
       child: Text(text),
     );
   }
 }
 
-/// A full-width, 48 px tall button for sheet footers and forms.
-FBaseButtonStyle Function(FButtonStyle) blockButton(FBaseButtonStyle Function(FButtonStyle) Function([FButtonStyle Function(FButtonStyle)?]) variant, {Color? text}) => variant((s) => s.copyWith(
-      decoration: s.decoration.map((d) => d.copyWith(borderRadius: BorderRadius.circular(SchulyRadii.button))),
-      contentStyle: (c) => c.copyWith(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
-        textStyle: c.textStyle.map((t) => t.copyWith(fontSize: 15, color: text ?? t.color)),
-      ),
-    ));
-
-/// An outlined button with the label in the destructive colour.
-FBaseButtonStyle Function(FButtonStyle) dangerOutline(BuildContext context) =>
-    FButtonStyle.outline((s) => s.copyWith(contentStyle: (c) => c.copyWith(textStyle: c.textStyle.map((t) => t.copyWith(color: context.theme.colors.destructive)))));
-
-/// A tile group drawn as the larger profile card (radius 14).
-FTileGroupStyle cardGroup(FTileGroupStyle s) => s.copyWith(decoration: s.decoration.copyWith(borderRadius: BorderRadius.circular(SchulyRadii.card)));
+/// The label of a button in the destructive colour.
+FButtonStyleDelta dangerLabel(BuildContext context) => .delta(contentStyle: .delta(textStyle: .delta([.all(.delta(color: context.theme.colors.destructive))])));
 
 /// A small uppercase label.
 class Eyebrow extends StatelessWidget {
@@ -317,11 +306,11 @@ class Eyebrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text.toUpperCase(), style: context.theme.typography.xs.copyWith(fontWeight: FontWeight.w600, color: context.theme.colors.mutedForeground, letterSpacing: 0.5));
+      Text(text.toUpperCase(), style: context.theme.typography.body.xs2.copyWith(fontWeight: FontWeight.w600, color: context.theme.colors.mutedForeground, letterSpacing: 0.5));
 }
 
 /// The chevron on a row that opens something.
-Widget chevron() => const Icon(FIcons.chevronRight);
+Widget chevron() => const Icon(FLucideIcons.chevronRight);
 
 /// A tinted [FBadge]: grade pills and the "Now", "Test" and "Event" tags.
 class Tag extends StatelessWidget {
@@ -339,14 +328,12 @@ class Tag extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(minWidth: minWidth),
       child: FBadge(
-        style: (_) => FBadgeStyle(
-          decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(large ? 16 : (minWidth > 0 ? SchulyRadii.md : SchulyRadii.sm))),
-          contentStyle: FBadgeContentStyle(
-            labelTextStyle: large
-                ? typography.xl2.copyWith(color: color, fontWeight: FontWeight.w600, height: 1.2)
-                : typography.xs.copyWith(color: color, fontWeight: FontWeight.w600, fontSize: minWidth > 0 ? 13 : 11, height: minWidth > 0 ? 1.4 : 1.35),
-            padding: large ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8) : (minWidth > 0 ? const EdgeInsets.symmetric(horizontal: 9, vertical: 3) : const EdgeInsets.symmetric(horizontal: 7, vertical: 1)),
-          ),
+        style: .delta(
+          decoration: .value(BoxDecoration(color: background, borderRadius: BorderRadius.circular(large ? 16 : (minWidth > 0 ? SchulyRadii.md : SchulyRadii.sm)))),
+          labelTextStyle: .value(large
+              ? typography.body.xl2.copyWith(color: color, fontWeight: FontWeight.w600, height: 1.2)
+              : typography.body.xs2.copyWith(color: color, fontWeight: FontWeight.w600, fontSize: minWidth > 0 ? 13 : 11, height: minWidth > 0 ? 1.4 : 1.35)),
+          padding: .value(large ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8) : (minWidth > 0 ? const EdgeInsets.symmetric(horizontal: 9, vertical: 3) : const EdgeInsets.symmetric(horizontal: 7, vertical: 1))),
         ),
         child: Center(widthFactor: 1, child: Text(text)),
       ),
@@ -406,7 +393,7 @@ class StatusLabel extends StatelessWidget {
         children: [
           Container(width: 7, height: 7, decoration: BoxDecoration(color: dot ?? color, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          Flexible(child: Text(text, style: context.theme.typography.sm.copyWith(color: color, fontWeight: FontWeight.w500))),
+          Flexible(child: Text(text, style: context.theme.typography.body.xs.copyWith(color: color, fontWeight: FontWeight.w500))),
         ],
       );
 }
@@ -429,8 +416,8 @@ class DateTile extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(weekday.toUpperCase(), style: typography.xs.copyWith(fontSize: 10, height: 1.1, color: colors.mutedForeground, letterSpacing: 0.4)),
-          Text('$day', style: typography.base.copyWith(fontSize: 17, height: 1.1, fontWeight: FontWeight.w600)),
+          Text(weekday.toUpperCase(), style: typography.body.xs2.copyWith(fontSize: 10, height: 1.1, color: colors.mutedForeground, letterSpacing: 0.4)),
+          Text('$day', style: typography.body.sm.copyWith(fontSize: 17, height: 1.1, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -495,7 +482,7 @@ class Segmented<T> extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             child: AnimatedDefaultTextStyle(
                               duration: Motion.of(context, Motion.fast),
-                              style: typography.sm.copyWith(fontWeight: FontWeight.w500, color: i == index ? colors.foreground : colors.mutedForeground),
+                              style: typography.body.xs.copyWith(fontWeight: FontWeight.w500, color: i == index ? colors.foreground : colors.mutedForeground),
                               child: Text(label, maxLines: 1, softWrap: false),
                             ),
                           ),
@@ -538,9 +525,9 @@ FTile keyValueTile(BuildContext context, String label, String value) {
   return FTile.raw(
     child: Row(
       children: [
-        SizedBox(width: 96, child: Text(label, style: typography.sm.copyWith(color: context.theme.colors.mutedForeground))),
+        SizedBox(width: 96, child: Text(label, style: typography.body.xs.copyWith(color: context.theme.colors.mutedForeground))),
         const SizedBox(width: 12),
-        Expanded(child: Text(value, style: typography.base)),
+        Expanded(child: Text(value, style: typography.body.sm)),
       ],
     ),
   );
@@ -560,13 +547,28 @@ class EmptyNote extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 4),
       child: Column(
         children: [
-          Text(title, textAlign: TextAlign.center, style: typography.base.copyWith(fontWeight: FontWeight.w500)),
-          if (detail != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(detail!, textAlign: TextAlign.center, style: typography.base.copyWith(color: context.theme.colors.mutedForeground))),
+          Text(title, textAlign: TextAlign.center, style: typography.body.sm.copyWith(fontWeight: FontWeight.w500)),
+          if (detail != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(detail!, textAlign: TextAlign.center, style: typography.body.sm.copyWith(color: context.theme.colors.mutedForeground))),
         ],
       ),
     );
   }
 }
+
+/// Asks before something that can't be taken back. True when confirmed.
+Future<bool> confirmSheet(BuildContext context, {required String title, required String body, required String cancel, required String confirm}) async =>
+    await showSchulySheet<bool>(
+      context,
+      builder: (ctx) => SchulySheet(
+        title: title,
+        body: Text(body, style: ctx.theme.typography.body.sm.copyWith(color: ctx.theme.colors.mutedForeground)),
+        footer: SheetButtons(
+          left: FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(ctx).pop(false), child: Text(cancel)),
+          right: FButton(variant: .destructive, size: .lg, onPress: () => Navigator.of(ctx).pop(true), child: Text(confirm)),
+        ),
+      ),
+    ) ??
+    false;
 
 /// The empty state for a section the school's system does not offer at all (see `SchoolDataService.notOffered`).
 class NotOfferedNote extends StatelessWidget {
@@ -595,12 +597,12 @@ class Callout extends StatelessWidget {
       icon: const SizedBox.shrink(),
       title: Text(title),
       subtitle: text == null ? null : Text(text!),
-      style: (_) => FAlertStyle(
-        decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(16)),
-        iconStyle: const IconThemeData(size: 0),
-        titleTextStyle: typography.sm.copyWith(fontWeight: FontWeight.w500, color: bad ? t.bad : colors.foreground),
-        subtitleTextStyle: typography.sm.copyWith(color: colors.mutedForeground),
-        padding: const EdgeInsets.fromLTRB(6, 12, 14, 12),
+      style: .delta(
+        decoration: .value(BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(16))),
+        iconStyle: const .delta(size: 0),
+        titleTextStyle: .value(typography.body.xs.copyWith(fontWeight: FontWeight.w500, color: bad ? t.bad : colors.foreground)),
+        subtitleTextStyle: .value(typography.body.xs.copyWith(color: colors.mutedForeground)),
+        padding: const .value(EdgeInsets.fromLTRB(6, 12, 14, 12)),
       ),
     );
   }
@@ -635,7 +637,7 @@ class SubPage extends StatelessWidget {
               ]),
             ),
           ),
-          Positioned(top: top + 8, left: kGutter, child: BarButton(icon: FIcons.arrowLeft, semanticsLabel: backLabel, onPress: () => Navigator.of(context).maybePop())),
+          Positioned(top: top + 8, left: kGutter, child: BarButton(icon: FLucideIcons.arrowLeft, semanticsLabel: backLabel, onPress: () => Navigator.of(context).maybePop())),
         ],
       ),
     );

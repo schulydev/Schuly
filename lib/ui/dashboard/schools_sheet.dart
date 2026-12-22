@@ -28,19 +28,7 @@ class _SchoolsSheet extends StatelessWidget {
 
   Future<void> _confirmRemove(BuildContext context, MySchool school) async {
     final t = AppLocalizations.of(context)!;
-    final confirmed = await showFDialog<bool>(
-      context: context,
-      builder: (dCtx, style, animation) => FDialog(
-        animation: animation,
-        title: Text(t.schoolDisconnectTitle),
-        body: Text(t.schoolDisconnectBody(school.name)),
-        actions: [
-          FButton(style: FButtonStyle.outline(), onPress: () => Navigator.of(dCtx).pop(false), child: Text(t.cancel)),
-          FButton(style: FButtonStyle.destructive(), onPress: () => Navigator.of(dCtx).pop(true), child: Text(t.schoolDisconnect)),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    if (!await confirmSheet(context, title: t.schoolDisconnectTitle, body: t.schoolDisconnectBody(school.name), cancel: t.cancel, confirm: t.schoolDisconnect)) return;
     try {
       final controller = LinkedAccountsController.instance;
       if (!controller.loaded) await controller.load();
@@ -97,11 +85,11 @@ class _SchoolsSheet extends StatelessWidget {
                 ),
               Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: Text(t.schoolsNote, style: typography.xs.copyWith(color: colors.mutedForeground)),
+                child: Text(t.schoolsNote, style: typography.body.xs2.copyWith(color: colors.mutedForeground)),
               ),
             ],
           ),
-          footer: FButton(style: blockButton(FButtonStyle.outline), onPress: () => _manage(context), child: Text(t.schoolsManage)),
+          footer: FButton(variant: .outline, size: .lg, onPress: () => _manage(context), child: Text(t.schoolsManage)),
         );
       },
     );
@@ -126,7 +114,7 @@ class _SchoolLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final initials = school.name.trim().isEmpty ? '?' : school.name.trim().characters.take(2).toString().toUpperCase();
-    final fallback = Center(child: Text(initials, style: context.theme.typography.base.copyWith(fontWeight: FontWeight.w600)));
+    final fallback = Center(child: Text(initials, style: context.theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600)));
     Widget logo(Widget fallback) {
       Widget network(String? url) => url == null || url.isEmpty ? fallback : Image(image: AuthImage(url), fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback);
       return school.schoolSystemKey != null

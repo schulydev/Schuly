@@ -105,7 +105,7 @@ class _Legend extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, spacing: 7, children: [mark, Text(label, style: context.theme.typography.xs.copyWith(color: context.theme.colors.mutedForeground))]);
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, spacing: 7, children: [mark, Text(label, style: context.theme.typography.body.xs2.copyWith(color: context.theme.colors.mutedForeground))]);
 }
 
 /// The whole grades under the rows, 4 in the text colour as it is the one that decides.
@@ -130,7 +130,7 @@ class _Axis extends StatelessWidget {
                   top: 6,
                   child: Container(
                     color: g == GradeScale.pass ? context.tokens.card : null,
-                    child: Text('$g', textAlign: TextAlign.center, style: context.theme.typography.xs.copyWith(fontWeight: g == GradeScale.pass ? FontWeight.w600 : null, color: g == GradeScale.pass ? colors.foreground : colors.mutedForeground)),
+                    child: Text('$g', textAlign: TextAlign.center, style: context.theme.typography.body.xs2.copyWith(fontWeight: g == GradeScale.pass ? FontWeight.w600 : null, color: g == GradeScale.pass ? colors.foreground : colors.mutedForeground)),
                   ),
                 ),
             ],
@@ -233,7 +233,7 @@ class SubjectRow extends StatelessWidget {
                     button: rows.isNotEmpty,
                     expanded: rows.isEmpty ? null : open,
                     child: FTappable(
-                      style: (s) => s.copyWith(motion: (_) => FTappableMotion.none),
+                      style: const .delta(motion: FTappableMotion.none),
                       behavior: HitTestBehavior.opaque,
                       onPress: rows.isEmpty ? null : onPress,
                       child: Padding(
@@ -246,8 +246,8 @@ class SubjectRow extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   // On the card's colour, so the line at 4 passes behind the words.
-                                  _Masked(Text(subject.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.lg.copyWith(fontWeight: FontWeight.w500))),
-                                  if (rows.isNotEmpty) _Masked(Text(detail, style: typography.xs.copyWith(color: colors.mutedForeground))),
+                                  _Masked(Text(subject.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.md.copyWith(fontWeight: FontWeight.w500))),
+                                  if (rows.isNotEmpty) _Masked(Text(detail, style: typography.body.xs2.copyWith(color: colors.mutedForeground))),
                                 ],
                               ),
                             ),
@@ -343,11 +343,11 @@ class _ExamLine extends StatelessWidget {
       if (weight != 1) t.gradesWeight(weight == weight.roundToDouble() ? weight.toStringAsFixed(0) : '$weight'),
     ].join(' · ');
     return FTappable(
-      style: (s) => s.copyWith(motion: (_) => FTappableMotion.none),
+      style: const .delta(motion: FTappableMotion.none),
       behavior: HitTestBehavior.opaque,
       onPress: onPress,
       builder: (context, states, _) => ColoredBox(
-        color: states.contains(WidgetState.pressed) ? colors.muted.withValues(alpha: 0.6) : const Color(0x00000000),
+        color: states.contains(FTappableVariant.pressed) ? colors.muted.withValues(alpha: 0.6) : const Color(0x00000000),
         child: LayoutBuilder(
           builder: (context, box) => Stack(
             children: [
@@ -361,15 +361,15 @@ class _ExamLine extends StatelessWidget {
                       child: Align(alignment: Alignment.centerLeft, child: _Masked(Text.rich(
                         TextSpan(children: [
                           TextSpan(text: row.exam.name),
-                          if (meta.isNotEmpty) TextSpan(text: '  $meta', style: typography.xs.copyWith(color: colors.mutedForeground)),
+                          if (meta.isNotEmpty) TextSpan(text: '  $meta', style: typography.body.xs2.copyWith(color: colors.mutedForeground)),
                         ]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: typography.sm,
+                        style: typography.body.xs,
                       ))),
                     ),
                     const SizedBox(width: 12),
-                    SizedBox(width: 46, child: Text(graded ? gradeLabel(row.score) : '-', textAlign: TextAlign.center, style: typography.sm.copyWith(fontWeight: FontWeight.w600, color: graded ? gradeDotColor(context, row.score) : colors.mutedForeground))),
+                    SizedBox(width: 46, child: Text(graded ? gradeLabel(row.score) : '-', textAlign: TextAlign.center, style: typography.body.xs.copyWith(fontWeight: FontWeight.w600, color: graded ? gradeDotColor(context, row.score) : colors.mutedForeground))),
                   ],
                 ),
               ),

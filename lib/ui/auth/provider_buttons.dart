@@ -7,7 +7,6 @@ import '../../l10n/app_localizations.dart';
 import '../../services/auth_service.dart';
 import '../linking/provider_icon.dart';
 import '../widgets/remote_icon.dart';
-import '../core/ui/kit.dart';
 
 const _kApple = 'apple';
 
@@ -34,7 +33,7 @@ class _ProviderButtonsState extends State<ProviderButtons> {
   Widget _button(AppLocalizations t, SignInProvider provider) {
     if (provider.key == _kApple) return AppleSignInButton(label: t.signInContinueWithApple, onPress: widget.busy ? null : () => widget.onSelect(provider));
     return FButton(
-      style: blockButton(FButtonStyle.outline),
+      variant: .outline, size: .lg,
       onPress: widget.busy ? null : () => widget.onSelect(provider),
       // A bundled logo first: before sign-in there is no token to fetch one with.
       prefix: hasBundledLogo(provider.key)
@@ -59,9 +58,9 @@ class _ProviderButtonsState extends State<ProviderButtons> {
         for (final provider in apple) _button(t, provider),
         if (collapse)
           FButton(
-            style: FButtonStyle.ghost(),
+            variant: .ghost,
             onPress: () => setState(() => _expanded = !_expanded),
-            suffix: Icon(_expanded ? FIcons.chevronUp : FIcons.chevronDown),
+            suffix: Icon(_expanded ? FLucideIcons.chevronUp : FLucideIcons.chevronDown),
             child: Text(t.signInMoreOptions),
           ),
         if (!collapse || _expanded)
@@ -84,13 +83,10 @@ class AppleSignInButton extends StatelessWidget {
     final background = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
     final foreground = dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
     return FButton(
-      style: FButtonStyle.primary(
-        (s) => s.copyWith(
-          decoration: s.decoration.map((d) => d.copyWith(color: background)),
-          contentStyle: (c) => c.copyWith(
-            textStyle: c.textStyle.map((ts) => ts.copyWith(color: foreground)),
-          ),
-        ),
+      size: .lg,
+      style: .delta(
+        decoration: .delta([.all(.shapeDelta(color: background))]),
+        contentStyle: .delta(textStyle: .delta([.all(.delta(color: foreground))])),
       ),
       onPress: onPress,
       prefix: SvgPicture.asset(

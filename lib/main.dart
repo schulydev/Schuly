@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:forui/forui.dart';
 
@@ -81,11 +81,10 @@ class SchulyApp extends StatelessWidget {
                 mode == ThemeMode.dark ||
                 (mode == ThemeMode.system && platformDark);
             final theme = buildSchulyTheme(isDark ? Brightness.dark : Brightness.light, ThemeService.instance.accent);
-            return FAnimatedTheme(
+            return FTheme(
               data: theme,
               child: FToaster(
-                style: (s) =>
-                    s.copyWith(toastAlignment: FToastAlignment.topCenter),
+                style: const .delta(toastAlignment: FToastAlignment.topCenter),
                 child: RequiredUpdateGate(child: child!),
               ),
             );

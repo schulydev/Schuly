@@ -34,9 +34,9 @@ class CheckForUpdatesLink extends StatelessWidget {
     return AnimatedBuilder(
       animation: updates,
       builder: (context, _) => FButton(
-        style: FButtonStyle.ghost(),
+        variant: .ghost,
         onPress: updates.checking ? null : () => checkForUpdatesNow(updates),
-        prefix: updates.checking ? const SizedBox(width: 16, height: 16, child: FCircularProgress()) : const Icon(FIcons.refreshCw),
+        prefix: updates.checking ? const SizedBox(width: 16, height: 16, child: FCircularProgress()) : const Icon(FLucideIcons.refreshCw),
         child: Text(updates.checking ? AppLocalizations.of(context)!.updatesChecking : AppLocalizations.of(context)!.updatesCheck),
       ),
     );

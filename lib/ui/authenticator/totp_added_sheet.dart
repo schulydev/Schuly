@@ -77,23 +77,23 @@ class _TotpAddedSheetState extends State<_TotpAddedSheet> {
           children: [
             Text(
               widget.entry.title,
-              style: typography.lg.copyWith(fontWeight: FontWeight.w700),
+              style: typography.body.md.copyWith(fontWeight: FontWeight.w700),
             ),
             if ((widget.entry.subtitle ?? '').isNotEmpty)
               Text(
                 widget.entry.subtitle!,
-                style: typography.sm.copyWith(color: colors.mutedForeground),
+                style: typography.body.xs.copyWith(color: colors.mutedForeground),
               ),
             Text(
               AppLocalizations.of(context)!.authConfirmDevice,
-              style: typography.sm.copyWith(color: colors.mutedForeground),
+              style: typography.body.xs.copyWith(color: colors.mutedForeground),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   code == null ? '------' : _format(code.code),
-                  style: typography.xl2.copyWith(
+                  style: typography.body.xl2.copyWith(
                     fontWeight: FontWeight.w700,
                     letterSpacing: 2,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -101,7 +101,7 @@ class _TotpAddedSheetState extends State<_TotpAddedSheet> {
                 ),
                 Text(
                   '${remaining}s',
-                  style: typography.sm.copyWith(
+                  style: typography.body.xs.copyWith(
                     color: expiring
                         ? colors.destructive
                         : colors.mutedForeground,
@@ -110,7 +110,7 @@ class _TotpAddedSheetState extends State<_TotpAddedSheet> {
               ],
             ),
             FButton(
-              prefix: const Icon(FIcons.copy),
+              prefix: const Icon(FLucideIcons.copy),
               onPress: code == null
                   ? null
                   : () async {
@@ -125,7 +125,7 @@ class _TotpAddedSheetState extends State<_TotpAddedSheet> {
               child: Text(AppLocalizations.of(context)!.copyCode),
             ),
             FButton(
-              style: FButtonStyle.outline(),
+              variant: .outline,
               onPress: () => Navigator.of(context).pop(),
               child: Text(AppLocalizations.of(context)!.done),
             ),

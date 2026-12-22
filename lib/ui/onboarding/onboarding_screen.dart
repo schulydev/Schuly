@@ -9,7 +9,6 @@ import '../../services/privacy_notice_service.dart';
 
 import '../../config/backend_config.dart';
 import '../core/theme/schuly_theme.dart';
-import '../core/ui/kit.dart';
 import '../core/ui/motion.dart';
 import '../grades/grade_chart.dart';
 import '../timetable/day_timeline.dart';
@@ -223,7 +222,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: FButton(
-                  style: blockButton(FButtonStyle.primary),
+                  variant: .primary, size: .lg,
                   onPress: _buttonAction,
                   child: Text(_buttonLabel),
                 ),
@@ -254,9 +253,9 @@ class _IntroPage extends StatelessWidget {
           // The app itself instead of a drawing of it; a small phone scales it down.
           Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: RiseIn(child: ExcludeSemantics(child: IgnorePointer(child: visual)))))),
           const SizedBox(height: 24),
-          RiseIn(order: 2, child: Text(title, textAlign: TextAlign.center, style: typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1))),
+          RiseIn(order: 2, child: Text(title, textAlign: TextAlign.center, style: typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1))),
           const SizedBox(height: 10),
-          RiseIn(order: 3, child: Text(body, textAlign: TextAlign.center, style: typography.lg.copyWith(color: context.theme.colors.mutedForeground))),
+          RiseIn(order: 3, child: Text(body, textAlign: TextAlign.center, style: typography.body.md.copyWith(color: context.theme.colors.mutedForeground))),
         ],
       ),
     );
@@ -363,11 +362,11 @@ class _ModeChoicePage extends StatelessWidget {
               Text(
                 t.onbHowUse,
                 textAlign: TextAlign.center,
-                style: typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1),
+                style: typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1),
               ),
               const SizedBox(height: 28),
               _ModeCard(
-                icon: FIcons.cloud,
+                icon: FLucideIcons.cloud,
                 title: t.onbAccountTitle,
                 tag: t.onbRecommended,
                 body: t.onbAccountBody,
@@ -376,7 +375,7 @@ class _ModeChoicePage extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _ModeCard(
-                icon: FIcons.shieldCheck,
+                icon: FLucideIcons.shieldCheck,
                 title: t.onbPrivateTitle,
                 body: t.onbPrivateBody,
                 selected: selected == _Mode.private,
@@ -387,7 +386,7 @@ class _ModeChoicePage extends StatelessWidget {
                 Text(
                   AppLocalizations.of(context)!.privacySignUpNotice,
                   textAlign: TextAlign.center,
-                  style: typography.xs.copyWith(color: colors.mutedForeground),
+                  style: typography.body.xs2.copyWith(color: colors.mutedForeground),
                 ),
                 const SizedBox(height: 4),
                 GestureDetector(
@@ -396,7 +395,7 @@ class _ModeChoicePage extends StatelessWidget {
                   child: Text(
                     AppLocalizations.of(context)!.privacyPolicyLink,
                     textAlign: TextAlign.center,
-                    style: typography.xs.copyWith(color: colors.foreground, decoration: TextDecoration.underline),
+                    style: typography.body.xs2.copyWith(color: colors.foreground, decoration: TextDecoration.underline),
                   ),
                 ),
               ],
@@ -404,22 +403,22 @@ class _ModeChoicePage extends StatelessWidget {
               Text(
                 t.onbSwitchLater,
                 textAlign: TextAlign.center,
-                style: typography.xs.copyWith(color: colors.mutedForeground),
+                style: typography.body.xs2.copyWith(color: colors.mutedForeground),
               ),
               const SizedBox(height: 8),
               Align(
                 child: FButton(
-                  style: FButtonStyle.ghost(),
+                  variant: .ghost,
                   mainAxisSize: MainAxisSize.min,
                   onPress: onToggleAdvanced,
-                  suffix: AnimatedRotation(turns: advancedOpen ? 0.5 : 0, duration: Motion.of(context, Motion.base), curve: Motion.ease, child: const Icon(FIcons.chevronDown)),
+                  suffix: AnimatedRotation(turns: advancedOpen ? 0.5 : 0, duration: Motion.of(context, Motion.base), curve: Motion.ease, child: const Icon(FLucideIcons.chevronDown)),
                   child: Text(t.onbAdvanced),
                 ),
               ),
               Unfold(open: advancedOpen, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const SizedBox(height: 8),
                 _ModeCard(
-                  icon: FIcons.cloud,
+                  icon: FLucideIcons.cloud,
                   title: t.serverCloud,
                   body: t.onbCloudBody,
                   selected: server == _Server.hosted,
@@ -427,7 +426,7 @@ class _ModeChoicePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 _ModeCard(
-                  icon: FIcons.server,
+                  icon: FLucideIcons.server,
                   title: t.serverSelfHosted,
                   body: t.onbSelfHostedBody,
                   selected: server == _Server.custom,
@@ -443,21 +442,21 @@ class _ModeChoicePage extends StatelessWidget {
                   ),
                   if (BackendConfig.isInsecure(urlController.text)) ...[
                     const SizedBox(height: 8),
-                    Text(t.serverHttps, textAlign: TextAlign.center, style: typography.xs.copyWith(color: colors.destructive)),
+                    Text(t.serverHttps, textAlign: TextAlign.center, style: typography.body.xs2.copyWith(color: colors.destructive)),
                   ],
                 ],
                 if (serverError != null) ...[
                   const SizedBox(height: 12),
-                  Text(serverError!, textAlign: TextAlign.center, style: typography.sm.copyWith(color: colors.error)),
+                  Text(serverError!, textAlign: TextAlign.center, style: typography.body.xs.copyWith(color: colors.error)),
                 ],
                 if (serverOk != null) ...[
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(FIcons.circleCheck, size: 16, color: colors.primary),
+                      Icon(FLucideIcons.circleCheck, size: 16, color: colors.primary),
                       const SizedBox(width: 6),
-                      Text(serverOk!, style: typography.sm.copyWith(color: colors.primary)),
+                      Text(serverOk!, style: typography.body.xs.copyWith(color: colors.primary)),
                     ],
                   ),
                 ],
@@ -503,19 +502,19 @@ class _ModeCard extends StatelessWidget {
               spacing: 10,
               children: [
                 Icon(icon, size: 20, color: colors.foreground),
-                Expanded(child: Text(title, style: typography.lg.copyWith(fontWeight: FontWeight.w600))),
-                if (tag != null) Text(tag!, style: typography.xs.copyWith(color: context.tokens.ink, fontWeight: FontWeight.w500)),
+                Expanded(child: Text(title, style: typography.body.md.copyWith(fontWeight: FontWeight.w600))),
+                if (tag != null) Text(tag!, style: typography.body.xs2.copyWith(color: context.tokens.ink, fontWeight: FontWeight.w500)),
                 AnimatedContainer(
                   duration: Motion.of(context, Motion.fast),
                   width: 20,
                   height: 20,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? colors.primary : null, border: Border.all(color: selected ? colors.primary : context.tokens.input, width: 1.5)),
-                  child: selected ? Icon(FIcons.check, size: 13, color: colors.primaryForeground) : null,
+                  child: selected ? Icon(FLucideIcons.check, size: 13, color: colors.primaryForeground) : null,
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(body, style: typography.sm.copyWith(color: colors.mutedForeground)),
+            Text(body, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
           ],
         ),
       ),

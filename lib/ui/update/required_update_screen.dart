@@ -131,9 +131,9 @@ class _RequiredUpdateScreenState extends State<RequiredUpdateScreen> with Widget
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(t.requiredUpdateTitle, style: typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.52)),
+                    Text(t.requiredUpdateTitle, style: typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.52)),
                     const SizedBox(height: 8),
-                    Text(t.requiredUpdateBody, style: typography.base.copyWith(color: colors.mutedForeground)),
+                    Text(t.requiredUpdateBody, style: typography.body.sm.copyWith(color: colors.mutedForeground)),
                     const SizedBox(height: 20),
                     FTileGroup(
                       divider: FItemDivider.full,
@@ -144,17 +144,17 @@ class _RequiredUpdateScreenState extends State<RequiredUpdateScreen> with Widget
                     ),
                     if (_note != null) ...[
                       const SizedBox(height: 12),
-                      Text(_note!, style: typography.sm.copyWith(color: colors.destructive)),
+                      Text(_note!, style: typography.body.xs.copyWith(color: colors.destructive)),
                     ],
                     const SizedBox(height: 20),
                     FButton(
-                      style: blockButton(FButtonStyle.primary),
+                      variant: .primary, size: .lg,
                       onPress: _updating ? null : _update,
                       child: Text(t.requiredUpdateUpdate),
                     ),
                     const SizedBox(height: 10),
                     FButton(
-                      style: blockButton(FButtonStyle.outline),
+                      variant: .outline, size: .lg,
                       onPress: _service.checking ? null : _recheck,
                       child: Text(t.requiredUpdateRecheck),
                     ),

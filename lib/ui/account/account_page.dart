@@ -195,8 +195,8 @@ class _AccountPageState extends State<AccountPage> {
         title: t.signOutQuestion,
         subtitle: Backbone.current.can(BackboneCapability.crossDeviceSync) ? t.signOutBody : t.signOutPrivateBody,
         footer: SheetButtons(
-          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
-          right: FButton(style: blockButton(FButtonStyle.destructive), onPress: () => Navigator.of(ctx).pop(true), child: Text(t.signOut)),
+          left: FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
+          right: FButton(variant: .destructive, size: .lg, onPress: () => Navigator.of(ctx).pop(true), child: Text(t.signOut)),
         ),
       ),
     );
@@ -244,9 +244,9 @@ class _AccountPageState extends State<AccountPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name?.isNotEmpty == true ? name! : t.tabAccount, style: typography.xl2.copyWith(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.9)),
+                      Text(name?.isNotEmpty == true ? name! : t.tabAccount, style: typography.body.xl2.copyWith(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.9)),
                       const SizedBox(height: 2),
-                      Text(email ?? (hasAccount ? t.accountSchuly : t.accountPrivateMode), maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.base.copyWith(color: colors.mutedForeground)),
+                      Text(email ?? (hasAccount ? t.accountSchuly : t.accountPrivateMode), maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.sm.copyWith(color: colors.mutedForeground)),
                     ],
                   ),
                 ),
@@ -321,7 +321,7 @@ class _AccountPageState extends State<AccountPage> {
           ],
         ),
         const SizedBox(height: 20),
-        FButton(style: blockButton(FButtonStyle.outline, text: colors.destructive), onPress: _confirmSignOut, child: Text(t.signOut)),
+        FButton(variant: .outline, size: .lg, style: dangerLabel(context), onPress: _confirmSignOut, child: Text(t.signOut)),
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Text(
@@ -331,7 +331,7 @@ class _AccountPageState extends State<AccountPage> {
               if (_version != null) t.accountPluginVersion(_version!),
             ].join(' · '),
             textAlign: TextAlign.center,
-            style: typography.xs.copyWith(color: colors.mutedForeground),
+            style: typography.body.xs2.copyWith(color: colors.mutedForeground),
           ),
         ),
       ],

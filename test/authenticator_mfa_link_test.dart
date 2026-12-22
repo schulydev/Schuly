@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:schuly/l10n/app_localizations.dart';
@@ -29,7 +29,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => FTheme(data: FThemes.zinc.light, child: FToaster(child: child!)),
+      builder: (context, child) => FTheme(data: FTheme.neutral.light.touch, child: FToaster(child: child!)),
       home: const AuthenticatorVaultScreen(),
     ));
     await tester.pump();

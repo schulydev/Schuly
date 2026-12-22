@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 
@@ -30,7 +30,7 @@ Future<List<String>> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
       home: FTheme(
-        data: FThemes.zinc.light,
+        data: FTheme.neutral.light.touch,
         child: SingleChildScrollView(
           child: ProviderButtons(
             providers: providers,

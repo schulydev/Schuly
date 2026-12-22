@@ -125,19 +125,19 @@ class GradeSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (label != null) Text(label!, style: typography.sm.copyWith(color: colors.mutedForeground)),
+        if (label != null) Text(label!, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
         Row(
           children: [
             if (avg != null) ...[
-              CountTo(avg, format: oneDecimal, style: typography.xl6.copyWith(fontSize: 60, fontWeight: FontWeight.w600, letterSpacing: -3)),
+              CountTo(avg, format: oneDecimal, style: typography.body.xl6.copyWith(fontSize: 60, fontWeight: FontWeight.w600, letterSpacing: -3)),
               const SizedBox(width: 16),
             ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(ok ? t.gradesOnTrack : t.gradesBelowFour(below.length), style: typography.lg.copyWith(fontWeight: FontWeight.w600, color: ok ? tokens.good : tokens.bad)),
-                  Text(ok ? t.gradesOnTrackDetail : below.join(', '), maxLines: 2, overflow: TextOverflow.ellipsis, style: typography.sm.copyWith(color: colors.mutedForeground)),
+                  Text(ok ? t.gradesOnTrack : t.gradesBelowFour(below.length), style: typography.body.md.copyWith(fontWeight: FontWeight.w600, color: ok ? tokens.good : tokens.bad)),
+                  Text(ok ? t.gradesOnTrackDetail : below.join(', '), maxLines: 2, overflow: TextOverflow.ellipsis, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
                 ],
               ),
             ),

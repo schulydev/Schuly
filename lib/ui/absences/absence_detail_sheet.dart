@@ -148,8 +148,8 @@ class _AbsenceDetailSheetState extends State<AbsenceDetailSheet> {
         title: t.absenceWithdrawQuestion,
         subtitle: t.absenceWithdrawDescription,
         footer: SheetButtons(
-          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.absenceKeepReport)),
-          right: FButton(style: blockButton(FButtonStyle.destructive), onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.absenceWithdraw)),
+          left: FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.absenceKeepReport)),
+          right: FButton(variant: .destructive, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.absenceWithdraw)),
         ),
       ),
     );
@@ -177,10 +177,10 @@ class _AbsenceDetailSheetState extends State<AbsenceDetailSheet> {
     final report = row.report;
 
     final actions = <Widget>[
-      if (row.printUrl != null) FButton(style: blockButton(FButtonStyle.outline), onPress: () => launchUrl(Uri.parse(row.printUrl!), mode: LaunchMode.externalApplication), child: Text(t.absencePrint)),
-      if (report != null) FButton(style: blockButton(FButtonStyle.outline), onPress: _withdrawing ? null : () => _withdraw(report), child: Text(t.absenceWithdraw)),
+      if (row.printUrl != null) FButton(variant: .outline, size: .lg, onPress: () => launchUrl(Uri.parse(row.printUrl!), mode: LaunchMode.externalApplication), child: Text(t.absencePrint)),
+      if (report != null) FButton(variant: .outline, size: .lg, onPress: _withdrawing ? null : () => _withdraw(report), child: Text(t.absenceWithdraw)),
       if (widget.onEdit != null)
-        FButton(style: blockButton(FButtonStyle.outline), onPress: () {
+        FButton(variant: .outline, size: .lg, onPress: () {
           Navigator.of(context).pop();
           widget.onEdit!();
         }, child: Text(t.absenceEdit)),
@@ -204,8 +204,8 @@ class _AbsenceDetailSheetState extends State<AbsenceDetailSheet> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(absenceReasonLine(t, row), style: typography.base.copyWith(fontWeight: FontWeight.w500)),
-              if (row.note != null) Text(row.note!, style: typography.sm.copyWith(color: colors.mutedForeground)),
+              Text(absenceReasonLine(t, row), style: typography.body.sm.copyWith(fontWeight: FontWeight.w500)),
+              if (row.note != null) Text(row.note!, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
             ],
           ),
           ?status,
@@ -219,7 +219,7 @@ class _AbsenceDetailSheetState extends State<AbsenceDetailSheet> {
                 for (final (i, step) in row.steps.indexed) _StepRow(label: stepLabel(step.kind), state: step.state, last: i == row.steps.length - 1),
               ],
             ),
-          if (row.trainerComment != null) Text(t.absenceTrainerComment(row.trainerComment!), style: typography.sm.copyWith(color: colors.mutedForeground)),
+          if (row.trainerComment != null) Text(t.absenceTrainerComment(row.trainerComment!), style: typography.body.xs.copyWith(color: colors.mutedForeground)),
         ],
       ),
     );
@@ -255,7 +255,7 @@ class _StepRow extends StatelessWidget {
         border: Border.all(color: ring, width: 2),
         boxShadow: next ? [BoxShadow(color: tokens.warnBackground, spreadRadius: 4)] : null,
       ),
-      child: done ? Icon(FIcons.check, size: 11, color: colors.background) : (rejected ? Icon(FIcons.x, size: 11, color: colors.background) : null),
+      child: done ? Icon(FLucideIcons.check, size: 11, color: colors.background) : (rejected ? Icon(FLucideIcons.x, size: 11, color: colors.background) : null),
     );
     return IntrinsicHeight(
       child: Row(
@@ -276,7 +276,7 @@ class _StepRow extends StatelessWidget {
               padding: EdgeInsets.only(bottom: last ? 0 : 16),
               child: Text(
                 next ? '$label · ${t.absenceStepWaiting}' : label,
-                style: typography.base.copyWith(fontWeight: FontWeight.w500, color: next ? tokens.warn : (rejected ? tokens.bad : (state == StepState.todo ? colors.mutedForeground : null))),
+                style: typography.body.sm.copyWith(fontWeight: FontWeight.w500, color: next ? tokens.warn : (rejected ? tokens.bad : (state == StepState.todo ? colors.mutedForeground : null))),
               ),
             ),
           ),

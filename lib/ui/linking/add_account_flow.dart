@@ -60,7 +60,7 @@ Future<LinkProvider?> pickProvider(BuildContext context, List<LinkProvider> prov
               prefix: ProviderIcon(id: p.id, lucide: p.lucide, svgUrl: p.svgUrl),
               title: Text(p.displayName),
               subtitle: p.description == null ? null : Text(p.description!),
-              suffix: const Icon(FIcons.chevronRight),
+              suffix: const Icon(FLucideIcons.chevronRight),
               onPress: () => Navigator.of(ctx).pop(p),
             ),
         ],
@@ -84,7 +84,7 @@ Future<String?> _pickFlow(BuildContext context, LinkProvider provider) {
             FTile(
               title: Text(f.label),
               subtitle: f.description == null ? null : Text(f.description!),
-              suffix: const Icon(FIcons.chevronRight),
+              suffix: const Icon(FLucideIcons.chevronRight),
               onPress: () => Navigator.of(ctx).pop(f.id),
             ),
         ],
@@ -94,13 +94,13 @@ Future<String?> _pickFlow(BuildContext context, LinkProvider provider) {
 }
 
 Future<void> _notice(BuildContext context, String message) {
-  return showFDialog<void>(
-    context: context,
-    builder: (ctx, style, animation) => FDialog(
-      animation: animation,
-      title: Text(AppLocalizations.of(ctx)!.addAccountUnavailable),
+  final t = AppLocalizations.of(context)!;
+  return showSchulySheet<void>(
+    context,
+    builder: (ctx) => SchulySheet(
+      title: t.addAccountUnavailable,
       body: Text(message),
-      actions: [FButton(onPress: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx)!.ok))],
+      footer: FButton(size: .lg, onPress: () => Navigator.of(ctx).pop(), child: Text(t.ok)),
     ),
   );
 }

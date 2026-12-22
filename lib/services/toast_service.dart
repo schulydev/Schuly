@@ -21,21 +21,21 @@ class ToastService {
   static void error(String title, [Object? detail]) => _show(
     title,
     detail == null ? null : _clip(ApiError.describe(detail)),
-    FIcons.circleAlert,
+    FLucideIcons.circleAlert,
     severity: _Severity.error,
     duration: const Duration(seconds: 8),
   );
 
   /// An incoming notification shown in-app; tapping it runs [onTap].
-  static void notice(String title, String? body, VoidCallback onTap) => _show(title, body, FIcons.bell, severity: _Severity.info, onTap: onTap);
+  static void notice(String title, String? body, VoidCallback onTap) => _show(title, body, FLucideIcons.bell, severity: _Severity.info, onTap: onTap);
 
   static String _clip(String s) => s.length > 140 ? '${s.substring(0, 139)}…' : s;
 
   static void success(String title, [String? description]) =>
-      _show(title, description, FIcons.circleCheck, severity: _Severity.success);
+      _show(title, description, FLucideIcons.circleCheck, severity: _Severity.success);
 
   static void info(String title, [String? description]) =>
-      _show(title, description, FIcons.info, severity: _Severity.info);
+      _show(title, description, FLucideIcons.info, severity: _Severity.info);
 
   static void _show(String title, String? description, IconData icon, {required _Severity severity, Duration? duration, VoidCallback? onTap}) {
     final context = navigatorKey.currentContext;
@@ -47,18 +47,8 @@ class ToastService {
       title: onTap == null ? Text(title) : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Text(title)),
       description: description == null || description.isEmpty ? null : (onTap == null ? Text(description) : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Text(description))),
       duration: duration ?? const Duration(seconds: 5),
-      style: (style) => switch (severity) {
-        _Severity.error => style.copyWith(
-          decoration: style.decoration.copyWith(
-            color: colors.destructive,
-            border: Border.all(color: colors.destructive),
-          ),
-          iconStyle: style.iconStyle.copyWith(color: colors.destructiveForeground),
-          titleTextStyle: style.titleTextStyle.copyWith(color: colors.destructiveForeground),
-          descriptionTextStyle: style.descriptionTextStyle.copyWith(color: colors.destructiveForeground),
-        ),
-        _ => style,
-      },
+      // An error keeps the toast's surface and says so in its icon and title.
+      style: severity == _Severity.error ? .delta(iconStyle: .delta(color: colors.destructive), titleTextStyle: .delta(color: colors.destructive)) : const .context(),
     );
   }
 }

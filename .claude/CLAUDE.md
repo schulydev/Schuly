@@ -16,20 +16,25 @@ Minimal Flutter app. UI built with [Forui](https://forui.dev) (`FTheme` + `F*` w
 
 ## UI conventions
 
-The look follows the web app (spartan "nova" dark tokens, Geist, radius 10). Tokens and the
-six accents live in `lib/ui/core/theme/schuly_theme.dart` and are applied through
-`FThemeData`, so use Forui's own widgets and let the theme style them; only draw custom
-widgets where Forui has nothing (timeline, week lanes, grade dot line, ID card).
+The look follows schuly.dev: near-black page, faint cards with a hairline, Geist, round controls, white primary buttons
+and a blue accent. Tokens and the accents live in `lib/ui/core/theme/schuly_theme.dart` and are applied through
+`FThemeData`, so use Forui's own widgets and let the theme style them; only draw custom widgets where Forui has nothing
+(grade chart, timeline, day strip, tab bar, ID card). Shared pieces are in `lib/ui/core/ui/kit.dart`.
 
-- Lists are `FTileGroup`s of `FTile`s (bordered card, hairlines between rows) under a
-  section heading (`SectionHead` in `lib/ui/core/ui/kit.dart`).
-- The accent (`context.tokens.ink`, `colors.primary`) marks only what is active. Status
-  colours (good, warn, bad) and calendar colours never follow it.
-- Icons only in the tab bar, on "Report absence", as chevrons on rows that open something,
-  as check marks in steps and swatches, and on "Turn over". No icons on headings, tiles or
-  ordinary rows. Lucide (`FIcons`) only, never Material icons or widgets.
+- A page starts with `PageTitle`: the title, and below it, as large but dimmed, what the page shows. Where that can be
+  changed (the semester) the second line is the picker.
+- Page actions are `BarButton`s in the top bar. Content scrolls under the top bar and the tab bar and fades out there
+  (`EdgeFade`); no borders between bars and content. `MediaQuery.padding` tells a page how much is covered.
+- Lists are `FTileGroup`s of `FTile`s under a `SectionHead`.
+- Grades sit on one shared line (`GradeChart`, `GradeScale`): a 4 is on the same spot in every row, dot size is the weight.
+- The accent (`context.tokens.ink`, `colors.primary`) marks only what is active. Status colours (good, warn, bad) and
+  calendar colours never follow it.
+- Lucide icons (`FLucideIcons`) only, and only where they do something: tab bar, page actions, chevrons on rows that open
+  something, check marks.
 - Every Home list shows at most `kHomeMaxItems` (3) items.
-- Dialog-like flows are bottom sheets (`SchulySheet` in `lib/ui/core/ui/sheet.dart`).
+- Dialog-like flows are bottom sheets (`SchulySheet` in `lib/ui/core/ui/sheet.dart`, `confirmSheet` for a question).
+- Motion comes from `lib/ui/core/ui/motion.dart` (one curve, three speeds) and always goes through it, so it stops when
+  the system asks for reduced motion. Moving things show where something comes from or goes to.
 
 ## Code formatting
 

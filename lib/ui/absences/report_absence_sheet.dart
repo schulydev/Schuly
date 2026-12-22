@@ -7,7 +7,6 @@ import '../../services/backbone/remote_target.dart';
 import '../../services/toast_service.dart';
 import '../../utils/time_format.dart';
 import '../core/dates.dart';
-import '../core/ui/kit.dart';
 import '../core/ui/sheet.dart';
 
 /// Words a failed report for the student; the school's own message is shown when it rejected the report.
@@ -133,13 +132,13 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
     final first = DateTime(today.year - 1);
     final last = DateTime(today.year + 1, 12, 31);
     final format = Dates(context).fieldFormat;
-    Widget chevron(BuildContext _, Object _, Set<WidgetState> _) => Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 14), child: Icon(FIcons.chevronDown, size: 16, color: colors.mutedForeground));
+    Widget chevron(BuildContext _, Object _, Set<Object> _) => Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 14), child: Icon(FLucideIcons.chevronDown, size: 16, color: colors.mutedForeground));
     Widget pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]);
     return SchulySheet(
       title: t.absenceReportTitle,
       subtitle: t.absenceReportSubtitle,
       action: t.absenceCancel,
-      footer: FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _send, child: Text(_busy ? t.absenceSending : t.absenceSend)),
+      footer: FButton(variant: .primary, size: .lg, onPress: _busy ? null : _send, child: Text(_busy ? t.absenceSending : t.absenceSend)),
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,13 +147,13 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
           pair(
             FDateField.calendar(
               label: Text(t.absenceFrom),
-              start: first,
-              end: last,
+              calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(start: first, end: last)),
               clearable: false,
-              format: format,
+              format: (_, d, _) => format.format(d),
               prefixBuilder: null,
               suffixBuilder: chevron,
-              control: FDateFieldControl.managed(
+              selectionControl: FDateSelectionControl.managedSingle(
+                toggleable: false,
                 initial: _from,
                 onChange: (d) {
                   if (d == null) return;
@@ -171,13 +170,13 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
             FDateField.calendar(
               key: ValueKey(_toRevision),
               label: Text(t.absenceTo),
-              start: first,
-              end: last,
+              calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(start: first, end: last)),
               clearable: false,
-              format: format,
+              format: (_, d, _) => format.format(d),
               prefixBuilder: null,
               suffixBuilder: chevron,
-              control: FDateFieldControl.managed(
+              selectionControl: FDateSelectionControl.managedSingle(
+                toggleable: false,
                 initial: _to,
                 onChange: (d) {
                   if (d != null) setState(() => _to = DateTime(d.year, d.month, d.day));
@@ -191,8 +190,8 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t.absenceWholeDay, style: typography.base.copyWith(fontWeight: FontWeight.w500)),
-                    Text(t.absenceWholeDayHint, style: typography.sm.copyWith(color: colors.mutedForeground)),
+                    Text(t.absenceWholeDay, style: typography.body.sm.copyWith(fontWeight: FontWeight.w500)),
+                    Text(t.absenceWholeDayHint, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
                   ],
                 ),
               ),
@@ -229,8 +228,8 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
           if (_reasonChoice == _otherReason)
             FTextField(control: FTextFieldControl.managed(controller: _reason), label: Text(t.absenceReasonCustomLabel), maxLength: absenceTextLimit),
           FTextField(control: FTextFieldControl.managed(controller: _comment), label: Text(t.absenceCommentLabel), hint: t.absenceCommentHint, minLines: 2, maxLines: 4),
-          if (_error != null) Text(_error!, style: typography.sm.copyWith(color: colors.destructive)),
-          Text(t.absenceReportFootnote, style: typography.xs.copyWith(color: colors.mutedForeground)),
+          if (_error != null) Text(_error!, style: typography.body.xs.copyWith(color: colors.destructive)),
+          Text(t.absenceReportFootnote, style: typography.body.xs2.copyWith(color: colors.mutedForeground)),
         ],
       ),
     );

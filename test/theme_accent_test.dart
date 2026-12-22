@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schuly/services/theme_service.dart';
 import 'package:schuly/ui/core/theme/schuly_theme.dart';
@@ -50,8 +50,8 @@ void main() {
     expect(theme.colors.background, const Color(0xFF07080A));
     expect(theme.colors.border, const Color(0x14FFFFFF));
     expect(_tokens(Brightness.dark, AppAccent.zinc).card, const Color(0xFF111216));
-    expect(theme.typography.defaultFontFamily, kFontFamily);
-    expect(theme.typography.base.fontFeatures, kTabularFigures);
+    expect(theme.typography.body.fontFamily, kFontFamily);
+    expect(theme.typography.body.sm.fontFeatures, kTabularFigures);
   });
 
   test('the accent is saved per device', () async {

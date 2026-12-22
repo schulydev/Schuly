@@ -156,7 +156,7 @@ class _FolderTileState extends State<_FolderTile> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FTile(
-            prefix: Icon(open ? FIcons.folderOpen : FIcons.folder),
+            prefix: Icon(open ? FLucideIcons.folderOpen : FLucideIcons.folder),
             title: Text(widget.name),
             details: Text('${widget.files.length}'),
             suffix: AnimatedRotation(turns: open ? 0.25 : 0, duration: Motion.of(context, Motion.base), curve: Motion.ease, child: chevron()),
@@ -176,7 +176,7 @@ class _FolderTileState extends State<_FolderTile> {
                         if (doc.enteredBy?.isNotEmpty ?? false) doc.enteredBy,
                         if (doc.fileSizeBytes != null) _fmtSize(doc.fileSizeBytes!),
                       ].whereType<String>().where((s) => s.isNotEmpty).join(' · ')),
-                      suffix: widget.downloadingId == doc.id ? const FCircularProgress() : Icon(FIcons.download, color: colors.mutedForeground),
+                      suffix: widget.downloadingId == doc.id ? const FCircularProgress() : Icon(FLucideIcons.download, color: colors.mutedForeground),
                       onPress: widget.downloadingId == null ? () => widget.onOpen(doc) : null,
                     ),
                 ],

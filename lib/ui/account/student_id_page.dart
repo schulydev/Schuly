@@ -278,7 +278,7 @@ class _StudentIdPageState extends State<StudentIdPage> {
                   right: padding.right + 8,
                   child: _RoundButton(
                     label: t.close,
-                    icon: FIcons.x,
+                    icon: FLucideIcons.x,
                     onPress: () => Navigator.of(context).maybePop(),
                   ),
                 ),
@@ -297,11 +297,11 @@ class _StudentIdPageState extends State<StudentIdPage> {
                       if (failure != null)
                         Text(
                           '$failure. ${t.studentIdSavedCopy}',
-                          style: typography.xs.copyWith(color: context.tokens.bad),
+                          style: typography.body.xs2.copyWith(color: context.tokens.bad),
                         ),
                       Text(
                         t.studentIdAsOf('${dates.full(card.fetchedAt)} ${dates.hm(card.fetchedAt)}'),
-                        style: typography.xs.copyWith(color: colors.mutedForeground),
+                        style: typography.body.xs2.copyWith(color: colors.mutedForeground),
                       ),
                     ],
                   ),
@@ -312,10 +312,10 @@ class _StudentIdPageState extends State<StudentIdPage> {
                       ? Center(
                           child: SizedBox.square(
                             dimension: 14,
-                            child: FCircularProgress(style: (s) => s.copyWith(iconStyle: s.iconStyle.copyWith(size: 14))),
+                            child: FCircularProgress(style: const .delta(iconStyle: .delta(size: 14))),
                           ),
                         )
-                      : _RoundButton(label: t.studentIdRefresh, icon: FIcons.refreshCw, onPress: _refresh, plain: true),
+                      : _RoundButton(label: t.studentIdRefresh, icon: FLucideIcons.refreshCw, onPress: _refresh, plain: true),
                 ),
               ],
             ),
@@ -464,8 +464,8 @@ class _SelfBuiltCardState extends State<_SelfBuiltCard>
         ),
         const SizedBox(height: 14),
         FButton(
-          style: blockButton(FButtonStyle.outline),
-          prefix: const Icon(FIcons.rotateCcw),
+          variant: .outline, size: .lg,
+          prefix: const Icon(FLucideIcons.rotateCcw),
           onPress: _turn,
           child: Text(t.studentIdTurn),
         ),
@@ -509,14 +509,14 @@ class StudentIdPeek extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(t.studentIdTitle, style: typography.sm.copyWith(fontWeight: FontWeight.w500, color: colors.mutedForeground))),
-                        Icon(FIcons.maximize2, size: 16, color: colors.mutedForeground),
+                        Expanded(child: Text(t.studentIdTitle, style: typography.body.xs.copyWith(fontWeight: FontWeight.w500, color: colors.mutedForeground))),
+                        Icon(FLucideIcons.maximize2, size: 16, color: colors.mutedForeground),
                       ],
                     ),
                     const SizedBox(height: 12),
                     if (card != null) ...[
-                      Text(card.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.4)),
-                      Text(card.schoolName, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.sm.copyWith(color: colors.mutedForeground)),
+                      Text(card.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.lg.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.4)),
+                      Text(card.schoolName, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.xs.copyWith(color: colors.mutedForeground)),
                     ],
                   ],
                 ),
@@ -589,7 +589,7 @@ Widget _field(BuildContext context, String label, String? value) {
     children: [
       Text(
         label.toUpperCase(),
-        style: typography.xs.copyWith(
+        style: typography.body.xs2.copyWith(
           fontSize: 9.5,
           letterSpacing: 0.6,
           color: context.theme.colors.mutedForeground,
@@ -600,7 +600,7 @@ Widget _field(BuildContext context, String label, String? value) {
         value?.isNotEmpty == true ? value! : '-',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: typography.sm.copyWith(
+        style: typography.body.xs.copyWith(
           fontWeight: FontWeight.w600,
           height: 1.25,
         ),
@@ -630,7 +630,7 @@ class _Front extends StatelessWidget {
               Expanded(
                 child: Text(
                   t.studentIdTitle.toUpperCase(),
-                  style: typography.xs.copyWith(
+                  style: typography.body.xs2.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.9,
@@ -640,7 +640,7 @@ class _Front extends StatelessWidget {
               ),
               Text(
                 '$startYear/${(startYear + 1) % 100}',
-                style: typography.xs.copyWith(
+                style: typography.body.xs2.copyWith(
                   fontSize: 11,
                   color: colors.mutedForeground,
                 ),
@@ -671,7 +671,7 @@ class _Front extends StatelessWidget {
                                 card.fullName.isEmpty
                                     ? '?'
                                     : card.fullName.characters.first,
-                                style: typography.xl3.copyWith(
+                                style: typography.body.xl3.copyWith(
                                   color: colors.mutedForeground,
                                 ),
                               ),
@@ -714,7 +714,7 @@ class _Front extends StatelessWidget {
           if (card.since != null)
             Text(
               t.studentIdSince(Dates(context).full(card.since!)),
-              style: typography.xs.copyWith(
+              style: typography.body.xs2.copyWith(
                 fontSize: 11,
                 color: colors.mutedForeground,
               ),
@@ -751,7 +751,7 @@ class _Back extends StatelessWidget {
                   _field(context, t.studentIdEmail, card.email),
                   Text(
                     t.studentIdBackNote,
-                    style: context.theme.typography.xs.copyWith(
+                    style: context.theme.typography.body.xs2.copyWith(
                       color: colors.mutedForeground,
                     ),
                   ),

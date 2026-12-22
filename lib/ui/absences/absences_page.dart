@@ -97,7 +97,7 @@ class _AbsencesPageState extends State<AbsencesPage> {
         month = m;
         rows.add(Padding(
           padding: const EdgeInsets.fromLTRB(2, 22, 2, 8),
-          child: Text(m, style: context.theme.typography.sm.copyWith(fontWeight: FontWeight.w500, color: context.theme.colors.mutedForeground)),
+          child: Text(m, style: context.theme.typography.body.xs.copyWith(fontWeight: FontWeight.w500, color: context.theme.colors.mutedForeground)),
         ));
       }
       final web = webRows[a.id];
@@ -139,7 +139,7 @@ class _AbsencesPageState extends State<AbsencesPage> {
                           FTile(
                             title: Text(_reportWhen(dates, r)),
                             subtitle: _reportText(r).isEmpty ? null : Text(_reportText(r)),
-                            suffix: FButton(style: FButtonStyle.secondary(), mainAxisSize: MainAxisSize.min, onPress: () => _confirmWithdraw(context, r), child: Text(t.absenceWithdraw)),
+                            suffix: FButton(variant: .secondary, mainAxisSize: MainAxisSize.min, onPress: () => _confirmWithdraw(context, r), child: Text(t.absenceWithdraw)),
                           ),
                       ],
                     ),
@@ -174,7 +174,7 @@ class _AbsencesPageState extends State<AbsencesPage> {
             right: kGutter,
             // In the top bar, level with the school button.
             top: MediaQuery.paddingOf(context).top - kTopBar + 8,
-            child: BarButton(icon: FIcons.plus, label: t.absenceReportTitle, filled: true, onPress: () => _openReport(context)),
+            child: BarButton(icon: FLucideIcons.plus, label: t.absenceReportTitle, filled: true, onPress: () => _openReport(context)),
           ),
       ],
     );
@@ -217,8 +217,8 @@ class _AbsencesPageState extends State<AbsencesPage> {
         title: t.absenceWithdrawQuestion,
         subtitle: t.absenceWithdrawSubtitle(dates.dayMonth(report.dateFrom)),
         footer: SheetButtons(
-          left: FButton(style: blockButton(FButtonStyle.outline), onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.absenceKeep)),
-          right: FButton(style: blockButton(FButtonStyle.destructive), onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.absenceWithdraw)),
+          left: FButton(variant: .outline, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(false), child: Text(t.absenceKeep)),
+          right: FButton(variant: .destructive, size: .lg, onPress: () => Navigator.of(sheetCtx).pop(true), child: Text(t.absenceWithdraw)),
         ),
       ),
     );
@@ -328,16 +328,15 @@ class _AbsenceFormState extends State<_AbsenceForm> {
     final colors = context.theme.colors;
     final today = DateTime.now();
     final format = Dates(context).fieldFormat;
-    Widget chevron(BuildContext _, Object _, Set<WidgetState> _) => Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 14), child: Icon(FIcons.chevronDown, size: 16, color: colors.mutedForeground));
+    Widget chevron(BuildContext _, Object _, Set<Object> _) => Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 14), child: Icon(FLucideIcons.chevronDown, size: 16, color: colors.mutedForeground));
     FDateField date(String label, DateTime initial, ValueChanged<DateTime> onChange, {Key? key}) => FDateField.calendar(
           key: key,
           label: Text(label),
-          start: DateTime(today.year - 1),
-          end: DateTime(today.year + 1, 12, 31),
-          format: format,
+          calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(start: DateTime(today.year - 1), end: DateTime(today.year + 1, 12, 31))),
+          format: (_, d, _) => format.format(d),
           prefixBuilder: null,
           suffixBuilder: chevron,
-          control: FDateFieldControl.managed(initial: initial, onChange: (d) {
+          selectionControl: FDateSelectionControl.managedSingle(initial: initial, toggleable: false, onChange: (d) {
             if (d != null) onChange(d);
           }),
         );
@@ -345,10 +344,10 @@ class _AbsenceFormState extends State<_AbsenceForm> {
       title: widget.existing == null ? t.absenceReportTitle : t.absenceEdit,
       action: t.absenceCancel,
       footer: widget.existing == null
-          ? FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _save, child: Text(_busy ? t.saving : t.save))
+          ? FButton(variant: .primary, size: .lg, onPress: _busy ? null : _save, child: Text(_busy ? t.saving : t.save))
           : SheetButtons(
-              left: FButton(style: blockButton(FButtonStyle.outline, text: colors.destructive), onPress: _busy ? null : _delete, child: Text(t.delete)),
-              right: FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _save, child: Text(_busy ? t.saving : t.save)),
+              left: FButton(variant: .outline, size: .lg, style: dangerLabel(context), onPress: _busy ? null : _delete, child: Text(t.delete)),
+              right: FButton(variant: .primary, size: .lg, onPress: _busy ? null : _save, child: Text(_busy ? t.saving : t.save)),
             ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -374,7 +373,7 @@ class _AbsenceFormState extends State<_AbsenceForm> {
             ],
           ),
           FTextField(control: FTextFieldControl.managed(controller: _reason), label: Text(t.absenceReasonLabel)),
-          if (_error != null) Text(_error!, style: context.theme.typography.sm.copyWith(color: colors.destructive)),
+          if (_error != null) Text(_error!, style: context.theme.typography.body.xs.copyWith(color: colors.destructive)),
         ],
       ),
     );

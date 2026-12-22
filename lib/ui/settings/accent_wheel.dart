@@ -6,7 +6,6 @@ import 'package:forui/forui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/theme_service.dart';
 import '../core/theme/schuly_theme.dart';
-import '../core/ui/kit.dart';
 import '../core/ui/sheet.dart';
 
 const _hues = [Color(0xFFFF0000), Color(0xFFFFFF00), Color(0xFF00FF00), Color(0xFF00FFFF), Color(0xFF0000FF), Color(0xFFFF00FF), Color(0xFFFF0000)];
@@ -38,7 +37,7 @@ class RainbowSwatch extends StatelessWidget {
             child: selected
                 ? Container(
                     decoration: BoxDecoration(shape: BoxShape.circle, color: picked, border: Border.all(color: context.tokens.card, width: 2)),
-                    child: Icon(FIcons.check, size: 12, color: readableOn(picked)),
+                    child: Icon(FLucideIcons.check, size: 12, color: readableOn(picked)),
                   )
                 : null,
           ),
@@ -88,7 +87,7 @@ class _AccentWheelSheetState extends State<_AccentWheelSheet> {
       title: t.accentCustom,
       action: t.cancel,
       footer: FButton(
-        style: blockButton(FButtonStyle.primary),
+        variant: .primary, size: .lg,
         onPress: () {
           ThemeService.instance.setCustomColor(color);
           Navigator.of(context).pop();
@@ -142,13 +141,13 @@ class _AccentWheelSheetState extends State<_AccentWheelSheet> {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(color: accent.primary, borderRadius: BorderRadius.circular(SchulyRadii.button)),
-                child: Text(t.accentPreview, style: typography.sm.copyWith(color: accent.primaryForeground, fontWeight: FontWeight.w500)),
+                decoration: BoxDecoration(color: accent.primary, borderRadius: BorderRadius.circular(100)),
+                child: Text(t.accentPreview, style: typography.body.xs.copyWith(color: accent.primaryForeground, fontWeight: FontWeight.w500)),
               ),
               const SizedBox(width: 14),
-              Text(t.accentPreview, style: typography.sm.copyWith(color: accent.ink, fontWeight: FontWeight.w500)),
+              Text(t.accentPreview, style: typography.body.xs.copyWith(color: accent.ink, fontWeight: FontWeight.w500)),
               const Spacer(),
-              Text(hex, style: typography.sm.copyWith(color: colors.mutedForeground, fontFeatures: kTabularFigures)),
+              Text(hex, style: typography.body.xs.copyWith(color: colors.mutedForeground, fontFeatures: kTabularFigures)),
             ],
           ),
         ],

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart' show MaterialApp;
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -46,7 +46,8 @@ Future<void> _pump(WidgetTester tester, Widget page) {
       locale: const Locale('de'),
       localizationsDelegates: const [...AppLocalizations.localizationsDelegates, ...FLocalizations.localizationsDelegates],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: FTheme(data: buildSchulyTheme(Brightness.light, AppAccent.zinc), child: page),
+      builder: (context, child) => FTheme(data: buildSchulyTheme(Brightness.light, AppAccent.zinc), child: child!),
+      home: page,
     ),
   );
 }

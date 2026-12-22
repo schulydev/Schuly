@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:forui/assets.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/active_account_service.dart';
@@ -33,7 +34,7 @@ class SchoolHeader extends StatelessWidget {
         listenable: ActiveAccountService.instance,
         builder: (context, _) {
           final name = ActiveAccountService.instance.active?.name;
-          return BarButton(label: name?.isNotEmpty == true ? name! : AppLocalizations.of(context)!.appTitle, trailing: FIcons.chevronsUpDown, onPress: () => openSchoolsSheet(context));
+          return BarButton(label: name?.isNotEmpty == true ? name! : AppLocalizations.of(context)!.appTitle, trailing: FLucideIcons.chevronsUpDown, onPress: () => openSchoolsSheet(context));
         },
       );
 }
