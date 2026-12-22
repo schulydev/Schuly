@@ -166,17 +166,24 @@ class PageList extends StatelessWidget {
 }
 
 /// The page's headline in the website's two lines: the title in white, and below it, just as large but dimmed, what the
-/// page is showing. With [options] the second line opens a menu of them and carries a chevron.
+/// page is showing. With [options] the second line opens a menu of them and carries a chevron; with [picker] it opens that instead.
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.title, {super.key, this.second, this.options = const [], this.bottom = 24});
+  const PageTitle(this.title, {super.key, this.second, this.options = const [], this.picker, this.trailing, this.bottom = 24});
 
   final String title;
   final String? second;
   final List<PickOption> options;
+
+  /// What the second line opens in place of a menu, such as a calendar. It calls the function it gets to close.
+  final Widget Function(BuildContext context, VoidCallback close)? picker;
+
+  /// A control at the right end of the second line. Room is kept for it, so it may come and go.
+  final Widget? trailing;
   final double bottom;
 
   @override
   Widget build(BuildContext context) {
+    final opens = picker != null || options.length > 1;
     final colors = context.theme.colors;
     final style = context.theme.typography.body.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1);
     final dim = Color.lerp(colors.mutedForeground, colors.background, 0.28)!;
@@ -188,18 +195,32 @@ class PageTitle extends StatelessWidget {
             child: Row(
               children: [
                 FadeSwap(alignment: Alignment.centerLeft, child: Text(second!, key: ValueKey(second), maxLines: 1, style: style.copyWith(color: dim))),
-                if (options.length > 1) Padding(padding: const EdgeInsets.only(left: 6, top: 3), child: Icon(FLucideIcons.chevronDown, size: 22, color: dim)),
+                if (opens) Padding(padding: const EdgeInsets.only(left: 6, top: 3), child: Icon(FLucideIcons.chevronDown, size: 22, color: dim)),
               ],
             ),
           );
     return Padding(
       padding: EdgeInsets.fromLTRB(0, 10, 0, bottom),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
         children: [
-          Text(title, style: style),
-          if (line != null) options.length < 2 ? line : PickMenu(options: options, builder: (context, toggle) => FTappable(onPress: toggle, child: line)),
+          Padding(
+            padding: EdgeInsets.only(right: trailing == null ? 0 : 112),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title, style: style),
+                if (line != null)
+                  if (picker != null)
+                    PopUnder(content: picker!, builder: (context, toggle) => FTappable(onPress: toggle, child: line))
+                  else if (opens)
+                    PickMenu(options: options, builder: (context, toggle) => FTappable(onPress: toggle, child: line))
+                  else
+                    line,
+              ],
+            ),
+          ),
+          if (trailing != null) Positioned(right: 0, bottom: 0, child: trailing!),
         ],
       ),
     );
@@ -279,6 +300,37 @@ class _PickMenuState extends State<PickMenu> with SingleTickerProviderStateMixin
           ),
         ],
         builder: (context, controller, _) => widget.builder(context, controller.toggle),
+      );
+}
+
+/// Opens [content] in a card right under its child.
+class PopUnder extends StatefulWidget {
+  const PopUnder({super.key, required this.content, required this.builder});
+
+  final Widget Function(BuildContext context, VoidCallback close) content;
+  final Widget Function(BuildContext context, VoidCallback toggle) builder;
+
+  @override
+  State<PopUnder> createState() => _PopUnderState();
+}
+
+class _PopUnderState extends State<PopUnder> with SingleTickerProviderStateMixin {
+  late final FPopoverController _controller = FPopoverController(vsync: this);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FPopover(
+        control: FPopoverControl.managed(controller: _controller),
+        popoverAnchor: AlignmentDirectional.topStart,
+        childAnchor: AlignmentDirectional.bottomStart,
+        spacing: const FPortalSpacing(8),
+        popoverBuilder: (context, _) => Padding(padding: const EdgeInsets.all(12), child: widget.content(context, _controller.hide)),
+        builder: (context, _, _) => widget.builder(context, _controller.toggle),
       );
 }
 

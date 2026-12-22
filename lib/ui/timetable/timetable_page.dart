@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
+import 'package:forui/assets.dart';
 import 'package:schuly_api/schuly_api.dart';
 
 import '../../domain/school_days.dart';
@@ -11,6 +12,7 @@ import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
 import '../core/ui/motion.dart';
 import '../core/ui/now_ticker.dart';
+import '../core/ui/pair_field.dart' show DayPicker;
 import 'day_strip.dart';
 import 'day_timeline.dart';
 import 'outlook_events.dart';
@@ -177,6 +179,24 @@ class _TimetablePageState extends State<TimetablePage> {
               PageTitle(
                 t.tabTimetable,
                 second: dates.monthYear(_day),
+                picker: (context, close) => SizedBox(
+                  width: 308,
+                  child: DayPicker(
+                    value: _day,
+                    first: DateTime(today.year - 5),
+                    last: DateTime(today.year + 3, 12, 31),
+                    onPick: (d) {
+                      close();
+                      _go(d);
+                    },
+                  ),
+                ),
+                trailing: _TodayButton(
+                  // The arrow points the way the days will move.
+                  back: today.isBefore(_day),
+                  shown: _days.indexOf(_day) != _days.indexOf(today),
+                  onPress: () => _go(today),
+                ),
                 bottom: 18,
               ),
               DayStrip(
@@ -244,5 +264,25 @@ class _TimetablePageState extends State<TimetablePage> {
           now: now,
           outlook: OutlookCalendar.instance.week(monday),
         ),
+      );
+}
+
+/// The way back to today, there only while another day is open.
+class _TodayButton extends StatelessWidget {
+  const _TodayButton({required this.back, required this.shown, required this.onPress});
+
+  final bool back;
+  final bool shown;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: Motion.of(context, Motion.base),
+        switchInCurve: Motion.ease,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: ScaleTransition(scale: Tween(begin: 0.85, end: 1.0).animate(animation), child: child)),
+        child: shown
+            ? BarButton(icon: back ? FLucideIcons.arrowLeft : FLucideIcons.arrowRight, label: AppLocalizations.of(context)!.homeToday, onPress: onPress)
+            : const SizedBox.shrink(),
       );
 }
