@@ -34,6 +34,10 @@ target 'Runner' do
   target 'RunnerTests' do
     inherit! :search_paths
   end
+  # The widget extension needs no pods; it is listed so `pod install` knows the target.
+  target 'SchulyWidgets' do
+    inherit! :search_paths
+  end
 end
 
 post_install do |installer|

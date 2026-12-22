@@ -1,0 +1,14 @@
+"widget.today.name" = "Heute";
+"widget.today.description" = "Die laufende oder nächste Lektion und der Rest des Tages.";
+"widget.grades.name" = "Noten";
+"widget.grades.description" = "Dein Semesterdurchschnitt und deine neusten Noten.";
+"widget.upcoming.name" = "Demnächst";
+"widget.upcoming.description" = "Die nächsten Prüfungen, Anlässe und Ferien.";
+"widget.studentId.name" = "Schülerausweis";
+"widget.studentId.description" = "Öffnet deinen Schülerausweis mit einem Tipp.";
+"widget.actions.name" = "Kurzbefehle";
+"widget.actions.description" = "Öffne den Schülerausweis, den Authenticator, eine Absenzmeldung oder den Stundenplan.";
+"widget.lockLesson.name" = "Nächste Lektion";
+"widget.lockLesson.description" = "Die laufende oder nächste Lektion auf dem Sperrbildschirm.";
+"widget.lockAverage.name" = "Semesterdurchschnitt";
+"widget.lockAverage.description" = "Dein Semesterdurchschnitt auf dem Sperrbildschirm.";

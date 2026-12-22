@@ -1,0 +1,14 @@
+"widget.today.name" = "Today";
+"widget.today.description" = "The running or next lesson, and the rest of the day.";
+"widget.grades.name" = "Grades";
+"widget.grades.description" = "Your semester average and your newest grades.";
+"widget.upcoming.name" = "Upcoming";
+"widget.upcoming.description" = "The next tests, events and holidays.";
+"widget.studentId.name" = "Student ID";
+"widget.studentId.description" = "Opens your student ID in one tap.";
+"widget.actions.name" = "Shortcuts";
+"widget.actions.description" = "Open the student ID, the authenticator, an absence report or the timetable.";
+"widget.lockLesson.name" = "Next lesson";
+"widget.lockLesson.description" = "The running or next lesson on the lock screen.";
+"widget.lockAverage.name" = "Semester average";
+"widget.lockAverage.description" = "Your semester average on the lock screen.";

@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "state": "ready",
+  "generated": 1793944800000,
+  "locale": "en",
+  "accent": {"dark": "#4EA8FF", "light": "#0A6FD0"},
+  "student": {"name": "Mia Muster", "school": "BBB Baden"},
+  "caps": {"studentId": true, "absences": false},
+  "agenda": [
+    {"id": "l1", "type": "lesson", "title": "Mathematik", "place": "B204", "teacher": "Muster Max", "start": 1793948400000, "end": 1793951100000},
+    {"id": "l2", "type": "lesson", "title": "Deutsch", "place": "B112", "teacher": null, "start": 1793951400000, "end": 1793954100000},
+    {"id": "t0", "type": "test", "title": "Test Englisch", "place": "A301", "start": 1793955600000, "end": 1793958300000},
+    {"id": "l4", "type": "lesson", "title": "Informatik", "place": "C007", "teacher": null, "start": 1793958600000, "end": 1793961300000},
+    {"id": "l5", "type": "lesson", "title": "Mathematik", "place": "B204", "teacher": "Muster Max", "start": 1794207600000, "end": 1794210300000},
+    {"id": "t1", "type": "test", "title": "Test Mathematik", "place": "B204", "start": 1794297600000, "end": 1794300300000},
+    {"id": "e1", "type": "event", "title": "Sporttag", "place": null, "start": 1794466800000, "end": 1794495600000},
+    {"id": "h1", "type": "holiday", "title": "Herbstferien", "place": null, "start": 1795388400000, "end": 1795820400000},
+    {"id": "x1", "type": "mystery", "title": "Unknown type is dropped", "start": 1794207600000}
+  ],
+  "grades": {
+    "label": "Semester 1 2026/27",
+    "average": 4.8,
+    "trend": [4.5, 4.7, 4.8],
+    "subjects": [
+      {"name": "Mathematik", "grade": 4.0, "exact": 3.9, "dots": [{"s": 3.5, "w": 1.0}, {"s": 4.5, "w": 1.5}]},
+      {"name": "Deutsch", "grade": 5.5, "exact": 5.4, "dots": [{"s": 5.5, "w": 1.0}]},
+      {"name": "Informatik", "grade": null, "exact": null, "dots": []}
+    ],
+    "newest": [
+      {"title": "Test 2", "subject": "Mathematik", "score": 4.5, "date": 1793700000000},
+      {"title": "Vortrag", "subject": "Deutsch", "score": 5.5, "date": null}
+    ]
+  },
+  "upcoming": [
+    {"type": "test", "title": "Test Mathematik", "place": "B204", "start": 1794297600000, "end": 1794300300000},
+    {"type": "event", "title": "Sporttag", "place": null, "start": 1794466800000, "end": 1794495600000},
+    {"type": "holiday", "title": "Herbstferien", "place": null, "start": 1795388400000, "end": 1795820400000}
+  ],
+  "strings": {
+    "now": "Now", "next": "Next", "today": "Today", "tomorrow": "Tomorrow", "openSchuly": "Open Schuly",
+    "minLeft": "{n} min left", "inMin": "in {n} min", "until": "until {time}", "daysLeftN": "in {n} days"
+  }
+}
