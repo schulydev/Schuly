@@ -67,8 +67,8 @@ Future<void> showOutlookEvent(BuildContext context, OutlookEvent e) {
   );
 }
 
-/// The day's Outlook events as the web's day list draws them: see-through cards with the account's colour as a left
-/// bar, the time on the left, then the title, the account and the place.
+/// The day's Outlook events: the time on the left, then the title after a dot in the account's colour, the account and
+/// the place.
 class OutlookDayList extends StatelessWidget {
   const OutlookDayList({super.key, required this.events});
 
@@ -89,12 +89,8 @@ class OutlookDayList extends StatelessWidget {
           FTappable(
             onPress: () => showOutlookEvent(context, e),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-              decoration: BoxDecoration(
-                color: outlookColor(e).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(SchulyRadii.base),
-                border: Border(left: BorderSide(color: outlookColor(e), width: 4)),
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              decoration: BoxDecoration(color: context.tokens.card, borderRadius: BorderRadius.circular(SchulyRadii.list), border: Border.all(color: colors.border)),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -111,7 +107,13 @@ class OutlookDayList extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.xs.copyWith(fontWeight: FontWeight.w500, decoration: e.cancelled ? TextDecoration.lineThrough : null)),
+                        Row(
+                          spacing: 8,
+                          children: [
+                            Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: outlookColor(e))),
+                            Expanded(child: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.body.sm.copyWith(fontWeight: FontWeight.w500, decoration: e.cancelled ? TextDecoration.lineThrough : null))),
+                          ],
+                        ),
                         Text(OutlookCalendar.instance.account(e.accountId)?.email ?? OutlookCalendar.instance.sourceName, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
                         if (e.location != null) Text(e.location!, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
                       ],

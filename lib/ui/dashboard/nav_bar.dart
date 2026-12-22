@@ -167,7 +167,7 @@ class _TabPagesState extends State<TabPages> with SingleTickerProviderStateMixin
                         child: page,
                         builder: (context, child) {
                           final current = i == widget.index;
-                          final v = current ? phase(_c.value, 0.12, 1) : 1 - phase(_c.value, 0, 0.35, Curves.easeOut);
+                          final v = current ? phase(_c.value, 0.24, 1) : 1 - phase(_c.value, 0, 0.26, Curves.easeOut);
                           return Opacity(opacity: v, child: Transform.translate(offset: Offset(current ? side * 28 * (1 - v) : -side * 14 * (1 - v), 0), child: child));
                         },
                       ),
