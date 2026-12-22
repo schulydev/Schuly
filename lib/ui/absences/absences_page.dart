@@ -15,8 +15,8 @@ import '../../services/school_data_service.dart';
 import '../../services/toast_service.dart';
 import '../core/dates.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/motion.dart';
 import '../core/ui/sheet.dart';
-import '../dashboard/dashboard_scope.dart';
 import '../grades/grade_data.dart';
 import 'absence_detail_sheet.dart';
 import 'report_absence_sheet.dart';
@@ -83,33 +83,31 @@ class _AbsencesPageState extends State<AbsencesPage> {
 
     final rows = <Widget>[];
     String? month;
-    var group = <FItem>[];
+    var group = <FTile>[];
     void flush() {
-      if (group.isEmpty) return;
-      rows.add(FItemGroup(
-        divider: FItemDivider.full,
-        // Rows sit flush with the page gutter, as in the mockup.
-        style: (s) => s.copyWith(itemStyle: (i) => i.copyWith(contentStyle: (c) => c.copyWith(padding: const EdgeInsetsDirectional.fromSTEB(0, 11, 0, 11)))),
-        children: group,
-      ));
+      if (group.isNotEmpty) rows.add(FTileGroup(divider: FItemDivider.full, children: group));
       group = [];
     }
 
     for (final a in absences) {
-      final m = dates.monthYear(a.from.toLocal());
+      final from = a.from.toLocal();
+      final m = dates.monthYear(from);
       if (m != month) {
         flush();
         month = m;
         rows.add(Padding(
-          padding: const EdgeInsets.only(top: 18, bottom: 2),
-          child: Text(m, style: context.theme.typography.xs.copyWith(fontWeight: FontWeight.w600, color: context.theme.colors.mutedForeground)),
+          padding: const EdgeInsets.fromLTRB(2, 22, 2, 8),
+          child: Text(m, style: context.theme.typography.sm.copyWith(fontWeight: FontWeight.w500, color: context.theme.colors.mutedForeground)),
         ));
       }
       final web = webRows[a.id];
-      group.add(FItem(
-        title: Text(absenceWhen(dates, a)),
-        subtitle: Text(absenceTitle(t, a)),
-        suffix: (web == null ? null : absenceStatusLabel(context, web)) ?? absenceStateLabel(context, absenceState(a, reported)),
+      final several = !sameDay(from, a.until.toLocal());
+      group.add(FTile(
+        prefix: DateTile(weekday: dates.weekdayShort(from), day: from.day),
+        title: Text(a.reason.trim().isEmpty ? absenceTitle(t, a) : a.reason.trim()),
+        subtitle: Padding(padding: const EdgeInsets.only(top: 2), child: (web == null ? null : absenceStatusLabel(context, web)) ?? absenceStateLabel(context, absenceState(a, reported))),
+        details: several ? Text('– ${dates.weekdayDayMonth(a.until.toLocal())}') : (a.type == AbsenceType.delay ? Text(t.absenceTypeDelay) : null),
+        suffix: chevron(),
         onPress: () => _openDetail(context, a),
       ));
     }
@@ -117,73 +115,66 @@ class _AbsencesPageState extends State<AbsencesPage> {
 
     final canReport = !notOffered && (_reports.target != null || svc.me != null);
 
+    Future<void> pickPeriod() async {
+      final picked = await pickFromSheet<int>(context, title: t.tabAbsences, value: period, options: [for (final k in periods) (k, periodLabel(t, k))]);
+      if (picked != null && mounted) setState(() => _period = picked);
+    }
+
     return Stack(
       children: [
         PageList(
           onRefresh: _refresh,
-          bottom: 96,
           children: [
-            const SchoolHeader(),
-            PageTitle(
-              t.tabAbsences,
-              bottom: 0,
-              trailing: periods.length > 1
-                  ? SizedBox(
-                      width: 190,
-                      child: FSelect<int>(
-                        style: compactSelect(context),
-                        control: FSelectControl<int>.lifted(value: period, onChange: (k) => setState(() => _period = k ?? period)),
-                        items: {for (final k in periods) periodLabel(t, k): k},
-                      ),
-                    )
-                  : null,
-            ),
-            if (reported.isNotEmpty) ...[
-              SectionHead(t.absenceWaitingTitle, top: 18),
-              for (final r in reported)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: FTile(
-                    title: Text(_reportWhen(dates, r)),
-                    subtitle: _reportText(r).isEmpty ? null : Text(_reportText(r)),
-                    suffix: FButton(style: FButtonStyle.outline(), mainAxisSize: MainAxisSize.min, onPress: () => _confirmWithdraw(context, r), child: Text(t.absenceWithdraw)),
-                  ),
-                ),
-            ],
-            if (!notOffered)
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Segmented<_Filter>(
-                  value: _filter,
-                  onChange: (f) => setState(() => _filter = f),
-                  segments: [(_Filter.all, t.absenceFilterAll), (_Filter.absences, t.absenceFilterAbsences), (_Filter.delays, t.absenceFilterDelays)],
+            PageTitle(t.tabAbsences, second: periods.isEmpty ? null : periodLabel(t, period), onSecond: periods.length > 1 ? pickPeriod : null, bottom: 20),
+            if (reported.isNotEmpty)
+              RiseIn(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHead(t.absenceWaitingTitle, top: 0),
+                    FTileGroup(
+                      divider: FItemDivider.full,
+                      children: [
+                        for (final r in reported)
+                          FTile(
+                            title: Text(_reportWhen(dates, r)),
+                            subtitle: _reportText(r).isEmpty ? null : Text(_reportText(r)),
+                            suffix: FButton(style: FButtonStyle.secondary(), mainAxisSize: MainAxisSize.min, onPress: () => _confirmWithdraw(context, r), child: Text(t.absenceWithdraw)),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                  ],
                 ),
               ),
-            if (notOffered)
-              NotOfferedNote(t.absencesNotOfferedDetail)
-            else if (absences.isEmpty)
-              EmptyNote(t.absencesEmpty)
-            else
-              ...rows,
+            if (!notOffered)
+              Segmented<_Filter>(
+                value: _filter,
+                onChange: (f) => setState(() => _filter = f),
+                segments: [(_Filter.all, t.absenceFilterAll), (_Filter.absences, t.absenceFilterAbsences), (_Filter.delays, t.absenceFilterDelays)],
+              ),
+            FadeSwap(
+              child: Column(
+                key: ValueKey((_filter, _period)),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (notOffered)
+                    NotOfferedNote(t.absencesNotOfferedDetail)
+                  else if (absences.isEmpty)
+                    EmptyNote(t.absencesEmpty)
+                  else
+                    for (final (i, row) in rows.indexed) RiseIn(order: i, child: row),
+                ],
+              ),
+            ),
           ],
         ),
         if (canReport)
           Positioned(
-            right: 16,
-            bottom: 16,
-            child: DecoratedBox(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 24, offset: Offset(0, 8))]),
-              child: FButton(
-                mainAxisSize: MainAxisSize.min,
-                style: FButtonStyle.primary((s) => s.copyWith(
-                      decoration: s.decoration.map((d) => d.copyWith(borderRadius: BorderRadius.circular(25))),
-                      contentStyle: (c) => c.copyWith(padding: const EdgeInsets.fromLTRB(14, 16, 18, 16), textStyle: c.textStyle.map((ts) => ts.copyWith(fontSize: 15))),
-                    )),
-                prefix: const Icon(FIcons.plus),
-                onPress: () => _openReport(context),
-                child: Text(t.absenceReportTitle),
-              ),
-            ),
+            right: kGutter,
+            // In the top bar, level with the school button.
+            top: MediaQuery.paddingOf(context).top - kTopBar + 8,
+            child: BarButton(icon: FIcons.plus, label: t.absenceReportTitle, filled: true, onPress: () => _openReport(context)),
           ),
       ],
     );

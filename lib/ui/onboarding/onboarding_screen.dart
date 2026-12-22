@@ -1,11 +1,18 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:schuly_api/schuly_api.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../domain/grade_report.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/privacy_notice_service.dart';
 
 import '../../config/backend_config.dart';
+import '../core/theme/schuly_theme.dart';
+import '../core/ui/kit.dart';
+import '../core/ui/motion.dart';
+import '../grades/grade_chart.dart';
+import '../timetable/day_timeline.dart';
 
 /// First-run onboarding: three intro slides, then the Account-vs-Private mode
 /// choice. The server (hosted vs self-hosted) is an "Advanced" option on that
@@ -71,8 +78,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _next() => _controller.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
+        duration: const Duration(milliseconds: 480),
+        curve: Motion.ease,
       );
 
   /// Applies the server chosen under Advanced. Without opening it the server stays as it is. False when the address is not usable.
@@ -162,17 +169,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
                   _IntroPage(
-                    asset: 'assets/cropped_schuly_icon.png',
+                    visual: ClipRRect(borderRadius: BorderRadius.circular(26), child: Image.asset('assets/app_icon.png', width: 112, height: 112)),
                     title: t.onbWelcomeTitle,
                     body: t.onbWelcomeBody,
                   ),
                   _IntroPage(
-                    icon: FIcons.house,
+                    visual: const _SampleDay(),
                     title: t.onbGlanceTitle,
                     body: t.onbGlanceBody,
                   ),
                   _IntroPage(
-                    icon: FIcons.trendingUp,
+                    visual: const _SampleGrades(),
                     title: t.onbProgressTitle,
                     body: t.onbProgressBody,
                   ),
@@ -199,12 +206,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 for (var i = 0; i < _pageCount; i++)
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: i == _page ? 22 : 8,
-                    height: 8,
+                    duration: Motion.of(context, Motion.base),
+                    curve: Motion.ease,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: i == _page ? 22 : 6,
+                    height: 6,
                     decoration: BoxDecoration(
-                      color: i == _page ? colors.primary : colors.border,
+                      color: i == _page ? colors.foreground : colors.muted,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -215,6 +223,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: FButton(
+                  style: blockButton(FButtonStyle.primary),
                   onPress: _buttonAction,
                   child: Text(_buttonLabel),
                 ),
@@ -228,68 +237,85 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _IntroPage extends StatelessWidget {
-  final IconData? icon;
-  final String? asset;
+  final Widget visual;
   final String title;
   final String body;
 
-  const _IntroPage({
-    this.icon,
-    this.asset,
-    required this.title,
-    required this.body,
-  }) : assert(icon != null || asset != null, 'provide an icon or an asset');
+  const _IntroPage({required this.visual, required this.title, required this.body});
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
     final typography = context.theme.typography;
-
-    final Widget badge = asset != null
-        ? Container(
-            width: 132,
-            height: 132,
-            decoration: BoxDecoration(
-              color: colors.primary,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Image.asset(
-                asset!,
-                height: 64,
-                color: colors.primaryForeground,
-                colorBlendMode: BlendMode.srcIn,
-              ),
-            ),
-          )
-        : Container(
-            width: 132,
-            height: 132,
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 60, color: colors.primary),
-          );
-
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          badge,
-          const SizedBox(height: 36),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: typography.xl3.copyWith(fontWeight: FontWeight.w700, height: 1.1),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: typography.base.copyWith(color: colors.mutedForeground),
-          ),
+          // The app itself instead of a drawing of it; a small phone scales it down.
+          Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: RiseIn(child: ExcludeSemantics(child: IgnorePointer(child: visual)))))),
+          const SizedBox(height: 24),
+          RiseIn(order: 2, child: Text(title, textAlign: TextAlign.center, style: typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1))),
+          const SizedBox(height: 10),
+          RiseIn(order: 3, child: Text(body, textAlign: TextAlign.center, style: typography.lg.copyWith(color: context.theme.colors.mutedForeground))),
+        ],
+      ),
+    );
+  }
+}
+
+const double _sampleWidth = 340;
+
+/// A morning on the app's own timeline.
+class _SampleDay extends StatelessWidget {
+  const _SampleDay();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    AgendaEntryDto entry(String title, String place, int hour, int minute, int length, [AgendaEntryType type = AgendaEntryType.lesson]) => AgendaEntryDto((b) => b
+      ..title = title
+      ..place = place
+      ..entryType = type
+      ..date = DateTime(2026, 1, 1, hour, minute)
+      ..endDate = DateTime(2026, 1, 1, hour, minute + length));
+    return SizedBox(
+      width: _sampleWidth,
+      child: DayTimeline(
+        entries: [
+          entry(t.onbSampleEnglish, 'B 112', 8, 15, 45),
+          entry(t.onbSampleMaths, 'A 103', 9, 20, 90),
+          entry(t.onbSampleHistory, 'C 301', 11, 0, 45, AgendaEntryType.test),
+        ],
+        now: DateTime(2026, 1, 1, 10),
+        isToday: true,
+        compact: true,
+      ),
+    );
+  }
+}
+
+/// Three subjects on the app's own grade chart.
+class _SampleGrades extends StatelessWidget {
+  const _SampleGrades();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    SubjectResult subject(String name, List<double> scores) {
+      final rows = [for (final s in scores) ExamGrade(exam: ExamDto((b) => b..name = ''..classAverage = 0), subject: name, date: null, score: s, weighting: 1, schoolId: null)];
+      final exact = weightedMean(rows)!;
+      return SubjectResult(key: name, name: name, grade: halfGrade(exact), marker: null, counted: true, rows: rows)..exact = exact;
+    }
+
+    return SizedBox(
+      width: _sampleWidth,
+      child: GradeChart(
+        replay: '',
+        onExam: (_) {},
+        subjects: [
+          subject(t.onbSampleHistory, [3.5, 4, 4.5]),
+          subject(t.onbSampleMaths, [4.5, 5, 6]),
+          subject(t.onbSampleEnglish, [5, 5.5]),
         ],
       ),
     );
@@ -337,8 +363,7 @@ class _ModeChoicePage extends StatelessWidget {
               Text(
                 t.onbHowUse,
                 textAlign: TextAlign.center,
-                style: typography.xl2
-                    .copyWith(fontWeight: FontWeight.w700, height: 1.1),
+                style: typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1),
               ),
               const SizedBox(height: 28),
               _ModeCard(
@@ -387,11 +412,11 @@ class _ModeChoicePage extends StatelessWidget {
                   style: FButtonStyle.ghost(),
                   mainAxisSize: MainAxisSize.min,
                   onPress: onToggleAdvanced,
-                  suffix: Icon(advancedOpen ? FIcons.chevronUp : FIcons.chevronDown),
+                  suffix: AnimatedRotation(turns: advancedOpen ? 0.5 : 0, duration: Motion.of(context, Motion.base), curve: Motion.ease, child: const Icon(FIcons.chevronDown)),
                   child: Text(t.onbAdvanced),
                 ),
               ),
-              if (advancedOpen) ...[
+              Unfold(open: advancedOpen, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const SizedBox(height: 8),
                 _ModeCard(
                   icon: FIcons.cloud,
@@ -436,7 +461,7 @@ class _ModeChoicePage extends StatelessWidget {
                     ],
                   ),
                 ],
-              ],
+              ])),
             ],
           ),
         ),
@@ -459,78 +484,38 @@ class _ModeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final radius = BorderRadius.circular(14);
 
     return FTappable(
       onPress: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      selected: selected,
+      child: AnimatedContainer(
+        duration: Motion.of(context, Motion.fast),
+        padding: const EdgeInsets.fromLTRB(18, 16, 16, 18),
         decoration: BoxDecoration(
-          color: selected ? colors.primary.withValues(alpha: 0.08) : colors.secondary,
-          borderRadius: radius,
-          border: Border.all(
-            color: selected ? colors.primary : colors.border,
-            width: selected ? 2 : 1,
-          ),
+          color: context.tokens.card,
+          borderRadius: BorderRadius.circular(SchulyRadii.card),
+          border: Border.all(color: selected ? colors.foreground : colors.border, width: 1.5),
         ),
-        child: Stack(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Positioned(
-              top: 0,
-              right: 0,
-              child: selected
-                  ? Icon(FIcons.circleCheck, size: 22, color: colors.primary)
-                  : Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.border, width: 2),
-                      ),
-                    ),
+            Row(
+              spacing: 10,
+              children: [
+                Icon(icon, size: 20, color: colors.foreground),
+                Expanded(child: Text(title, style: typography.lg.copyWith(fontWeight: FontWeight.w600))),
+                if (tag != null) Text(tag!, style: typography.xs.copyWith(color: context.tokens.ink, fontWeight: FontWeight.w500)),
+                AnimatedContainer(
+                  duration: Motion.of(context, Motion.fast),
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? colors.primary : null, border: Border.all(color: selected ? colors.primary : context.tokens.input, width: 1.5)),
+                  child: selected ? Icon(FIcons.check, size: 13, color: colors.primaryForeground) : null,
+                ),
+              ],
             ),
-            SizedBox(
-              width: double.infinity,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 30, color: colors.primary),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      Text(
-                        title,
-                        style: typography.base.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      if (tag != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: colors.primary,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            tag!,
-                            style: typography.xs.copyWith(
-                              color: colors.primaryForeground,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    body,
-                    textAlign: TextAlign.center,
-                    style: typography.sm.copyWith(color: colors.mutedForeground),
-                  ),
-                ],
-              ),
-            ),
+            const SizedBox(height: 8),
+            Text(body, style: typography.sm.copyWith(color: colors.mutedForeground)),
           ],
         ),
       ),

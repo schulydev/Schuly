@@ -4,6 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../services/totp_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/ui/kit.dart';
 
 class TotpScanScreen extends StatefulWidget {
   const TotpScanScreen({super.key});
@@ -30,12 +31,7 @@ class _TotpScanScreenState extends State<TotpScanScreen> {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     return FScaffold(
-      header: FHeader.nested(
-        title: Text(AppLocalizations.of(context)!.authScanTitle),
-        prefixes: [
-          FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
-        ],
-      ),
+      header: PageBar(title: AppLocalizations.of(context)!.authScanTitle, onBack: () => Navigator.of(context).pop()),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,

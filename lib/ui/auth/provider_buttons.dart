@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/auth_service.dart';
 import '../linking/provider_icon.dart';
 import '../widgets/remote_icon.dart';
+import '../core/ui/kit.dart';
 
 const _kApple = 'apple';
 
@@ -33,7 +34,7 @@ class _ProviderButtonsState extends State<ProviderButtons> {
   Widget _button(AppLocalizations t, SignInProvider provider) {
     if (provider.key == _kApple) return AppleSignInButton(label: t.signInContinueWithApple, onPress: widget.busy ? null : () => widget.onSelect(provider));
     return FButton(
-      style: FButtonStyle.outline(),
+      style: blockButton(FButtonStyle.outline),
       onPress: widget.busy ? null : () => widget.onSelect(provider),
       // A bundled logo first: before sign-in there is no token to fetch one with.
       prefix: hasBundledLogo(provider.key)

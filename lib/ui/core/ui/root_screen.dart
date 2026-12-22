@@ -19,6 +19,7 @@ import '../../../services/toast_service.dart';
 import '../../auth/sign_in_screen.dart';
 import '../../linking/add_account_flow.dart';
 import 'kit.dart';
+import 'motion.dart';
 import 'sheet.dart';
 import '../../dashboard/dashboard_screen.dart';
 import '../../onboarding/onboarding_screen.dart';
@@ -286,49 +287,39 @@ class _RootScreenState extends State<RootScreen> {
     final colors = context.theme.colors;
     final isPrivate = AppModeService.instance.isPrivate;
 
+    final muted = context.theme.typography.lg.copyWith(color: colors.mutedForeground);
     return FScaffold(
-      header: FHeader(title: Text(t.appTitle)),
-      child: Center(
+      child: SafeArea(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
           children: [
-            if (_notice != null)
-              Text(
-                _notice!,
-                textAlign: TextAlign.center,
-                style: context.theme.typography.sm.copyWith(color: colors.mutedForeground),
+            Expanded(
+              child: Center(
+                child: RiseIn(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset('assets/app_icon.png', width: 88, height: 88)),
+                      const SizedBox(height: 24),
+                      Text(t.appTitle, style: context.theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
+                      const SizedBox(height: 6),
+                      if (_notice != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(_notice!, textAlign: TextAlign.center, style: context.theme.typography.lg)),
+                      Text(isPrivate ? t.gatePrivateNote : t.gateSignInNote, textAlign: TextAlign.center, style: muted),
+                    ],
+                  ),
+                ),
               ),
+            ),
             if (isPrivate) ...[
-              Text(
-                t.gatePrivateNote,
-                textAlign: TextAlign.center,
-              ),
-              FButton(
-                onPress: _busy ? null : _connectPrivate,
-                child: Text(t.gateConnectSchool),
-              ),
-              FButton(
-                style: FButtonStyle.outline(),
-                onPress: () => AppModeService.instance.setMode(AppMode.account),
-                child: Text(t.gateUseAccount),
-              ),
+              FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _connectPrivate, child: Text(t.gateConnectSchool)),
+              FButton(style: blockButton(FButtonStyle.outline), onPress: () => AppModeService.instance.setMode(AppMode.account), child: Text(t.gateUseAccount)),
             ] else ...[
-              Text(
-                t.gateSignInNote,
-                textAlign: TextAlign.center,
-              ),
-              FButton(
-                onPress: _busy ? null : _signIn,
-                child: Text(t.signIn),
-              ),
-              FButton(
-                style: FButtonStyle.outline(),
-                onPress: () => AppModeService.instance.setMode(AppMode.private),
-                child: Text(t.gateUsePrivate),
-              ),
+              FButton(style: blockButton(FButtonStyle.primary), onPress: _busy ? null : _signIn, child: Text(t.signIn)),
+              FButton(style: blockButton(FButtonStyle.outline), onPress: () => AppModeService.instance.setMode(AppMode.private), child: Text(t.gateUsePrivate)),
             ],
             const CheckForUpdatesLink(),
+            const SizedBox(height: 8),
           ],
         ),
       ),

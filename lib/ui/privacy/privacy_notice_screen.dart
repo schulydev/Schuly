@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/backbone/school_backbone.dart';
 import '../../services/privacy_notice_service.dart';
+import '../core/ui/kit.dart';
 
 /// The sign-up notice with its policy link. Same words as the web app (`PRIVACY_NOTICE` in SchulyServer's `core/privacy-notice.ts`).
 class PrivacyNoticeText extends StatelessWidget {
@@ -80,12 +81,14 @@ class _PrivacyNoticeScreenState extends State<PrivacyNoticeScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     return FScaffold(
-      header: FHeader(title: Text(t.privacyNoticeTitle)),
-      child: SingleChildScrollView(
+      child: SafeArea(
+        child: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 48, bottom: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
+            Text(t.privacyNoticeTitle, style: context.theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
             PrivacyNoticeText(url: widget.info.url),
             if (widget.info.swissSchoolConfirmationRequired)
               FCheckbox(
@@ -94,11 +97,11 @@ class _PrivacyNoticeScreenState extends State<PrivacyNoticeScreen> {
                 onChange: (value) => setState(() => _swissConfirmed = value),
               ),
             if (_error != null) Text(_error!, style: context.theme.typography.sm.copyWith(color: context.theme.colors.destructive)),
-            FButton(onPress: _canContinue ? _accept : null, child: Text(t.privacyNoticeContinue)),
+            FButton(style: blockButton(FButtonStyle.primary), onPress: _canContinue ? _accept : null, child: Text(t.privacyNoticeContinue)),
             FButton(style: FButtonStyle.ghost(), onPress: _busy ? null : widget.onSignOut, child: Text(t.privacyNoticeSignOut)),
           ],
         ),
-      ),
+      )),
     );
   }
 }

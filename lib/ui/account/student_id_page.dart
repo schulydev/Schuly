@@ -474,6 +474,62 @@ class _SelfBuiltCardState extends State<_SelfBuiltCard>
   }
 }
 
+/// The top of the self-built card, looking out of the account page like a card out of a wallet. A tap opens the
+/// Lernendenausweis.
+class StudentIdPeek extends StatelessWidget {
+  const StudentIdPeek({super.key, required this.card, required this.onPress});
+
+  final StudentId? card;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
+    final card = this.card;
+    return FTappable(
+      onPress: onPress,
+      semanticsLabel: t.studentIdTitle,
+      child: ClipRect(
+        child: ShaderMask(
+        shaderCallback: (rect) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.62, 1], colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)]).createShader(rect),
+        blendMode: BlendMode.dstIn,
+        child: SizedBox(
+          height: 112,
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            maxHeight: 210,
+            child: SizedBox(
+              height: 210,
+              child: _Face(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(t.studentIdTitle, style: typography.sm.copyWith(fontWeight: FontWeight.w500, color: colors.mutedForeground))),
+                        Icon(FIcons.maximize2, size: 16, color: colors.mutedForeground),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (card != null) ...[
+                      Text(card.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.4)),
+                      Text(card.schoolName, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.sm.copyWith(color: colors.mutedForeground)),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      ),
+    );
+  }
+}
+
 class _Face extends StatelessWidget {
   const _Face({
     required this.child,
@@ -489,7 +545,7 @@ class _Face extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SchulyRadii.card),
         border: Border.all(color: tokens.input),
         gradient: LinearGradient(
           begin: Alignment.topLeft,

@@ -124,10 +124,10 @@ class _AuthenticatorVaultScreenState extends State<AuthenticatorVaultScreen> {
   @override
   Widget build(BuildContext context) {
     return FScaffold(
-      header: FHeader.nested(
-        title: Text(AppLocalizations.of(context)!.authenticatorTitle),
-        prefixes: [FHeaderAction.back(onPress: () => Navigator.of(context).pop())],
-        suffixes: [FHeaderAction(icon: const Icon(FIcons.plus), onPress: _add)],
+      header: PageBar(
+        title: AppLocalizations.of(context)!.authenticatorTitle,
+        onBack: () => Navigator.of(context).pop(),
+        action: BarButton(icon: FIcons.plus, semanticsLabel: AppLocalizations.of(context)!.authAddTitle, onPress: _add),
       ),
       child: _loading
           ? const Center(child: FCircularProgress())

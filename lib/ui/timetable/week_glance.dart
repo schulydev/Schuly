@@ -10,7 +10,7 @@ import '../../services/outlook_calendar.dart';
 import 'day_schedule.dart';
 import 'outlook_events.dart';
 
-/// The week at a glance, like the web calendar: a column per day with the lessons in lanes, an all-day row with
+/// The week at a glance under the day strip, like the web calendar: a column per day with the lessons in lanes, an all-day row with
 /// Outlook-style "+N" for overflow, and the now line in the accent.
 class WeekGlance extends StatelessWidget {
   const WeekGlance({super.key, required this.days, required this.entries, required this.agenda, required this.now, this.outlook = const []});
@@ -28,7 +28,7 @@ class WeekGlance extends StatelessWidget {
   final List<OutlookEvent> outlook;
 
   static const double _bodyHeight = 470;
-  static const double _hoursWidth = 30;
+  static const double hoursWidth = 30;
 
   static bool _isAllDay(AgendaEntryDto a) {
     if (a.entryType == AgendaEntryType.holiday) return true;
@@ -71,24 +71,6 @@ class WeekGlance extends StatelessWidget {
           child: child,
         );
 
-    final header = Row(
-      children: [
-        const SizedBox(width: _hoursWidth),
-        for (final d in days)
-          Expanded(
-            child: cell(Padding(
-              padding: const EdgeInsets.fromLTRB(0, 7, 0, 6),
-              child: Column(
-                children: [
-                  Text(dates.weekdayShort(d), style: typography.xs.copyWith(fontSize: 11, color: colors.mutedForeground, height: 1.2)),
-                  Text('${d.day}', style: typography.lg.copyWith(fontWeight: FontWeight.w600, height: 1.2, color: sameDay(d, today) ? tokens.ink : colors.foreground)),
-                ],
-              ),
-            )),
-          ),
-      ],
-    );
-
     Widget chip(_AllDay a) {
       final box = Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
@@ -109,7 +91,7 @@ class WeekGlance extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // The label cell stays empty, as on the web.
-          const SizedBox(width: _hoursWidth),
+          const SizedBox(width: hoursWidth),
           for (final d in days)
             Expanded(
               child: cell(Container(
@@ -147,7 +129,7 @@ class WeekGlance extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: _hoursWidth,
+            width: hoursWidth,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -187,11 +169,11 @@ class WeekGlance extends StatelessWidget {
       children: [
         Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: tokens.card, border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(SchulyRadii.list)),
+          decoration: BoxDecoration(color: tokens.card, borderRadius: BorderRadius.circular(SchulyRadii.list)),
+          foregroundDecoration: BoxDecoration(border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(SchulyRadii.list)),
           child: Column(
             children: [
-              header,
-              Container(decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: colors.border))), child: allDay),
+              Container(decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.border))), child: allDay),
               body,
             ],
           ),
@@ -344,11 +326,10 @@ class _DayColumn extends StatelessWidget {
                       child: Opacity(
                       opacity: done ? 0.5 : 1,
                       child: Container(
-                        padding: const EdgeInsets.fromLTRB(4, 3, 2, 3),
+                        padding: const EdgeInsets.fromLTRB(5, 4, 3, 3),
                         decoration: BoxDecoration(
                           color: color.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border(left: BorderSide(color: color, width: 2)),
+                          borderRadius: BorderRadius.circular(7),
                         ),
                         // A short block shows what fits and cuts the rest off quietly.
                         child: SingleChildScrollView(

@@ -189,7 +189,7 @@ class _LinkFlowScreenState extends State<LinkFlowScreen> {
     final step = s?.step;
     final title = step?.title ?? widget.title ?? AppLocalizations.of(context)!.linkAccountTitle;
     return FScaffold(
-      header: FHeader.nested(title: Text(title), prefixes: [FHeaderAction.back(onPress: _close)]),
+      header: PageBar(title: title, onBack: _close),
       child: s == null
           ? (_error != null
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, spacing: 16, children: [

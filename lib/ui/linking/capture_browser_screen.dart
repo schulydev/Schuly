@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:webview_cookie_manager_plus/webview_cookie_manager_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/ui/kit.dart';
 
 /// What a capture redirect hands back: the callback URL that was intercepted and the cookies the
 /// browser held for the requested domains, ready to submit as the step's values.
@@ -107,10 +108,7 @@ class _CaptureBrowserScreenState extends State<CaptureBrowserScreen> {
         if (didPop) _done = _closed = true;
       },
       child: FScaffold(
-        header: FHeader.nested(
-          title: Text(widget.title ?? AppLocalizations.of(context)!.signIn),
-          prefixes: [FHeaderAction.back(onPress: () => _close(null))],
-        ),
+        header: PageBar(title: widget.title ?? AppLocalizations.of(context)!.signIn, onBack: () => _close(null)),
         childPad: false,
         child: Stack(
           children: [

@@ -7,16 +7,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 SchulyTokens _tokens(Brightness b, AppAccent a) => buildSchulyTheme(b, a).extensions.whereType<SchulyTokens>().single;
 
 void main() {
-  test('there are six accents, zinc first, and the custom one', () {
-    expect(AppAccent.presets.map((a) => a.name), ['zinc', 'blue', 'violet', 'green', 'orange', 'rose']);
+  test('the accents start with the Schuly one and end with the custom one', () {
+    expect(AppAccent.presets.map((a) => a.name), ['schuly', 'zinc', 'blue', 'violet', 'green', 'orange', 'rose']);
     expect(AppAccent.fromName('custom'), AppAccent.custom);
-    expect(AppAccent.fromName(null), AppAccent.zinc);
-    expect(AppAccent.fromName('nope'), AppAccent.zinc);
+    expect(AppAccent.fromName(null), AppAccent.schuly);
+    expect(AppAccent.fromName('nope'), AppAccent.schuly);
     expect(AppAccent.fromName('rose'), AppAccent.rose);
   });
 
   test('the accent drives primary and ink, as in the mockup', () {
     final expected = {
+      AppAccent.schuly: (0xFFF1F2F4, 0xFF07080A, 0xFF4EA8FF),
       AppAccent.zinc: (0xFFE5E5E5, 0xFF171717, 0xFFFAFAFA),
       AppAccent.blue: (0xFF3B82F6, 0xFF0F172A, 0xFF60A5FA),
       AppAccent.violet: (0xFF7C3AED, 0xFFF8FAFC, 0xFFA78BFA),
@@ -44,11 +45,11 @@ void main() {
     }
   });
 
-  test('the dark theme uses the web tokens', () {
+  test('the dark theme uses the colours of the website', () {
     final theme = buildSchulyTheme(Brightness.dark, AppAccent.zinc);
-    expect(theme.colors.background, const Color(0xFF0A0A0A));
-    expect(theme.colors.border, const Color(0x1AFFFFFF));
-    expect(_tokens(Brightness.dark, AppAccent.zinc).card, const Color(0xFF171717));
+    expect(theme.colors.background, const Color(0xFF07080A));
+    expect(theme.colors.border, const Color(0x14FFFFFF));
+    expect(_tokens(Brightness.dark, AppAccent.zinc).card, const Color(0xFF111216));
     expect(theme.typography.defaultFontFamily, kFontFamily);
     expect(theme.typography.base.fontFeatures, kTabularFigures);
   });
@@ -56,7 +57,7 @@ void main() {
   test('the accent is saved per device', () async {
     SharedPreferences.setMockInitialValues({});
     await ThemeService.instance.load();
-    expect(ThemeService.instance.accent, AppAccent.zinc);
+    expect(ThemeService.instance.accent, AppAccent.schuly);
     await ThemeService.instance.setAccent(AppAccent.violet);
     expect((await SharedPreferences.getInstance()).getString('settings.theme_accent'), 'violet');
     await ThemeService.instance.setAccent(AppAccent.zinc);

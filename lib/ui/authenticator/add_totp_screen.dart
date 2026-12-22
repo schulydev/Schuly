@@ -95,12 +95,7 @@ class _AddTotpScreenState extends State<AddTotpScreen> {
     final typography = context.theme.typography;
     final t = AppLocalizations.of(context)!;
     return FScaffold(
-      header: FHeader.nested(
-        title: Text(t.authAddTitle),
-        prefixes: [
-          FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
-        ],
-      ),
+      header: PageBar(title: t.authAddTitle, onBack: () => Navigator.of(context).pop()),
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom),

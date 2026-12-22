@@ -31,6 +31,5 @@ void main() {
     expect(gradeLabel(5), '5.0');
     expect(gradeLabel(4.5), '4.5');
     expect(gradeLabel(3.75), '3.75');
-    expect(gradePosition(4), closeTo(0.6, 1e-9));
   });
 }

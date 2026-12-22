@@ -322,6 +322,7 @@
   "tabTimetable": "Timetable",
   "done": "Done",
   "cancel": "Cancel",
+  "back": "Back",
   "close": "Close",
   "save": "Save",
   "saving": "Saving…",
@@ -481,6 +482,7 @@
     }
   },
   "gradesLegendYours": "Your grades",
+  "gradesLegendClass": "Class average",
   "gradesLegendAverage": "Subject average",
   "gradesCount": "{count, plural, =1{1 grade} other{{count} grades}}",
   "@gradesCount": {
@@ -803,6 +805,7 @@
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
+  "accentSchuly": "Schuly",
   "accentZinc": "Zinc",
   "accentBlue": "Blue",
   "accentViolet": "Violet",
@@ -1057,6 +1060,9 @@
   "updateIncomplete": "The downloaded file is incomplete. Try again.",
   "updateIntegrity": "The downloaded file failed its integrity check, so it was not installed.",
   "onbWelcomeTitle": "Welcome to Schuly",
+  "onbSampleMaths": "Maths",
+  "onbSampleEnglish": "English",
+  "onbSampleHistory": "History",
   "onbWelcomeBody": "Your grades, timetable, agenda, and absences - your whole school portal in one app.",
   "onbGlanceTitle": "Everything at a glance",
   "onbGlanceBody": "The home screen shows today's lessons, upcoming tests, the next holiday, your latest grades, and recent absences.",

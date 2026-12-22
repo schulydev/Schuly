@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart' show MaterialPageRoute, OutlineInputBorder, RefreshIndicator, SelectableText, showLicensePage;
+import 'package:flutter/material.dart' show MaterialPageRoute, RefreshIndicator, SelectableText, showLicensePage;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -6,10 +7,12 @@ import '../../../domain/grade_math.dart';
 import '../../../l10n/app_localizations.dart';
 import '../theme/schuly_theme.dart';
 import 'auth_image.dart';
+import 'motion.dart';
+import 'sheet.dart';
 
 /// Small helpers around Forui's own widgets for the redesigned screens. Lists are [FTileGroup]s and [FTile]s, buttons
-/// [FButton]s, tags and grade pills [FBadge]s, segmented controls [FTabs], pictures [FAvatar]s; the theme in
-/// `schuly_theme.dart` gives them the mockup's look. Only what Forui has no widget for is drawn here.
+/// [FButton]s, tags and grade pills [FBadge]s, pictures [FAvatar]s; the theme in `schuly_theme.dart` gives them the
+/// website's look. Only what Forui has no widget for is drawn here.
 
 /// A full-screen route with the platform's page transition.
 class SchulyRoute<T> extends MaterialPageRoute<T> {
@@ -35,9 +38,98 @@ void openLicensePage(BuildContext context, String applicationName) => showLicens
 const int kHomeMaxItems = 3;
 
 /// The horizontal page gutter.
-const double kGutter = 16;
+const double kGutter = 18;
 
-/// A scrolling page body: pull to refresh, the gutter, and room at the bottom.
+/// The height of the bar at the top that holds the school or the way back.
+const double kTopBar = 56;
+
+/// The page colour fading out over [height] towards the content, so lists run under the bars without an edge.
+class EdgeFade extends StatelessWidget {
+  const EdgeFade({super.key, required this.height, this.top = true, this.solid = 0.5});
+
+  final double height;
+  final bool top;
+
+  /// The part that stays fully covered.
+  final double solid;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.theme.colors.background;
+    return IgnorePointer(
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+            end: top ? Alignment.bottomCenter : Alignment.topCenter,
+            colors: [color, color, color.withValues(alpha: 0)],
+            stops: [0, solid, 1],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round 40 px control for the top bar: an icon, or an icon with a word.
+class BarButton extends StatelessWidget {
+  const BarButton({super.key, this.icon, this.label, this.trailing, this.semanticsLabel, this.filled = false, required this.onPress});
+
+  final IconData? icon;
+  final String? label;
+  final IconData? trailing;
+  final String? semanticsLabel;
+
+  /// The page's main action, in the accent.
+  final bool filled;
+  final VoidCallback? onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.theme.colors;
+    final fg = filled ? colors.primaryForeground : (onPress == null ? colors.mutedForeground.withValues(alpha: 0.5) : colors.foreground);
+    return FTappable(
+      onPress: onPress,
+      semanticsLabel: semanticsLabel,
+      builder: (context, states, _) => AnimatedContainer(
+        duration: Motion.of(context, Motion.fast),
+        height: 40,
+        width: label == null ? 40 : null,
+        padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 14),
+        decoration: BoxDecoration(
+          color: filled ? colors.primary : (states.contains(WidgetState.pressed) ? Color.lerp(colors.muted, colors.foreground, 0.08) : colors.muted),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 6,
+          children: [
+            if (icon != null) Icon(icon, size: 18, color: fg),
+            if (label != null) Flexible(child: Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.theme.typography.base.copyWith(color: fg, fontWeight: FontWeight.w500, height: 1))),
+            if (trailing != null) Icon(trailing, size: 16, color: filled ? fg : colors.mutedForeground),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Banners for the top of whatever page is open, such as "Sign in again", which scroll with it.
+class PageNotices extends InheritedWidget {
+  const PageNotices({super.key, required this.notices, required super.child});
+
+  final List<Widget> notices;
+
+  static List<Widget> of(BuildContext context) => [for (final n in context.dependOnInheritedWidgetOfExactType<PageNotices>()?.notices ?? const <Widget>[]) Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: n)];
+
+  @override
+  bool updateShouldNotify(PageNotices old) => old.notices.length != notices.length || notices.indexed.any((n) => n.$2 != old.notices[n.$1]);
+}
+
+/// A scrolling page body: pull to refresh, the gutter, and room for the bars it scrolls under, which the screen around
+/// it announces as [MediaQueryData.padding].
 class PageList extends StatelessWidget {
   const PageList({super.key, required this.onRefresh, required this.children, this.bottom = 24});
 
@@ -46,32 +138,57 @@ class PageList extends StatelessWidget {
   final double bottom;
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-        onRefresh: onRefresh,
-        color: context.tokens.ink,
-        backgroundColor: context.tokens.card,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(kGutter, 0, kGutter, bottom),
-          children: children,
-        ),
-      );
+  Widget build(BuildContext context) {
+    final inset = MediaQuery.paddingOf(context);
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      edgeOffset: inset.top,
+      color: context.tokens.ink,
+      backgroundColor: context.tokens.card,
+      child: Stack(
+        children: [
+          ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(kGutter, inset.top, kGutter, bottom + inset.bottom),
+            children: [...PageNotices.of(context), ...children],
+          ),
+          if (inset.top > 0) Positioned(top: 0, left: 0, right: 0, child: EdgeFade(height: inset.top + 14, solid: 0.72)),
+        ],
+      ),
+    );
+  }
 }
 
-/// The big page title, with an optional line below and a control on the right.
+/// The page's headline in the website's two lines: the title in white, and below it, just as large but dimmed, what the
+/// page is showing. With [onSecond] the second line is a picker and carries a chevron.
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.title, {super.key, this.subtitle, this.trailing, this.bottom = 16});
+  const PageTitle(this.title, {super.key, this.second, this.onSecond, this.trailing, this.bottom = 24});
 
   final String title;
-  final String? subtitle;
+  final String? second;
+  final VoidCallback? onSecond;
   final Widget? trailing;
   final double bottom;
 
   @override
   Widget build(BuildContext context) {
-    final typography = context.theme.typography;
+    final colors = context.theme.colors;
+    final style = context.theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1);
+    final dim = Color.lerp(colors.mutedForeground, colors.background, 0.28)!;
+    final line = second == null
+        ? null
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              children: [
+                FadeSwap(alignment: Alignment.centerLeft, child: Text(second!, key: ValueKey(second), maxLines: 1, style: style.copyWith(color: dim))),
+                if (onSecond != null) Padding(padding: const EdgeInsets.only(left: 6, top: 3), child: Icon(FIcons.chevronDown, size: 22, color: dim)),
+              ],
+            ),
+          );
     return Padding(
-      padding: EdgeInsets.fromLTRB(0, 6, 0, bottom),
+      padding: EdgeInsets.fromLTRB(0, 10, 0, bottom),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -80,8 +197,8 @@ class PageTitle extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title, style: typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.52)),
-                if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: typography.sm.copyWith(color: context.theme.colors.mutedForeground))),
+                Text(title, style: style),
+                if (line != null) onSecond == null ? line : FTappable(onPress: onSecond, child: line),
               ],
             ),
           ),
@@ -92,9 +209,48 @@ class PageTitle extends StatelessWidget {
   }
 }
 
+/// The bar of a pushed screen without a headline: the round way back, the title and an optional action.
+class PageBar extends StatelessWidget {
+  const PageBar({super.key, required this.title, required this.onBack, this.action});
+
+  final String title;
+  final VoidCallback onBack;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 12),
+          child: Row(
+            spacing: 14,
+            children: [
+              BarButton(icon: FIcons.arrowLeft, semanticsLabel: AppLocalizations.of(context)!.back, onPress: onBack),
+              Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.theme.typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.4))),
+              ?action,
+            ],
+          ),
+        ),
+      );
+}
+
+/// Asks for one of [options] in a sheet; null when it was closed without a choice.
+Future<T?> pickFromSheet<T>(BuildContext context, {required String title, required List<(T, String)> options, required T? value}) => showSchulySheet<T>(
+      context,
+      builder: (ctx) => SchulySheet(
+        title: title,
+        body: FTileGroup(
+          divider: FItemDivider.full,
+          children: [
+            for (final (v, label) in options) FTile(title: Text(label), suffix: v == value ? Icon(FIcons.check, size: 18, color: ctx.tokens.ink) : null, onPress: () => Navigator.of(ctx).pop(v)),
+          ],
+        ),
+      ),
+    );
+
 /// A section heading with an optional text link on the right.
 class SectionHead extends StatelessWidget {
-  const SectionHead(this.title, {super.key, this.link, this.onLink, this.top = 26});
+  const SectionHead(this.title, {super.key, this.link, this.onLink, this.top = 34});
 
   final String title;
   final String? link;
@@ -103,10 +259,10 @@ class SectionHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(top: top, bottom: 8),
+        padding: EdgeInsets.only(top: top, bottom: 10),
         child: Row(
           children: [
-            Expanded(child: Text(title, style: context.theme.typography.lg.copyWith(fontWeight: FontWeight.w600))),
+            Expanded(child: Text(title, style: context.theme.typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.3))),
             if (link != null) TextLink(link!, onPress: onLink),
           ],
         ),
@@ -139,9 +295,9 @@ class TextLink extends StatelessWidget {
 
 /// A full-width, 48 px tall button for sheet footers and forms.
 FBaseButtonStyle Function(FButtonStyle) blockButton(FBaseButtonStyle Function(FButtonStyle) Function([FButtonStyle Function(FButtonStyle)?]) variant, {Color? text}) => variant((s) => s.copyWith(
-      decoration: s.decoration.map((d) => d.copyWith(borderRadius: BorderRadius.circular(SchulyRadii.list))),
+      decoration: s.decoration.map((d) => d.copyWith(borderRadius: BorderRadius.circular(SchulyRadii.button))),
       contentStyle: (c) => c.copyWith(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
         textStyle: c.textStyle.map((t) => t.copyWith(fontSize: 15, color: text ?? t.color)),
       ),
     ));
@@ -184,7 +340,7 @@ class Tag extends StatelessWidget {
       constraints: BoxConstraints(minWidth: minWidth),
       child: FBadge(
         style: (_) => FBadgeStyle(
-          decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(large ? SchulyRadii.list : (minWidth > 0 ? SchulyRadii.md : SchulyRadii.sm))),
+          decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(large ? 16 : (minWidth > 0 ? SchulyRadii.md : SchulyRadii.sm))),
           contentStyle: FBadgeContentStyle(
             labelTextStyle: large
                 ? typography.xl2.copyWith(color: color, fontWeight: FontWeight.w600, height: 1.2)
@@ -198,7 +354,7 @@ class Tag extends StatelessWidget {
   }
 }
 
-/// A grade pill: green from 5, neutral from 4.5, amber from 4, red below.
+/// A grade pill in its tone: green from 5, neutral from 4.5, amber from 4, red below.
 class GradePill extends StatelessWidget {
   const GradePill(this.grade, {super.key, this.large = false});
 
@@ -223,7 +379,7 @@ class GradePill extends StatelessWidget {
   }
 }
 
-/// The colour of a grade dot on the 1 to 6 line.
+/// The colour of a grade dot on the grade line.
 Color gradeDotColor(BuildContext context, num grade) {
   final t = context.tokens;
   return switch (gradeTone(grade)) {
@@ -281,7 +437,7 @@ class DateTile extends StatelessWidget {
   }
 }
 
-/// A segmented control: Forui's [FTabs] with no content below.
+/// A segmented control whose thumb slides to the chosen segment.
 class Segmented<T> extends StatelessWidget {
   const Segmented({super.key, required this.segments, required this.value, required this.onChange, this.width});
 
@@ -294,13 +450,65 @@ class Segmented<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final index = segments.indexWhere((s) => s.$1 == value);
-    final tabs = FTabs(
-      control: FTabControl.lifted(index: index < 0 ? 0 : index, onChange: (i) => onChange(segments[i].$1)),
-      // One line always: a label that would wrap ("Verspätungen" in a third of a phone) shrinks a little instead.
-      children: [for (final s in segments) FTabEntry(label: FittedBox(fit: BoxFit.scaleDown, child: Text(s.$2, maxLines: 1, softWrap: false)), child: const SizedBox.shrink())],
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
+    final index = segments.indexWhere((s) => s.$1 == value).clamp(0, segments.length - 1);
+    final dark = colors.brightness == Brightness.dark;
+    return Container(
+      width: width,
+      height: 40,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(20)),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: Motion.of(context, Motion.base),
+              curve: Motion.ease,
+              alignment: Alignment(segments.length < 2 ? 0 : index / (segments.length - 1) * 2 - 1, 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / segments.length,
+                heightFactor: 1,
+                child: DecoratedBox(decoration: BoxDecoration(color: dark ? const Color(0xFF353941) : const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(17))),
+              ),
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, (v, label)) in segments.indexed)
+                Expanded(
+                  child: FTappable(
+                    selected: i == index,
+                    onPress: () {
+                      if (i == index) return;
+                      HapticFeedback.selectionClick();
+                      onChange(v);
+                    },
+                    child: ColoredBox(
+                      color: const Color(0x00000000),
+                      child: Center(
+                        // One line always: a label that would wrap ("Verspätungen" in a third of a phone) shrinks a little instead.
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: AnimatedDefaultTextStyle(
+                              duration: Motion.of(context, Motion.fast),
+                              style: typography.sm.copyWith(fontWeight: FontWeight.w500, color: i == index ? colors.foreground : colors.mutedForeground),
+                              child: Text(label, maxLines: 1, softWrap: false),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
-    return SizedBox(width: width, child: tabs);
   }
 }
 
@@ -370,7 +578,7 @@ class NotOfferedNote extends StatelessWidget {
   Widget build(BuildContext context) => EmptyNote(AppLocalizations.of(context)!.notOffered, detail: detail);
 }
 
-/// A note block without an icon: Forui's [FAlert], muted, or red for a warning.
+/// A note block without an icon: Forui's [FAlert], with a red title for a warning.
 class Callout extends StatelessWidget {
   const Callout({super.key, required this.title, this.text, this.bad = false});
 
@@ -388,20 +596,22 @@ class Callout extends StatelessWidget {
       title: Text(title),
       subtitle: text == null ? null : Text(text!),
       style: (_) => FAlertStyle(
-        decoration: BoxDecoration(color: bad ? t.badBackground : colors.muted, borderRadius: BorderRadius.circular(SchulyRadii.list)),
+        decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(16)),
         iconStyle: const IconThemeData(size: 0),
         titleTextStyle: typography.sm.copyWith(fontWeight: FontWeight.w500, color: bad ? t.bad : colors.foreground),
-        subtitleTextStyle: typography.sm.copyWith(color: bad ? Color.lerp(t.bad, colors.foreground, 0.3) : colors.mutedForeground),
+        subtitleTextStyle: typography.sm.copyWith(color: colors.mutedForeground),
         padding: const EdgeInsets.fromLTRB(6, 12, 14, 12),
       ),
     );
   }
 }
 
-/// A pushed page in the mockup's style: "‹ Back" at the top, the big title with an optional action, then the content.
+/// A pushed page: a round way back at the top, the headline with an optional action, then the content, which scrolls
+/// under the top bar.
 class SubPage extends StatelessWidget {
   const SubPage({super.key, required this.backLabel, required this.title, this.action, required this.children, this.onRefresh});
 
+  /// Where back leads, for screen readers.
   final String backLabel;
   final String title;
   final Widget? action;
@@ -410,49 +620,24 @@ class SubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
-    final head = [
-      SizedBox(
-        height: 48,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Transform.translate(
-            offset: const Offset(-8, 0),
-            child: FButton(
-              onPress: () => Navigator.of(context).maybePop(),
-              mainAxisSize: MainAxisSize.min,
-              style: FButtonStyle.ghost((s) => s.copyWith(
-                    contentStyle: (c) => c.copyWith(
-                      padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
-                      spacing: 2,
-                      textStyle: FWidgetStateMap.all(context.theme.typography.base.copyWith(color: colors.mutedForeground, fontWeight: FontWeight.w500, height: 1)),
-                      iconStyle: FWidgetStateMap.all(IconThemeData(color: colors.mutedForeground, size: 20)),
-                    ),
-                  )),
-              prefix: const Icon(FIcons.chevronLeft),
-              child: Text(backLabel),
-            ),
-          ),
-        ),
-      ),
-      PageTitle(title, trailing: action),
-    ];
+    final media = MediaQuery.of(context);
+    final top = media.padding.top;
     return FScaffold(
       childPad: false,
-      child: SafeArea(
-        bottom: false,
-        child: PageList(onRefresh: onRefresh ?? () async {}, bottom: 24 + MediaQuery.viewPaddingOf(context).bottom, children: [...head, ...children]),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: MediaQuery(
+              data: media.copyWith(padding: media.padding.copyWith(top: top + kTopBar)),
+              child: PageList(onRefresh: onRefresh ?? () async {}, bottom: 24, children: [
+                PageTitle(title, trailing: action),
+                for (final (i, child) in children.indexed) RiseIn(order: i, child: child),
+              ]),
+            ),
+          ),
+          Positioned(top: top + 8, left: kGutter, child: BarButton(icon: FIcons.arrowLeft, semanticsLabel: backLabel, onPress: () => Navigator.of(context).maybePop())),
+        ],
       ),
     );
   }
 }
-
-/// A compact [FSelect] field (36 px, 13 px medium text) for pickers next to a page title.
-FSelectStyle Function(FSelectStyle) compactSelect(BuildContext context) => (s) => s.copyWith(
-      selectFieldStyle: (f) => f.copyWith(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        contentTextStyle: f.contentTextStyle.map((t) => t.copyWith(fontSize: 13, fontWeight: FontWeight.w500)),
-        border: f.border.map((b) => b is OutlineInputBorder ? b.copyWith(borderRadius: BorderRadius.circular(SchulyRadii.button), borderSide: b.borderSide.copyWith(color: context.theme.colors.border)) : b),
-        fillColor: context.tokens.card,
-      ),
-    );

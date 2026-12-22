@@ -67,11 +67,11 @@ List<GradeGroup> gradeGroups(SchoolDataService svc, {String unnamed = ''}) {
   return buildGradeGroups(rows, svc.reports, (id) => id != null ? bbb.contains(id) : onlyBbb);
 }
 
-/// "Semester 1 · 26/27", "School year 25/26" or "Undated".
+/// "Semester 1 · 2026/27", "School year 2025/26" or "Undated".
 String periodLabel(AppLocalizations t, int key) {
   if (key == 0) return t.periodUndated;
   final year = key ~/ 10, half = key % 10;
-  final a = (year % 100).toString().padLeft(2, '0');
+  final a = '$year';
   final b = ((year + 1) % 100).toString().padLeft(2, '0');
   return half == 0 ? t.periodYear('$a/$b') : t.periodSemester(half, '$a/$b');
 }

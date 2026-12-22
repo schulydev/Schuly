@@ -7,6 +7,8 @@ import 'package:forui/forui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/auth_service.dart';
 import '../update/check_for_updates.dart';
+import '../core/ui/kit.dart';
+import '../core/ui/motion.dart';
 import 'provider_buttons.dart';
 import '../privacy/privacy_notice_screen.dart';
 import '../../utils/device_strings.dart';
@@ -280,20 +282,35 @@ class _SignInScreenState extends State<SignInScreen> {
     final theme = context.theme;
     final t = AppLocalizations.of(context)!;
     return FScaffold(
-      header: FHeader.nested(
-        title: Text(t.appTitle),
-        prefixes: [FHeaderAction.back(onPress: () => _step == _Step.code || _step == _Step.verifyEmail || _step == _Step.forgot ? _go(_Step.signIn) : Navigator.of(context).pop(false))],
-      ),
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 24),
+          padding: const EdgeInsets.only(top: 8, bottom: 24),
           children: [
-            Text(_title, style: theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, color: theme.colors.foreground)),
-            const SizedBox(height: 6),
-            Text(_subtitle, style: theme.typography.sm.copyWith(color: theme.colors.mutedForeground)),
-            const SizedBox(height: 24),
-            AutofillGroup(
+            Align(
+              alignment: Alignment.centerLeft,
+              child: BarButton(
+                icon: FIcons.arrowLeft,
+                semanticsLabel: t.back,
+                onPress: () => _step == _Step.code || _step == _Step.verifyEmail || _step == _Step.forgot ? _go(_Step.signIn) : Navigator.of(context).pop(false),
+              ),
+            ),
+            const SizedBox(height: 28),
+            FadeSwap(
               child: Column(
+                key: ValueKey(_step),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_title, style: theme.typography.xl2.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
+                  const SizedBox(height: 6),
+                  Text(_subtitle, style: theme.typography.lg.copyWith(color: theme.colors.mutedForeground)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
+            AutofillGroup(
+              child: RiseIn(
+                key: ValueKey(_step),
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 16,
                 children: [
@@ -383,13 +400,14 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (_emailNotice != null) Text(_emailNotice!, style: theme.typography.sm.copyWith(color: theme.colors.foreground)),
                   if (_notice != null) Text(_notice!, style: theme.typography.sm.copyWith(color: theme.colors.foreground)),
                   FButton(
+                    style: blockButton(FButtonStyle.primary),
                     onPress: _busy || (_step == _Step.verifyEmail && !_emailChallenge!.isCode) ? null : _submit,
                     child: _busy ? const SizedBox(width: 16, height: 16, child: FCircularProgress()) : Text(_action),
                   ),
                   if (_step == _Step.signIn) ...[
                     if (_providers.isNotEmpty) ProviderButtons(providers: _providers, busy: _busy, onSelect: _signInWith),
                     FButton(style: FButtonStyle.ghost(), onPress: () => _go(_Step.forgot), child: Text(t.signInForgotLink)),
-                    FButton(style: FButtonStyle.outline(), onPress: () => _go(_Step.register), child: Text(t.signInCreateLink)),
+                    FButton(style: blockButton(FButtonStyle.outline), onPress: () => _go(_Step.register), child: Text(t.signInCreateLink)),
                   ],
                   if (_step == _Step.register && _providers.isNotEmpty) ProviderButtons(providers: _providers, busy: _busy, onSelect: _signInWith),
                   if (_step == _Step.register) const PrivacyNoticeText(),
@@ -397,7 +415,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (_step == _Step.signIn || _step == _Step.register) const CheckForUpdatesLink(),
                   if (_step == _Step.verifyEmail) ...[
                     FButton(
-                      style: FButtonStyle.outline(),
+                      style: blockButton(FButtonStyle.outline),
                       onPress: _busy || _resendLeft > 0 ? null : _resendEmail,
                       child: Text(_resendLeft > 0 ? AppLocalizations.of(context)!.verifyEmailResendIn(_resendLeft) : AppLocalizations.of(context)!.verifyEmailResend),
                     ),
@@ -414,7 +432,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       child: Text(_usingRecoveryCode ? t.signInUseAuthenticator : t.signInUseRecovery),
                     ),
                 ],
-              ),
+              )),
             ),
           ],
         ),

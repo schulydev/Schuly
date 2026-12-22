@@ -16,6 +16,7 @@ import '../../services/backbone/school_bundle.dart';
 import '../../services/school_data_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/motion.dart';
 
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({super.key});
@@ -109,22 +110,16 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final t = AppLocalizations.of(context)!;
     final folders = _folders(t);
 
-    return FScaffold(
-      header: FHeader.nested(
-        title: Text(t.accountDocuments),
-        prefixes: [FHeaderAction.back(onPress: () => Navigator.of(context).pop())],
-      ),
-      child: PageList(
-        onRefresh: _refresh,
-        bottom: 32 + MediaQuery.viewPaddingOf(context).bottom,
-        children: [
-          const SizedBox(height: 8),
-          if (folders.isEmpty)
-            SchoolDataService.instance.notOffered(BundleSection.documents) ? NotOfferedNote(t.documentsNotOfferedDetail) : EmptyNote(t.docsEmpty)
-          else
-            for (final folder in folders) _FolderTile(name: folder.key, files: folder.value, downloadingId: _downloadingId, onOpen: _openDocument),
-        ],
-      ),
+    return SubPage(
+      backLabel: t.tabAccount,
+      title: t.accountDocuments,
+      onRefresh: _refresh,
+      children: [
+        if (folders.isEmpty)
+          SchoolDataService.instance.notOffered(BundleSection.documents) ? NotOfferedNote(t.documentsNotOfferedDetail) : EmptyNote(t.docsEmpty)
+        else
+          for (final folder in folders) _FolderTile(name: folder.key, files: folder.value, downloadingId: _downloadingId, onOpen: _openDocument),
+      ],
     );
   }
 }
@@ -164,34 +159,30 @@ class _FolderTileState extends State<_FolderTile> {
             prefix: Icon(open ? FIcons.folderOpen : FIcons.folder),
             title: Text(widget.name),
             details: Text('${widget.files.length}'),
-            suffix: Icon(open ? FIcons.chevronDown : FIcons.chevronRight),
+            suffix: AnimatedRotation(turns: open ? 0.25 : 0, duration: Motion.of(context, Motion.base), curve: Motion.ease, child: chevron()),
             onPress: () => setState(() => _open = !open),
           ),
-          if (open)
-            Padding(
-              padding: const EdgeInsets.only(left: 16, top: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+          Unfold(
+            open: open,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FTileGroup(
+                divider: FItemDivider.full,
                 children: [
                   for (final doc in widget.files)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: FTile(
-                        prefix: widget.downloadingId == doc.id
-                            ? const FCircularProgress()
-                            : const Icon(FIcons.fileText),
-                        title: Text(doc.title.isNotEmpty ? doc.title : (doc.fileName ?? t.docsFallbackTitle)),
-                        subtitle: Text([
-                          if (doc.enteredBy?.isNotEmpty ?? false) doc.enteredBy,
-                          if (doc.fileSizeBytes != null) _fmtSize(doc.fileSizeBytes!),
-                        ].whereType<String>().where((s) => s.isNotEmpty).join(' · ')),
-                        suffix: Icon(FIcons.download, color: colors.mutedForeground),
-                        onPress: widget.downloadingId == null ? () => widget.onOpen(doc) : null,
-                      ),
+                    FTile(
+                      title: Text(doc.title.isNotEmpty ? doc.title : (doc.fileName ?? t.docsFallbackTitle)),
+                      subtitle: Text([
+                        if (doc.enteredBy?.isNotEmpty ?? false) doc.enteredBy,
+                        if (doc.fileSizeBytes != null) _fmtSize(doc.fileSizeBytes!),
+                      ].whereType<String>().where((s) => s.isNotEmpty).join(' · ')),
+                      suffix: widget.downloadingId == doc.id ? const FCircularProgress() : Icon(FIcons.download, color: colors.mutedForeground),
+                      onPress: widget.downloadingId == null ? () => widget.onOpen(doc) : null,
                     ),
                 ],
               ),
             ),
+          ),
         ],
       ),
     );

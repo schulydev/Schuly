@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
-/// The six accents a student can pick, and [custom], any colour from the colour wheel. The accent marks what is active (the running lesson, the active tab, the
+/// The accents a student can pick, [schuly] first (the website's white buttons and blue), and [custom], any colour from the colour wheel. The accent marks what is active (the running lesson, the active tab, the
 /// selected day, primary buttons, switches, the chosen radio, the average tick, the now line and "Done" in sheets).
 /// Status colours (good, warn, bad) and calendar colours never follow it.
 ///
@@ -10,6 +10,12 @@ import 'package:forui/forui.dart';
 /// text or line on the page background. Dark values come from the approved mockup, light values from Forui's light
 /// accent themes.
 enum AppAccent {
+  schuly(
+    dark: (primary: Color(0xFFF1F2F4), primaryForeground: Color(0xFF07080A), ink: Color(0xFF4EA8FF)),
+    light: (primary: Color(0xFF111216), primaryForeground: Color(0xFFFAFAFA), ink: Color(0xFF0A6FD0)),
+    darkSwatch: Color(0xFF4EA8FF),
+    lightSwatch: Color(0xFF0888F8),
+  ),
   zinc(
     dark: (primary: Color(0xFFE5E5E5), primaryForeground: Color(0xFF171717), ink: Color(0xFFFAFAFA)),
     light: (primary: Color(0xFF18181B), primaryForeground: Color(0xFFFAFAFA), ink: Color(0xFF18181B)),
@@ -55,7 +61,7 @@ enum AppAccent {
     lightSwatch: Color(0xFF0EA5E9),
   );
 
-  /// The six fixed accents, without [custom].
+  /// The fixed accents, without [custom].
   static List<AppAccent> get presets => values.where((a) => a != custom).toList();
 
   /// The colour [custom] stands for, set by the theme service.
@@ -75,7 +81,7 @@ enum AppAccent {
   /// The check mark on the selected swatch: dark on the light zinc swatch, white on the others.
   Color swatchCheck(Brightness brightness) => this == custom ? readableOn(customColor) : (this == AppAccent.zinc && brightness == Brightness.dark ? const Color(0xFF18181B) : const Color(0xFFFFFFFF));
 
-  static AppAccent fromName(String? name) => AppAccent.values.firstWhere((a) => a.name == name, orElse: () => AppAccent.zinc);
+  static AppAccent fromName(String? name) => AppAccent.values.firstWhere((a) => a.name == name, orElse: () => AppAccent.schuly);
 }
 
 typedef AccentColors = ({Color primary, Color primaryForeground, Color ink});
@@ -108,15 +114,16 @@ AccentColors customAccentColors(Color picked, Brightness brightness) {
   return (primary: primary, primaryForeground: readableOn(primary), ink: _until(c, towards, page, 4.5));
 }
 
-/// Radii from the web app (`--radius: 0.625rem`) and the mockup.
+/// Radii from the website: 12 for what sits inside a card, 20 for cards, and fully round controls.
 abstract final class SchulyRadii {
   static const double sm = 6;
   static const double md = 8;
-  static const double button = 9;
-  static const double base = 10;
-  static const double list = 12;
-  static const double card = 14;
-  static const double sheet = 20;
+  static const double button = 999;
+  static const double base = 12;
+  static const double field = 14;
+  static const double list = 20;
+  static const double card = 20;
+  static const double sheet = 28;
 }
 
 /// The design tokens Forui's [FColors] has no slot for: surfaces, the accent ink, status and calendar colours.
@@ -172,22 +179,22 @@ class SchulyTokens extends ThemeExtension<SchulyTokens> {
     final ink = accent.colors(brightness).ink;
     return brightness == Brightness.dark
         ? SchulyTokens(
-            card: const Color(0xFF171717),
+            card: const Color(0xFF111216),
             input: const Color(0x26FFFFFF),
             ink: ink,
-            good: const Color(0xFF63D18F),
-            goodBackground: const Color(0xFF173523),
-            ok: const Color(0xFFD1D1D1),
-            warn: const Color(0xFFEBBD57),
-            warnBackground: const Color(0xFF3C2E0F),
-            bad: const Color(0xFFFD736D),
-            badBackground: const Color(0xFF4E201E),
-            calendarTest: const Color(0xFFFD736D),
+            good: const Color(0xFF4ADE80),
+            goodBackground: const Color(0xFF12291C),
+            ok: const Color(0xFFD3D6DC),
+            warn: const Color(0xFFFBBF24),
+            warnBackground: const Color(0xFF30260D),
+            bad: const Color(0xFFF87171),
+            badBackground: const Color(0xFF351A1C),
+            calendarTest: const Color(0xFFF87171),
             calendarEvent: const Color(0xFFBC98F9),
-            calendarHoliday: const Color(0xFFEBBD57),
+            calendarHoliday: const Color(0xFFFBBF24),
             calendarLesson: const Color(0xFF64C897),
-            idCardTop: const Color(0xFF242424),
-            idCardBottom: const Color(0xFF141414),
+            idCardTop: const Color(0xFF1D2027),
+            idCardBottom: const Color(0xFF0E0F13),
           )
         : SchulyTokens(
             card: const Color(0xFFFFFFFF),
@@ -277,37 +284,37 @@ FColors _colors(Brightness brightness, AppAccent accent) {
           brightness: Brightness.dark,
           systemOverlayStyle: FThemes.zinc.dark.colors.systemOverlayStyle,
           barrier: const Color(0x8C000000),
-          background: const Color(0xFF0A0A0A),
-          foreground: const Color(0xFFFAFAFA),
+          background: const Color(0xFF07080A),
+          foreground: const Color(0xFFF1F2F4),
           primary: a.primary,
           primaryForeground: a.primaryForeground,
-          secondary: const Color(0xFF262626),
+          secondary: const Color(0xFF1C1E24),
           secondaryForeground: const Color(0xFFFAFAFA),
-          muted: const Color(0xFF262626),
-          mutedForeground: const Color(0xFFA1A1A1),
+          muted: const Color(0xFF1C1E24),
+          mutedForeground: const Color(0xFF9CA1AB),
           destructive: const Color(0xFFFF6467),
           destructiveForeground: const Color(0xFF1C1C1C),
           error: const Color(0xFFFF6467),
           errorForeground: const Color(0xFF1C1C1C),
-          border: const Color(0x1AFFFFFF),
+          border: const Color(0x14FFFFFF),
         )
       : FColors(
           brightness: Brightness.light,
           systemOverlayStyle: FThemes.zinc.light.colors.systemOverlayStyle,
           barrier: const Color(0x4D000000),
-          background: const Color(0xFFFAFAFA),
+          background: const Color(0xFFF7F8FA),
           foreground: const Color(0xFF0A0A0A),
           primary: a.primary,
           primaryForeground: a.primaryForeground,
-          secondary: const Color(0xFFF0F0F0),
+          secondary: const Color(0xFFECEEF1),
           secondaryForeground: const Color(0xFF171717),
-          muted: const Color(0xFFF0F0F0),
-          mutedForeground: const Color(0xFF737373),
+          muted: const Color(0xFFECEEF1),
+          mutedForeground: const Color(0xFF626873),
           destructive: const Color(0xFFE7000B),
           destructiveForeground: const Color(0xFFFAFAFA),
           error: const Color(0xFFE7000B),
           errorForeground: const Color(0xFFFAFAFA),
-          border: const Color(0xFFE5E5E5),
+          border: const Color(0xFFE4E6EA),
         );
 }
 
@@ -321,8 +328,8 @@ FTypography _typography(FColors colors) {
     base: s(14, 1.45),
     lg: s(15, 1.4),
     xl: s(18, 1.3),
-    xl2: s(26, 1.15),
-    xl3: s(30, 1.2),
+    xl2: s(30, 1.1),
+    xl3: s(34, 1.1),
     xl4: s(36, 1.2),
     xl5: s(48, 1),
     xl6: s(56, 1),
@@ -353,38 +360,6 @@ FThemeData buildSchulyTheme(Brightness brightness, AppAccent accent) {
     tileStyle: _tileStyle(colors, typography, style, tokens, outlined: true),
     tileGroupStyle: _tileGroupStyle(colors, typography, style, tokens),
     buttonStyles: _buttonStyles(colors, typography, style, tokens),
-    tabsStyle: FTabsStyle(
-      decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(SchulyRadii.base)),
-      selectedLabelTextStyle: typography.sm.copyWith(fontWeight: FontWeight.w500, color: colors.foreground),
-      unselectedLabelTextStyle: typography.sm.copyWith(fontWeight: FontWeight.w500, color: colors.mutedForeground),
-      indicatorDecoration: BoxDecoration(
-        color: colors.background,
-        borderRadius: BorderRadius.circular(SchulyRadii.md),
-        boxShadow: const [BoxShadow(color: Color(0x4D000000), blurRadius: 2, offset: Offset(0, 1))],
-      ),
-      focusedOutlineStyle: style.focusedOutlineStyle,
-      padding: const EdgeInsets.all(3),
-      height: 34,
-      spacing: 0,
-    ),
-    bottomNavigationBarStyle: FBottomNavigationBarStyle(
-      decoration: BoxDecoration(color: colors.background, border: Border(top: BorderSide(color: colors.border))),
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
-      itemStyle: FBottomNavigationBarItemStyle(
-        iconStyle: FWidgetStateMap({
-          WidgetState.selected: IconThemeData(color: tokens.ink, size: 22),
-          WidgetState.any: IconThemeData(color: colors.mutedForeground, size: 22),
-        }),
-        textStyle: FWidgetStateMap({
-          WidgetState.selected: typography.xs.copyWith(color: tokens.ink, fontSize: 11, fontWeight: FontWeight.w500),
-          WidgetState.any: typography.xs.copyWith(color: colors.mutedForeground, fontSize: 11, fontWeight: FontWeight.w500),
-        }),
-        tappableStyle: style.tappableStyle,
-        focusedOutlineStyle: style.focusedOutlineStyle,
-        padding: const EdgeInsets.only(bottom: 6),
-        spacing: 3,
-      ),
-    ),
     extensions: [tokens],
   );
   final offThumb = brightness == Brightness.dark ? const Color(0xFFFAFAFA) : const Color(0xFFFFFFFF);
@@ -408,7 +383,7 @@ FThemeData buildSchulyTheme(Brightness brightness, AppAccent accent) {
 
 /// A row: 14 px sides, medium title, muted line below, muted details and chevrons on the right.
 FItemContentStyle _rowContent(FColors colors, FTypography typography) => FItemContentStyle(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 16, 13),
       prefixIconStyle: FWidgetStateMap.all(IconThemeData(color: colors.foreground, size: 18)),
       titleTextStyle: FWidgetStateMap({
         WidgetState.disabled: typography.base.copyWith(fontWeight: FontWeight.w500, color: colors.disable(colors.foreground)),
@@ -438,12 +413,12 @@ FTileStyle _tileStyle(FColors colors, FTypography typography, FStyle style, Schu
     }),
     contentStyle: _rowContent(colors, typography),
     rawItemContentStyle: FRawItemContentStyle(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 16, 13),
       prefixIconStyle: FWidgetStateMap.all(IconThemeData(color: colors.foreground, size: 18)),
       childTextStyle: FWidgetStateMap.all(typography.base),
       prefixIconSpacing: 12,
     ),
-    tappableStyle: style.tappableStyle.copyWith(motion: (_) => FTappableMotion.none, pressedEnterDuration: Duration.zero, pressedExitDuration: const Duration(milliseconds: 25)),
+    tappableStyle: style.tappableStyle.copyWith(motion: (_) => FTappableMotion.none, pressedEnterDuration: Duration.zero, pressedExitDuration: const Duration(milliseconds: 140)),
     focusedOutlineStyle: style.focusedOutlineStyle,
   );
 }
@@ -459,7 +434,7 @@ FTileGroupStyle _tileGroupStyle(FColors colors, FTypography typography, FStyle s
   );
 }
 
-/// 36 px buttons with radius 9: the accent for primary, the card surface with a border for outline.
+/// Round buttons that give a little when pressed: the accent for primary, the card surface with a border for outline.
 FButtonStyles _buttonStyles(FColors colors, FTypography typography, FStyle style, SchulyTokens tokens) {
   final base = FButtonStyles.inherit(
     colors: colors,
@@ -505,7 +480,7 @@ FThemeData _neutralFields(FThemeData theme) {
     final base = field.contentTextStyle.maybeResolve({}) ?? theme.typography.base;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
           borderSide: BorderSide(color: color, width: theme.style.borderWidth),
-          borderRadius: BorderRadius.circular(SchulyRadii.list),
+          borderRadius: BorderRadius.circular(SchulyRadii.field),
         );
     return field.copyWith(
       contentTextStyle: FWidgetStateMap({

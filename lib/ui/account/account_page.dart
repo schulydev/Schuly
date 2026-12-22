@@ -15,6 +15,7 @@ import '../authenticator/authenticator_vault_screen.dart';
 import '../core/dates.dart';
 import '../core/theme/schuly_theme.dart';
 import '../core/ui/kit.dart';
+import '../core/ui/motion.dart';
 import '../core/ui/sheet.dart';
 import '../dashboard/dashboard_scope.dart';
 import '../dashboard/schools_sheet.dart';
@@ -221,58 +222,56 @@ class _AccountPageState extends State<AccountPage> {
     final version = UpdateService.instance.installedVersion;
     final server = BackendConfig.isCustom ? BackendConfig.url : t.serverCloud;
 
+    final avatarUrl = widget.pictureUrl ?? scope?.pictureUrl;
+    // The picture of the account this school comes from, else the one the school holds.
+    final schoolAvatar = _linked.accounts.where((a) => a.id == active?.pluginAccountId).firstOrNull?.pictureUrl ?? active?.profilePictureUrl;
+
     return PageList(
       onRefresh: _refresh,
-      bottom: 32,
       children: [
-        const SchoolHeader(),
-        PageTitle(t.tabAccount),
-        FTileGroup(
-          style: cardGroup,
-          children: [
-            FTile(
-              style: (s) => s.copyWith(contentStyle: (c) => c.copyWith(padding: const EdgeInsetsDirectional.all(16), prefixIconSpacing: 14)),
-              // The Schuly account's picture is changed here, as on the web's profile card; private mode has no account.
-              prefix: !Backbone.current.can(BackboneCapability.profilePicture) || widget.onProfileChanged == null
-                  ? Avatar(url: widget.pictureUrl ?? scope?.pictureUrl, name: name, size: 60)
-                  : ProfilePictureButton(url: widget.pictureUrl ?? scope?.pictureUrl, name: name, onChanged: widget.onProfileChanged!),
-              title: Text(name?.isNotEmpty == true ? name! : t.tabAccount, style: typography.xl.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.18)),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (email != null) Text(email),
-                  Text(hasAccount ? t.accountSchuly : t.accountPrivateMode),
-                ],
-              ),
+        RiseIn(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12, bottom: 26),
+            child: Row(
+              spacing: 18,
+              children: [
+                // The Schuly account's picture is changed here, as on the web's profile card; private mode has no account.
+                if (!Backbone.current.can(BackboneCapability.profilePicture) || widget.onProfileChanged == null)
+                  Avatar(url: avatarUrl, name: name, size: 72)
+                else
+                  ProfilePictureButton(url: avatarUrl, name: name, size: 72, onChanged: widget.onProfileChanged!),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name?.isNotEmpty == true ? name! : t.tabAccount, style: typography.xl2.copyWith(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.9)),
+                      const SizedBox(height: 2),
+                      Text(email ?? (hasAccount ? t.accountSchuly : t.accountPrivateMode), maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.base.copyWith(color: colors.mutedForeground)),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-        SectionHead(t.accountThisSchool, link: t.accountSwitch, onLink: () => openSchoolsSheet(context)),
+        RiseIn(
+          order: 1,
+          child: StudentIdPeek(
+            card: me == null ? null : StudentId.fromProfile(me, schoolName: active?.fullName ?? me.schoolName, photoUrl: schoolPicture ?? widget.pictureUrl),
+            onPress: () => openStudentId(context, me == null ? null : StudentId.fromProfile(me, schoolName: active?.fullName ?? me.schoolName, photoUrl: schoolPicture ?? widget.pictureUrl)),
+          ),
+        ),
+        SectionHead(t.accountThisSchool, top: 14),
         FTileGroup(
-          style: cardGroup,
           divider: FItemDivider.full,
           children: [
             FTile(
-              style: (s) => s.copyWith(contentStyle: (c) => c.copyWith(padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14), prefixIconSpacing: 12)),
-              // The picture of the account this school comes from, else the one the school holds.
-              prefix: Avatar(url: _linked.accounts.where((a) => a.id == active?.pluginAccountId).firstOrNull?.pictureUrl ?? active?.profilePictureUrl, name: active?.fullName ?? active?.name ?? me?.schoolName, size: 40),
-              title: Text(active?.fullName?.isNotEmpty == true ? active!.fullName! : (active?.name ?? me?.schoolName ?? '-'), style: typography.base.copyWith(fontWeight: FontWeight.w600)),
+              prefix: Avatar(url: schoolAvatar, name: active?.fullName ?? active?.name ?? me?.schoolName, size: 40),
+              title: Text(active?.fullName?.isNotEmpty == true ? active!.fullName! : (active?.name ?? me?.schoolName ?? '-')),
               subtitle: active?.name != null && active?.fullName?.isNotEmpty == true ? Text(active!.name) : null,
-            ),
-            FTile(
-              style: (s) => s.copyWith(contentStyle: (c) => c.copyWith(padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14), prefixIconSpacing: 10)),
-              prefix: const _MiniId(),
-              title: Text(t.studentIdTitle),
-              details: Text(t.accountShow),
               suffix: chevron(),
-              onPress: () => openStudentId(context, me == null ? null : StudentId.fromProfile(me, schoolName: active?.fullName ?? me.schoolName, photoUrl: schoolPicture ?? widget.pictureUrl)),
+              onPress: () => openSchoolsSheet(context),
             ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        FTileGroup(
-          divider: FItemDivider.full,
-          children: [
             FTile(
               title: Text(t.accountDocuments),
               details: svc.documents.isEmpty ? null : Text('${svc.documents.length}'),
@@ -288,7 +287,7 @@ class _AccountPageState extends State<AccountPage> {
           ],
         ),
         if (me != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           FTileGroup(
             divider: FItemDivider.full,
             children: [
@@ -297,7 +296,7 @@ class _AccountPageState extends State<AccountPage> {
             ],
           ),
         ],
-        const SizedBox(height: 26),
+        const SizedBox(height: 14),
         FTileGroup(
           divider: FItemDivider.full,
           children: [
@@ -321,7 +320,7 @@ class _AccountPageState extends State<AccountPage> {
             ),
           ],
         ),
-        const SizedBox(height: 26),
+        const SizedBox(height: 20),
         FButton(style: blockButton(FButtonStyle.outline, text: colors.destructive), onPress: _confirmSignOut, child: Text(t.signOut)),
         Padding(
           padding: const EdgeInsets.only(top: 12),
@@ -336,28 +335,6 @@ class _AccountPageState extends State<AccountPage> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A tiny ID card drawing in front of "Lernendenausweis".
-class _MiniId extends StatelessWidget {
-  const _MiniId();
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = context.theme.colors.mutedForeground;
-    return Container(
-      width: 30,
-      height: 20,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: context.tokens.input)),
-      child: Stack(
-        children: [
-          Positioned(left: 3, top: 3, child: Container(width: 8, height: 12, decoration: BoxDecoration(color: muted.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(2)))),
-          Positioned(left: 14, right: 3, top: 5, child: Container(height: 2, color: muted.withValues(alpha: 0.5))),
-          Positioned(left: 14, right: 3, top: 9, child: Container(height: 2, color: muted.withValues(alpha: 0.5))),
-        ],
-      ),
     );
   }
 }

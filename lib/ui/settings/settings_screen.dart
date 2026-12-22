@@ -394,6 +394,7 @@ class _AppearanceCard extends StatelessWidget {
 }
 
 String accentName(AppLocalizations t, AppAccent a) => switch (a) {
+      AppAccent.schuly => t.accentSchuly,
       AppAccent.zinc => t.accentZinc,
       AppAccent.blue => t.accentBlue,
       AppAccent.violet => t.accentViolet,

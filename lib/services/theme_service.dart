@@ -17,7 +17,7 @@ class ThemeService extends ChangeNotifier {
   ThemeMode _mode = ThemeMode.system;
   ThemeMode get mode => _mode;
 
-  AppAccent _accent = AppAccent.zinc;
+  AppAccent _accent = AppAccent.schuly;
   AppAccent get accent => _accent;
 
   Future<void> load() async {
