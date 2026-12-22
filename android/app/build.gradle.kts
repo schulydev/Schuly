@@ -4,6 +4,8 @@ import java.util.Properties
 plugins {
     id("com.android.application")
     id("dev.flutter.flutter-gradle-plugin")
+    // Glance (the home screen widgets) is Compose code.
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 val keystoreProperties = Properties()
@@ -33,6 +35,7 @@ android {
 
     buildFeatures {
         resValues = true
+        compose = true
     }
 
     flavorDimensions += "environment"
@@ -95,4 +98,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+    testImplementation("junit:junit:4.13.2")
 }

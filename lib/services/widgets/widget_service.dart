@@ -91,7 +91,7 @@ WidgetSnapshotInput? collectWidgetInput(SchoolDataService svc, DateTime now, App
     absences: Backbone.current.can(BackboneCapability.absences),
     agenda: svc.agenda,
     upcoming: comingUp(svc.agenda, now, limit: kWidgetUpcomingLimit),
-    gradeLabel: semester == null ? null : t.semesterNumbered(semester.number, '${semester.yearStart}/${((semester.yearStart + 1) % 100).toString().padLeft(2, '0')}'),
+    gradeLabel: semester == null ? null : t.semesterNumbered(semester.number, '${semester.yearStart}/${((semester.yearStart + 1) % 100).toString().padLeft(2, '0')}').replaceAll(' \u00b7 ', ', '),
     average: group == null ? null : headlineAverage(group, semester).value,
     trend: semester == null ? const [] : averageTrend(semester),
     subjects: subjects,
@@ -148,6 +148,8 @@ class WidgetService with WidgetsBindingObserver {
   Future<void> refresh() async {
     final svc = SchoolDataService.instance;
     if (svc.loading && svc.me == null) return;
+    // The schools say whose grading rules apply, so a snapshot made before they are known would lose the average: the last one stays.
+    if (svc.me != null && ActiveAccountService.instance.schools.isEmpty) return;
     final now = DateTime.now();
     final locale = PlatformDispatcher.instance.locale.languageCode == 'de' ? 'de' : 'en';
     final t = deviceStrings();
