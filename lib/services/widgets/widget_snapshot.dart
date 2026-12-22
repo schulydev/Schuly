@@ -15,10 +15,10 @@ const int kWidgetSnapshotVersion = 1;
 const int kWidgetAgendaDaysAhead = 42;
 
 /// How many upcoming entries are saved: more than a widget shows, as the first ones pass while the app stays closed.
-const int kWidgetUpcomingLimit = 20;
+const int kWidgetUpcomingLimit = 40;
 
 /// How many new grades the grade widget can show.
-const int kWidgetNewestGrades = 3;
+const int kWidgetNewestGrades = 8;
 
 /// A graded exam the grade widget lists.
 class WidgetGrade {
@@ -42,6 +42,7 @@ class WidgetSnapshotInput {
     this.school,
     this.studentId = true,
     this.absences = true,
+    this.documents = false,
     this.agenda = const [],
     this.upcoming = const [],
     this.gradeLabel,
@@ -62,6 +63,7 @@ class WidgetSnapshotInput {
   final String? school;
   final bool studentId;
   final bool absences;
+  final bool documents;
   final List<AgendaEntryDto> agenda;
   final List<AgendaEntryDto> upcoming;
   final String? gradeLabel;
@@ -84,11 +86,11 @@ String _type(AgendaEntryType t) => switch (t) {
 
 double _round(double v) => (v * 100).round() / 100;
 
-/// The entries a widget can need: from the start of yesterday to [kWidgetAgendaDaysAhead] days ahead, as plain maps with epoch milliseconds.
+/// The entries a widget can need: from Monday of this week (the week widget shows all of it) and at least yesterday to [kWidgetAgendaDaysAhead] days ahead, as plain maps with epoch milliseconds.
 /// A test that overlaps a lesson is part of that lesson, as in the app: it is one "test" entry with the lesson's title and times, and
 /// [testName] holds the test's own name when that says more than the lesson's.
 List<Map<String, Object?>> widgetAgenda(Iterable<AgendaEntryDto> agenda, DateTime now) {
-  final from = DateTime(now.year, now.month, now.day - 1);
+  final from = DateTime(now.year, now.month, now.day - (now.weekday > 1 ? now.weekday - 1 : 1));
   final to = DateTime(now.year, now.month, now.day + kWidgetAgendaDaysAhead + 1);
   final window = [
     for (final a in agenda)
@@ -138,7 +140,7 @@ Map<String, Object?> buildWidgetSnapshot(WidgetSnapshotInput i) {
     'locale': i.locale,
     'accent': {'dark': _hex(i.accentDark), 'light': _hex(i.accentLight)},
     'student': i.studentName == null && i.school == null ? null : {'name': i.studentName ?? '', 'school': i.school ?? ''},
-    'caps': {'studentId': i.studentId, 'absences': i.absences},
+    'caps': {'studentId': i.studentId, 'absences': i.absences, 'documents': i.documents},
     'agenda': widgetAgenda(i.agenda, i.now),
     'grades': {
       'label': i.gradeLabel,
@@ -166,7 +168,7 @@ Map<String, Object?> buildSignedOutSnapshot({required DateTime now, required Str
       'locale': locale,
       'accent': {'dark': _hex(accentDark), 'light': _hex(accentLight)},
       'student': null,
-      'caps': {'studentId': false, 'absences': false},
+      'caps': {'studentId': false, 'absences': false, 'documents': false},
       'agenda': const <Object?>[],
       'grades': {'label': null, 'average': null, 'trend': const <Object?>[], 'subjects': const <Object?>[], 'newest': const <Object?>[]},
       'upcoming': const <Object?>[],

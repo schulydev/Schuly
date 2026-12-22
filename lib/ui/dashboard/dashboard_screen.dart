@@ -10,6 +10,7 @@ import '../../services/backbone/school_backbone.dart';
 import '../../services/profile_refresh_requests.dart';
 import '../../services/school_data_service.dart';
 import '../absences/absences_page.dart';
+import '../documents/documents_page.dart';
 import '../core/ui/load_state.dart';
 import '../account/account_page.dart';
 import '../grades/grades_page.dart';
@@ -136,6 +137,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       case WidgetTarget.reportAbsence:
         tab(DashboardTab.absences);
         TabRequests.reportAbsence.value = true;
+      case WidgetTarget.documents:
+        navigator.push(SchulyRoute<void>(builder: (_) => const DocumentsScreen()));
       case WidgetTarget.authenticator:
         navigator.push(SchulyRoute<void>(builder: (_) => const AuthenticatorVaultScreen()));
       case WidgetTarget.studentId:

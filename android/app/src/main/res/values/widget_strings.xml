@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_today_label">Today</string>
-    <string name="widget_today_description">The running or next lesson, what follows, and the whole day as a timeline.</string>
+    <string name="widget_today_label">Timetable</string>
+    <string name="widget_today_description">The day as a timeline, the week, or the lesson you are in.</string>
+    <string name="widget_lesson_label">Lesson</string>
+    <string name="widget_lesson_description">The lesson you are in or the next one, with its time and room.</string>
     <string name="widget_grades_label">Grades</string>
-    <string name="widget_grades_description">The semester average with its course, your newest grades, and every subject on the grade line.</string>
+    <string name="widget_grades_description">The average, your newest grades and every subject on the grade line.</string>
+    <string name="widget_average_label">Average</string>
+    <string name="widget_average_description">The average on its own or with its course over the semester.</string>
     <string name="widget_upcoming_label">Coming up</string>
-    <string name="widget_upcoming_description">The next test with the days left, and the tests, events and holidays after it.</string>
+    <string name="widget_upcoming_description">The next tests, events and holidays.</string>
+    <string name="widget_countdown_label">Countdown</string>
+    <string name="widget_countdown_description">The days until the next test, event or holiday.</string>
     <string name="widget_student_id_label">Student ID</string>
-    <string name="widget_student_id_description">One tap opens your Lernendenausweis in the app.</string>
-    <string name="widget_actions_label">Quick actions</string>
-    <string name="widget_actions_description">Shortcuts to the student ID, the authenticator, an absence report and the timetable.</string>
+    <string name="widget_student_id_description">One tap opens your student ID.</string>
+    <string name="widget_action_label">Action</string>
+    <string name="widget_action_description">One tap to a part of Schuly, such as the authenticator.</string>
+    <string name="widget_actions_label">Actions</string>
+    <string name="widget_actions_description">Your own row or grid of shortcuts.</string>
 
     <string name="w_now">Now</string>
     <string name="w_next">Next</string>
@@ -18,35 +26,39 @@
     <string name="w_next_school_day">Next school day</string>
     <string name="w_no_lessons">No lessons</string>
     <string name="w_holidays">Holidays</string>
-    <string name="w_holiday_until">until %1$s</string>
     <string name="w_open_schuly">Open Schuly</string>
     <string name="w_until">until %1$s</string>
+    <string name="w_until_word">until</string>
     <string name="w_done">Done for today</string>
-    <string name="w_semester_average">Average</string>
+    <string name="w_average">Average</string>
+    <string name="w_new_grades">New grades</string>
     <string name="w_no_grades">No grades yet</string>
     <string name="w_nothing_coming">Nothing coming up</string>
     <string name="w_days_0">today</string>
     <string name="w_days_1">tomorrow</string>
     <string name="w_days_n">in %1$d days</string>
-    <string name="w_days_label">days</string>
     <string name="w_test">Test</string>
     <string name="w_event">Event</string>
     <string name="w_holiday">Holiday</string>
     <string name="w_student_id">Student ID</string>
-    <string name="w_student_id_short">Student ID</string>
-    <string name="w_authenticator">Authenticator</string>
-    <string name="w_report_absence">Report absence</string>
-    <string name="w_timetable">Timetable</string>
-    <string name="w_actions_label">Quick action</string>
     <string name="w_break">Break %1$d min</string>
     <string name="w_lunch_name">Lunch break</string>
     <string name="w_lunch">Lunch break %1$d min</string>
+    <string name="w_minutes">%1$d min</string>
+    <string name="w_action_id">Student ID</string>
+    <string name="w_action_codes">Codes</string>
+    <string name="w_action_report">Report</string>
+    <string name="w_action_timetable">Timetable</string>
+    <string name="w_action_grades">Grades</string>
+    <string name="w_action_absences">Absences</string>
+    <string name="w_action_documents">Documents</string>
+    <string name="w_action_home">Schuly</string>
     <plurals name="w_grades_count">
         <item quantity="one">%1$d grade</item>
         <item quantity="other">%1$d grades</item>
     </plurals>
-    <string name="w_action_id">ID</string>
-    <string name="w_action_codes">Codes</string>
-    <string name="w_action_absence">Absence</string>
-    <string name="w_action_timetable">Timetable</string>
+    <plurals name="w_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
 </resources>

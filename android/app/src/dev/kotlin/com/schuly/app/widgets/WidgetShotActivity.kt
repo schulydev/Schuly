@@ -5,61 +5,78 @@ import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
+import android.graphics.Bitmap
 import android.os.Bundle
-import android.view.Gravity
+import android.util.SizeF
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.LinearLayout
+import java.io.File
+import kotlin.concurrent.thread
 
 /**
- * Dev builds only. Hosts a widget at exact sizes on a plain backdrop, so every size can be looked at and photographed the same way:
- * `am start -n .../.widgets.WidgetShotActivity --es widget Today --es sizes 150x150,320x150 --ez light false`.
- * The first run asks to allow binding widgets; tick "always allow".
+ * Dev builds only. Hosts widgets at exact sizes on a plain backdrop, through the system like a launcher does, so every size and setting
+ * can be looked at: `am start -n .../.widgets.WidgetShotActivity --es spec 'Grades 170x100 {"view":"graph"}|Action 80x100'`.
+ * The first run asks to allow binding widgets; tick "always allow". With `--ez previews true` it writes the pictures for the
+ * launcher's widget list to the app's files instead.
  */
 class WidgetShotActivity : Activity() {
     private lateinit var host: AppWidgetHost
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val name = intent.getStringExtra("widget") ?: "Today"
-        // Rows are separated by "," and the sizes inside a row by "+": 150x150+150x320,320x150.
-        val rows = (intent.getStringExtra("sizes") ?: "150x150,320x150,320x320").split(",").map { row -> row.split("+").map { it.split("x").let { p -> p[0].toInt() to p[1].toInt() } } }
+        host = AppWidgetHost(this, 1)
+        if (intent.getBooleanExtra("previews", false)) return previews()
         val light = intent.getBooleanExtra("light", false)
         val d = resources.displayMetrics.density
         fun px(v: Int) = (v * d).toInt()
-
-        host = AppWidgetHost(this, 1)
         host.startListening()
         val manager = AppWidgetManager.getInstance(this)
-        val receiver = Class.forName("com.schuly.app.widgets.${name}WidgetReceiver")
-        val provider = ComponentName(this, receiver)
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(if (light) 0xFFB9BDC9.toInt() else 0xFF1B1D24.toInt())
-            setPadding(px(10), px(48), px(10), px(10))
-        }
-        for (row in rows) {
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            for ((w, h) in row) {
-                val id = host.allocateAppWidgetId()
-                if (!manager.bindAppWidgetIdIfAllowed(id, provider)) {
-                    // Ask once (tick "always allow"), then every later run binds without asking.
-                    startActivityForResult(Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider), 1)
-                    return
+        // Widgets flow from left to right and wrap.
+        val root = object : ViewGroup(this) {
+            override fun onMeasure(w: Int, h: Int) { setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getSize(h)); for (i in 0 until childCount) getChildAt(i).let { it.measure(MeasureSpec.makeMeasureSpec(it.layoutParams.width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(it.layoutParams.height, MeasureSpec.EXACTLY)) } }
+            override fun onLayout(c: Boolean, l: Int, t: Int, r: Int, b: Int) {
+                var x = px(8); var y = px(44); var row = 0
+                for (i in 0 until childCount) {
+                    val v = getChildAt(i)
+                    if (x + v.measuredWidth > width) { x = px(8); y += row + px(8); row = 0 }
+                    v.layout(x, y, x + v.measuredWidth, y + v.measuredHeight)
+                    x += v.measuredWidth + px(8); row = maxOf(row, v.measuredHeight)
                 }
-                val view = host.createView(this, id, manager.getAppWidgetInfo(id))
-                view.updateAppWidgetSize(Bundle(), w, h, w, h)
-                val frame = FrameLayout(this)
-                frame.addView(view, FrameLayout.LayoutParams(px(w), px(h)))
-                line.addView(frame, LinearLayout.LayoutParams(px(w), px(h)).apply { rightMargin = px(10) })
             }
-            root.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = px(10) })
+        }
+        root.setBackgroundColor(if (light) 0xFFB9BDC9.toInt() else 0xFF343A4A.toInt())
+        for (item in intent.getStringExtra("spec").orEmpty().split("|")) {
+            val (name, size) = item.trim().split(" ", limit = 3)
+            val json = item.trim().split(" ", limit = 3).getOrNull(2)
+            val (w, h) = size.split("x").map { it.toInt() }
+            val provider = ComponentName(this, Class.forName("com.schuly.app.widgets.${name}WidgetReceiver"))
+            val id = host.allocateAppWidgetId()
+            if (!manager.bindAppWidgetIdIfAllowed(id, provider)) {
+                startActivityForResult(Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider), 1)
+                return
+            }
+            Configs.save(this, id, Config.parse(json, presetOf(provider.className).config))
+            val view = host.createView(this, id, manager.getAppWidgetInfo(id))
+            view.setPadding(0, 0, 0, 0)
+            view.updateAppWidgetOptions(Bundle().apply { putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(w.toFloat(), h.toFloat()))) })
+            root.addView(FrameLayout(this).apply { addView(view, FrameLayout.LayoutParams(px(w), px(h))) }, ViewGroup.LayoutParams(px(w), px(h)))
+            thread { Render.update(applicationContext, intArrayOf(id)) }
         }
         setContentView(root)
-        window.statusBarColor = Color.TRANSPARENT
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+    }
+
+    private fun previews() {
+        val snapshot = load(this)
+        for ((receiver, preset) in PRESETS) for (night in listOf(false, true)) {
+            // The demo's next test is today; a countdown is better shown with a number.
+            val config = if (receiver == CountdownWidgetReceiver::class.java) preset.config.copy(tests = false) else preset.config
+            val pen = Render.draw(this, preset.family, config, snapshot, preset.width.toFloat(), preset.height.toFloat()).first
+            val name = "preview_" + receiver.simpleName.removeSuffix("WidgetReceiver").replace(Regex("(?<=[a-z])(?=[A-Z])"), "_").lowercase()
+            File(filesDir, "$name${if (night) "-night" else ""}.png").outputStream().use { pen.flatten(Skin(preset.config, snapshot), 100, night, CORNER).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        finish()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

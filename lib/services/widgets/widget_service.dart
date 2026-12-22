@@ -23,9 +23,13 @@ const String kWidgetSnapshotKey = 'snapshot';
 /// The widgets to reload after a new snapshot: the Android receivers (qualified, the same for both flavors) and the iOS kinds.
 const List<String> kAndroidWidgetReceivers = [
   'com.schuly.app.widgets.TodayWidgetReceiver',
+  'com.schuly.app.widgets.LessonWidgetReceiver',
   'com.schuly.app.widgets.GradesWidgetReceiver',
+  'com.schuly.app.widgets.AverageWidgetReceiver',
   'com.schuly.app.widgets.UpcomingWidgetReceiver',
+  'com.schuly.app.widgets.CountdownWidgetReceiver',
   'com.schuly.app.widgets.StudentIdWidgetReceiver',
+  'com.schuly.app.widgets.ActionWidgetReceiver',
   'com.schuly.app.widgets.ActionsWidgetReceiver',
 ];
 const List<String> kIosWidgetKinds = ['SchulyToday', 'SchulyGrades', 'SchulyUpcoming', 'SchulyStudentId', 'SchulyActions', 'SchulyLockLesson', 'SchulyLockAverage'];
@@ -90,6 +94,7 @@ WidgetSnapshotInput? collectWidgetInput(SchoolDataService svc, DateTime now, App
     studentName: svc.meName,
     school: active?.fullName ?? active?.name ?? me.schoolName,
     absences: Backbone.current.can(BackboneCapability.absences),
+    documents: Backbone.current.can(BackboneCapability.documents),
     agenda: svc.agenda,
     upcoming: comingUp(svc.agenda, now, limit: kWidgetUpcomingLimit),
     average: group == null ? null : headlineAverage(group, semester).value,

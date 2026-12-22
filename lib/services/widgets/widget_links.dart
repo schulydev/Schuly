@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 
 /// Where a tap on a home screen widget leads. The URL is `schulywidget://open/<target>`, a timetable one may carry `?day=yyyy-MM-dd`.
-enum WidgetTarget { home, timetable, grades, absences, account, studentId, authenticator, reportAbsence }
+enum WidgetTarget { home, timetable, grades, absences, account, studentId, authenticator, reportAbsence, documents }
 
 class WidgetLink {
   const WidgetLink(this.target, {this.day, required this.at});

@@ -40,16 +40,17 @@ void main() {
     expect(map['strings']['now'], 'Jetzt');
   });
 
-  test('the agenda keeps yesterday to three weeks ahead, in epoch milliseconds, with the teacher code stripped', () {
+  test('the agenda keeps this week and six more ahead, in epoch milliseconds, with the teacher code stripped', () {
     final now = DateTime(2026, 11, 6, 10, 30);
     final map = widgetAgenda([
-      _entry('old', AgendaEntryType.lesson, DateTime(2026, 11, 3, 8), DateTime(2026, 11, 3, 9)),
+      _entry('old', AgendaEntryType.lesson, DateTime(2026, 10, 30, 8), DateTime(2026, 10, 30, 9)),
+      _entry('monday', AgendaEntryType.lesson, DateTime(2026, 11, 2, 8), DateTime(2026, 11, 2, 9)),
       _entry('yesterday', AgendaEntryType.lesson, DateTime(2026, 11, 5, 8), DateTime(2026, 11, 5, 9)),
       _entry('today', AgendaEntryType.lesson, DateTime(2026, 11, 6, 8, 15), DateTime(2026, 11, 6, 9), description: 'Keller Thomas (KeTh)', place: ' B204 '),
       _entry('far', AgendaEntryType.test, DateTime(2026, 12, 20, 8), null),
       _entry('holiday', AgendaEntryType.holiday, DateTime(2026, 11, 2), DateTime(2026, 11, 6, 23, 59)),
     ], now);
-    expect([for (final e in map) e['id']], ['holiday', 'yesterday', 'today']);
+    expect([for (final e in map) e['id']], ['holiday', 'monday', 'yesterday', 'today']);
     final today = map.last;
     expect(today['type'], 'lesson');
     expect(today['teacher'], 'Keller Thomas');

@@ -36,6 +36,7 @@ data class Snapshot(
     val school: String?,
     val studentIdAvailable: Boolean,
     val absencesAvailable: Boolean,
+    val documentsAvailable: Boolean,
     val agenda: List<Entry>,
     val gradeLabel: String?,
     val average: Double?,
@@ -50,7 +51,7 @@ data class Snapshot(
 
     companion object {
         /** What a widget shows without usable data: "Open Schuly". */
-        val SIGNED_OUT = Snapshot(false, 0xFF4EA8FF.toInt(), 0xFF0A6FD0.toInt(), null, null, false, false, emptyList(), null, null, emptyList(), emptyList(), emptyList(), emptyList())
+        val SIGNED_OUT = Snapshot(false, 0xFF4EA8FF.toInt(), 0xFF0A6FD0.toInt(), null, null, false, false, false, emptyList(), null, null, emptyList(), emptyList(), emptyList(), emptyList())
 
         /** Null for nothing saved or a version this build does not know, which the widgets treat as signed out. */
         fun parse(json: String?): Snapshot? {
@@ -70,6 +71,7 @@ data class Snapshot(
                     school = student?.optString("school")?.ifBlank { null },
                     studentIdAvailable = caps?.optBoolean("studentId", true) ?: true,
                     absencesAvailable = caps?.optBoolean("absences", true) ?: true,
+                    documentsAvailable = caps?.optBoolean("documents", false) ?: false,
                     agenda = list(o.optJSONArray("agenda")) {
                         Entry(it.optString("id"), it.optString("type"), it.optString("title"), it.str("place"), it.str("teacher"), it.getLong("start"), if (it.isNull("end")) null else it.getLong("end"), it.str("testName"))
                     },

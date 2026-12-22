@@ -36,6 +36,16 @@ and a blue accent. Tokens and the accents live in `lib/ui/core/theme/schuly_them
 - Motion comes from `lib/ui/core/ui/motion.dart` (one curve, three speeds) and always goes through it, so it stops when
   the system asks for reduced motion. Moving things show where something comes from or goes to.
 
+## Home screen widgets
+
+- The app saves one JSON snapshot (`lib/services/widgets/`); the native side works out what "now" is.
+- Android (`android/.../widgets/`): every widget is drawn by hand for its exact size (`Pen`, one tinted mask per colour, so a theme switch
+  recolours it at once) and shown through plain `RemoteViews`. `PRESETS` in `Config.kt` lists the entries of the launcher's widget list, `Config`
+  every setting. A view has to look right from one cell (60 to 110 dp wide, 80 to 145 tall) up to a full page.
+- The settings of a widget are the Flutter screen in `lib/ui/widgets_config/`, opened by `WidgetConfigActivity` over the wallpaper. Its previews are
+  drawn by the native side, so they are what gets placed.
+- Look at sizes with the dev-only `WidgetShotActivity`; it also writes the preview pictures (`--ez previews true`).
+
 ## Code formatting
 
 **Declaration signatures go on one line** - don't wrap a function / method / constructor parameter list across multiple lines, however long it gets. This applies to *declarations*, not call sites: leave call sites (widget trees, fluent / builder chains), collection literals, and multi-line conditionals (`if` / `for` / `while`) wrapped as they are.

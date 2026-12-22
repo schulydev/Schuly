@@ -20,6 +20,7 @@ import 'ui/core/theme/schuly_theme.dart';
 import 'ui/core/ui/root_screen.dart';
 import 'ui/update/required_update_screen.dart';
 import 'ui/update/update_sheet.dart';
+import 'ui/widgets_config/widget_config_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +47,14 @@ Future<void> main() async {
   // Firebase touches disk and the network, so it starts after the first frame
   // and never delays startup.
   unawaited(startPush());
+}
+
+/// The settings of a home screen widget, which Android opens in an activity of their own (WidgetConfigActivity).
+@pragma('vm:entry-point')
+Future<void> widgetConfigMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await _startupStep('theme', ThemeService.instance.load);
+  runApp(const WidgetConfigApp());
 }
 
 Future<void> _startupStep(String name, Future<void> Function() step) async {

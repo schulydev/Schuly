@@ -145,3 +145,63 @@ fun dotRadius(weight: Double): Float = (5.5 * sqrt(weight.coerceIn(0.4, 2.5))).c
 
 /** Days from [from] to [to], for "in 3 days". */
 fun daysBetween(from: LocalDate, to: LocalDate): Int = java.time.temporal.ChronoUnit.DAYS.between(from, to).toInt()
+
+/** Where a long compound may break: before these tails, never in the middle of a part. */
+private val TAILS = listOf("ferien", "woche", "tag", "prüfung", "stunde", "unterricht", "test", "arbeit", "lektion", "bildung", "technik", "abend", "break", "holidays", "week", "exam", "lesson")
+
+/** "Weihnachtsferien" as "Weihnachts-" and "ferien"; a word without a known tail stays whole. */
+fun splitCompound(word: String): List<String> {
+    val at = TAILS.map { word.lowercase().lastIndexOf(it) }.filter { it > 2 && word.length > 8 }.maxOrNull() ?: return listOf(word)
+    return listOf(word.substring(0, at).trimEnd('-') + "-", word.substring(at))
+}
+
+/** A slot of the week and its share of the column when several overlap. */
+data class Block(val entry: Entry, val lane: Int, val lanes: Int)
+
+data class WeekView(val days: List<LocalDate>, val blocks: List<List<Block>>, val from: Int, val to: Int)
+
+/** The week with the next lesson in it: this one until its last lesson is over. Monday to Friday, and the weekend only with lessons on it. */
+fun resolveWeek(entries: List<Entry>, now: Long, zone: ZoneId): WeekView {
+    val slots = entries.filter { it.isSlot }
+    val day = slots.filter { it.endOrDefault > now }.minOfOrNull { dayOf(it.start, zone) } ?: dayOf(now, zone)
+    val monday = day.minusDays((day.dayOfWeek.value - 1).toLong())
+    fun of(d: LocalDate) = slots.filter { dayOf(it.start, zone) == d }.sortedBy { it.start }
+    val days = (0L..6L).map { monday.plusDays(it) }.let { week -> week.take(week.indexOfLast { of(it).isNotEmpty() }.coerceAtLeast(4) + 1) }
+    fun hour(ms: Long) = Instant.ofEpochMilli(ms).atZone(zone).let { it.hour + it.minute / 60.0 }
+    val from = slots.minOfOrNull { floor(hour(it.start)).toInt() } ?: 8
+    val to = slots.maxOfOrNull { kotlin.math.ceil(hour(it.endOrDefault)).toInt() } ?: 17
+    return WeekView(days, days.map { lanes(of(it)) }, from, if (to > from) to else from + 1)
+}
+
+/** Slots that overlap share the column side by side. */
+fun lanes(slots: List<Entry>): List<Block> {
+    val out = ArrayList<Block>()
+    val open = ArrayList<Pair<Entry, Int>>()
+    val ends = ArrayList<Long>()
+    fun close() { open.mapTo(out) { (e, lane) -> Block(e, lane, ends.size) }; open.clear(); ends.clear() }
+    for (e in slots) {
+        if (ends.isNotEmpty() && ends.all { it <= e.start }) close()
+        val free = ends.indexOfFirst { it <= e.start }
+        if (free < 0) { ends += e.endOrDefault; open += e to ends.size - 1 } else { ends[free] = e.endOrDefault; open += e to free }
+    }
+    close()
+    return out
+}
+
+/** What is still to come, soonest first, of the kinds asked for: today's tests, then the app's own list, which starts tomorrow. */
+fun comingUp(s: Snapshot, now: Long, zone: ZoneId, tests: Boolean, events: Boolean, holidays: Boolean): List<Coming> {
+    val today = dayOf(now, zone)
+    val soon = s.agenda.filter { it.isTest && it.start > now && dayOf(it.start, zone) == today }.map { Coming(it.type, it.testName ?: it.title, it.place, it.start, it.end) }
+    return (soon + s.upcoming.filter { dayOf((it.end ?: it.start).let { e -> if (it.type == "holiday") e - 1 else e }, zone) >= today && (dayOf(it.start, zone) > today || it.type == "holiday") })
+        .filter { when (it.type) { "test" -> tests; "event" -> events; else -> holidays } }
+        .sortedBy { it.start }
+}
+
+/** The rows and columns [n] cells take in a widget of this size: the split that leaves each cell the most room. */
+fun gridOf(n: Int, w: Float, h: Float): List<Int> {
+    if (n <= 1) return listOf(n)
+    val rows = (1..n).maxByOrNull { r -> val c = (n + r - 1) / r; min(w / c, h / r * 0.95f) - (c * r - n) * 2f } ?: 1
+    val base = n / rows
+    // Rows that are not full come first, so the wider cells are on top.
+    return List(rows) { base + if (it >= rows - n % rows) 1 else 0 }
+}

@@ -57,7 +57,7 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/update_file_paths"/>
         </provider>
-        <!-- Home screen widgets (Glance). -->
+        <!-- Home screen widgets. -->
         <receiver
             android:name=".widgets.TodayWidgetReceiver"
             android:exported="true"
@@ -68,6 +68,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/today_widget_info"/>
+        </receiver>
+        <receiver
+            android:name=".widgets.LessonWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_lesson_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lesson_widget_info"/>
         </receiver>
         <receiver
             android:name=".widgets.GradesWidgetReceiver"
@@ -81,6 +92,17 @@
                 android:resource="@xml/grades_widget_info"/>
         </receiver>
         <receiver
+            android:name=".widgets.AverageWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_average_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/average_widget_info"/>
+        </receiver>
+        <receiver
             android:name=".widgets.UpcomingWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_upcoming_label">
@@ -92,6 +114,17 @@
                 android:resource="@xml/upcoming_widget_info"/>
         </receiver>
         <receiver
+            android:name=".widgets.CountdownWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_countdown_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/countdown_widget_info"/>
+        </receiver>
+        <receiver
             android:name=".widgets.StudentIdWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_student_id_label">
@@ -101,6 +134,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/student_id_widget_info"/>
+        </receiver>
+        <receiver
+            android:name=".widgets.ActionWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_action_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/action_widget_info"/>
         </receiver>
         <receiver
             android:name=".widgets.ActionsWidgetReceiver"
@@ -127,11 +171,16 @@
                 <action android:name="android.intent.action.APPLICATION_LOCALE_CHANGED"/>
             </intent-filter>
         </receiver>
+        <!-- The settings of a widget, over the wallpaper. -->
         <activity
-            android:name=".widgets.ActionsConfigActivity"
+            android:name=".widgets.WidgetConfigActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
-            android:excludeFromRecents="true">
+            android:theme="@style/WidgetConfigTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>

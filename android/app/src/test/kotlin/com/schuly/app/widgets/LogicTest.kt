@@ -113,4 +113,45 @@ class LogicTest {
         assertEquals(true, s.ranOut(ms(2026, 12, 19)))
         assertEquals(false, Snapshot.SIGNED_OUT.ranOut(ms(2026, 12, 19)))
     }
+
+    @Test fun theWeekStaysUntilItsLastLessonIsOver() {
+        val running = resolveWeek(friday, ms(2026, 11, 6, 11, 0), zone)
+        assertEquals(LocalDate.of(2026, 11, 2), running.days.first())
+        assertEquals(5, running.days.size)
+        assertEquals(2, running.blocks[4].size)
+        assertEquals(8 to 12, running.from to running.to)
+        assertEquals(LocalDate.of(2026, 11, 9), resolveWeek(friday, ms(2026, 11, 6, 12, 0), zone).days.first())
+    }
+
+    @Test fun aLessonOnSaturdayAddsItsDay() {
+        val v = resolveWeek(friday + lesson("Lab", 7, 9, 0, 10, 0), ms(2026, 11, 6, 9, 0), zone)
+        assertEquals(6, v.days.size)
+    }
+
+    @Test fun overlappingLessonsShareTheirColumn() {
+        val b = lanes(listOf(lesson("A", 6, 8, 0, 10, 0), lesson("B", 6, 9, 0, 11, 0), lesson("C", 6, 11, 0, 12, 0)))
+        assertEquals(listOf(0 to 2, 1 to 2, 0 to 1), b.map { it.lane to it.lanes })
+    }
+
+    @Test fun comingUpKeepsToTheKindsAskedFor() {
+        val now = ms(2026, 11, 6, 9, 30)
+        val s = Snapshot.SIGNED_OUT.copy(
+            agenda = listOf(lesson("Today's test", 6, 10, 0, 11, 0, "test"), lesson("Over", 6, 8, 0, 9, 0, "test")),
+            upcoming = listOf(Coming("event", "Evening", null, ms(2026, 11, 9, 19), null), Coming("holiday", "Autumn", null, ms(2026, 11, 1), ms(2026, 11, 6))),
+        )
+        assertEquals(listOf("Today's test", "Evening"), comingUp(s, now, zone, tests = true, events = true, holidays = true).map { it.title })
+        assertEquals(listOf("Evening"), comingUp(s, now, zone, tests = false, events = true, holidays = true).map { it.title })
+    }
+
+    @Test fun theGridGivesEveryActionTheMostRoom() {
+        assertEquals(listOf(4), gridOf(4, 360f, 100f))
+        assertEquals(listOf(2, 2), gridOf(4, 176f, 208f))
+        assertEquals(listOf(1, 1, 1), gridOf(3, 65f, 274f))
+        for (n in 1..8) for ((w, h) in listOf(65f to 130f, 143f to 130f, 299f to 274f)) assertEquals(n, gridOf(n, w, h).sum())
+    }
+
+    @Test fun longNamesBreakBeforeAKnownPart() {
+        assertEquals(listOf("Weihnachts-", "ferien"), splitCompound("Weihnachtsferien"))
+        assertEquals(listOf("Sport"), splitCompound("Sport"))
+    }
 }
