@@ -60,12 +60,12 @@ private fun Upcoming(context: Context, s: Snapshot, now: Long) {
         when (fit()) {
             Fit.SMALL -> {
                 val first = nextTest?.let { Coming(it.type, it.title, it.place, it.start, it.end) } ?: list.firstOrNull()
-                if (first == null) Empty(context) else Next(context, s, first, today)
+                if (first == null) Empty(context, s.ranOut(now)) else Next(context, s, first, today)
             }
             else -> {
                 val max = if (fit() == Fit.MEDIUM) 2 else (((LocalSize.current.height.value - 28) / 56).toInt()).coerceIn(1, 6)
                 val narrow = LocalSize.current.width < 200.dp
-                if (list.isEmpty()) Empty(context) else Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Vertical.CenterVertically) {
+                if (list.isEmpty()) Empty(context, s.ranOut(now)) else Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Vertical.CenterVertically) {
                     list.take(max).forEachIndexed { i, c ->
                         if (i > 0) VSpace(12)
                         ComingRow(context, c, today, narrow)
@@ -77,9 +77,9 @@ private fun Upcoming(context: Context, s: Snapshot, now: Long) {
 }
 
 @Composable
-private fun Empty(context: Context) {
+private fun Empty(context: Context, ranOut: Boolean) {
     Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Vertical.CenterVertically) {
-        T(context.getString(R.string.w_nothing_coming), 15, Pal.sub.provider, FontWeight.Medium, 2)
+        T(context.getString(if (ranOut) R.string.w_open_schuly else R.string.w_nothing_coming), 15, Pal.sub.provider, FontWeight.Medium, 2)
     }
 }
 
@@ -89,7 +89,8 @@ private fun Next(context: Context, s: Snapshot, c: Coming, today: LocalDate) {
     Column(GlanceModifier.fillMaxSize()) {
         T(kindName(context, c.type), 12, kindColor(c.type), FontWeight.Medium)
         VSpace(3)
-        T(c.title, fitSize(c.title, LocalSize.current.width.value - 28, 16, 12), Pal.text.provider, FontWeight.Bold, 2)
+        val title = fitTitle(context, c.title, LocalSize.current.width.value - 28, 16, 12)
+        T(title.text, title.sp, Pal.text.provider, FontWeight.Bold, title.lines)
         Box(GlanceModifier.defaultWeight().fillMaxWidth()) {}
         if (c.type == "holiday" && days <= 0 && c.end != null) {
             T(context.getString(R.string.w_holiday_until, Fmt.dayMonth(dayOf(c.end - 1, zone()))), 16, Pal.text.provider, FontWeight.Bold)
@@ -121,11 +122,10 @@ internal fun ComingRow(context: Context, c: Coming, today: LocalDate, narrow: Bo
                     Dot(Pal.holiday.provider, 6)
                     HSpace(5)
                 }
-                val title = softBreaks(c.title.ifBlank { kindName(context, c.type) })
-                val room = LocalSize.current.width.value - 28 - 34 - 7
-                // A word that cannot fit even small is cut with an ellipsis on one line, never broken inside.
-                val cut = narrow && !fitsWord(title, room, 10)
-                T(title, if (narrow) fitSize(title, room, 12, 10) else 14, Pal.text.provider, FontWeight.Medium, if (narrow && !cut) 2 else 1)
+                val name = c.title.ifBlank { kindName(context, c.type) }
+                val room = LocalSize.current.width.value - 28 - 34 - 7 - (if (c.type == "holiday") 11 else 0)
+                val title = if (narrow) fitTitle(context, name, room, 12, 10, bold = false) else Fitted(name, 14, 1)
+                T(title.text, title.sp, Pal.text.provider, FontWeight.Medium, title.lines)
             }
             if (narrow) T(daysLeft(context, days), 11, kindColor(c.type))
             val sub = if (c.type == "holiday") c.end?.let { Fmt.dayMonth(dayOf(it - 1, zone())) }?.let { context.getString(R.string.w_holiday_until, it) } else listOfNotNull(Fmt.hm(c.start), c.place).joinToString(", ")

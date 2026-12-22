@@ -58,7 +58,7 @@ struct TodayView: View {
         switch m.mode {
         case .holiday: return m.holidayTitle ?? c.str.get("holidays")
         case .done: return c.str.get("done")
-        default: return c.str.get("noLessons")
+        default: return c.nothing("noLessons")
         }
     }
 
@@ -126,7 +126,7 @@ struct TodayView: View {
                 .filter { !($0.type == .holiday && $0.title == m.holiday?.title) }
             VStack(alignment: .leading, spacing: 6) {
                 if items.isEmpty {
-                    Text(c.str.get("nothingComing")).font(geist(13)).foregroundColor(t.secondary)
+                    Text(c.nothing("nothingComing")).font(geist(13)).foregroundColor(t.secondary)
                 }
                 ForEach(Array(items.prefix(limit).enumerated()), id: \.offset) { _, i in
                     HStack(spacing: 10) {

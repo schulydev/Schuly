@@ -299,4 +299,13 @@ final class SnapshotTests: XCTestCase {
         XCTAssertTrue(GradesModel(s.grades).hasGrades)
         XCTAssertNotNil(UpcomingModel(snapshot: s, now: now, calendar: cal).nextTest)
     }
+
+    func testASnapshotRunsOutAfterItsLastDay() {
+        var s = Snapshot.signedOut
+        XCTAssertFalse(s.ranOut(at: Date()))
+        let now = Date()
+        s.generated = now
+        XCTAssertFalse(s.ranOut(at: now.addingTimeInterval(41 * 86_400)))
+        XCTAssertTrue(s.ranOut(at: now.addingTimeInterval(43 * 86_400)))
+    }
 }

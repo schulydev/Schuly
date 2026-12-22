@@ -196,6 +196,15 @@ public struct Snapshot: Equatable, Decodable {
         self.caps = caps; self.agenda = agenda; self.grades = grades; self.upcoming = upcoming; self.strings = strings
     }
 
+    /// The app's kWidgetAgendaDaysAhead.
+    static let daysAhead = 42.0
+
+    /// The saved days have run out: that nothing is found says nothing, only opening the app does.
+    public func ranOut(at now: Date) -> Bool {
+        guard let generated else { return false }
+        return now > generated.addingTimeInterval(Snapshot.daysAhead * 86_400)
+    }
+
     enum CodingKeys: String, CodingKey { case v, state, generated, locale, accent, student, caps, agenda, grades, upcoming, strings }
     struct AccentKeys: CodingKey {
         var stringValue: String

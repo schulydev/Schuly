@@ -11,10 +11,11 @@ import '../../ui/timetable/day_schedule.dart';
 const int kWidgetSnapshotVersion = 1;
 
 /// How far the agenda reaches into the future; the widgets work from it without the app running.
-const int kWidgetAgendaDaysAhead = 21;
+/// Past it they ask to open Schuly instead of claiming there is nothing; both native sides know this number.
+const int kWidgetAgendaDaysAhead = 42;
 
-/// How many upcoming entries the "Coming up" widgets can show.
-const int kWidgetUpcomingLimit = 6;
+/// How many upcoming entries are saved: more than a widget shows, as the first ones pass while the app stays closed.
+const int kWidgetUpcomingLimit = 20;
 
 /// How many new grades the grade widget can show.
 const int kWidgetNewestGrades = 3;
@@ -91,7 +92,8 @@ List<Map<String, Object?>> widgetAgenda(Iterable<AgendaEntryDto> agenda, DateTim
   final to = DateTime(now.year, now.month, now.day + kWidgetAgendaDaysAhead + 1);
   final window = [
     for (final a in agenda)
-      if (a.date.toLocal().isBefore(to) && (a.endDate ?? a.date).toLocal().isAfter(from)) a,
+      // Holidays from further ahead too: they say why there are no lessons once the saved days have run out.
+      if ((a.entryType == AgendaEntryType.holiday || a.date.toLocal().isBefore(to)) && (a.endDate ?? a.date).toLocal().isAfter(from)) a,
   ];
   Map<String, Object?> entry(AgendaEntryDto a, {String? type, String? title, String? testName}) => {
         'id': a.id ?? '${a.entryType.name}-${_ms(a.date)}',

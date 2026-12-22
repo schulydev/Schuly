@@ -170,20 +170,27 @@ fun localContext(): Context = LocalContext.current
 /** Where a long compound may break: before these tails, never in the middle of a part. */
 private val TAILS = listOf("ferien", "woche", "tag", "prüfung", "stunde", "unterricht", "test", "arbeit", "lektion", "break", "holidays", "week", "exam", "lesson")
 
-/** [title] with a break point before each known tail of a long word, and after hyphens and slashes. */
-fun softBreaks(title: String): String = title.split(' ').joinToString(" ") { word ->
-    var w = word.replace("-", "-\u200B").replace("/", "/\u200B")
-    if (word.length > 10) for (t in TAILS) {
-        val i = w.lowercase().indexOf(t, 3)
-        if (i > 0 && w[i - 1] != '\u200B' && w[i - 1] != '-') { w = w.substring(0, i) + "\u200B" + w.substring(i); break }
+/** A title made to fit: its text, with a hyphen where a compound had to be broken, the size in sp and the lines it may take. */
+data class Fitted(val text: String, val sp: Int, val lines: Int)
+
+/** Lays [title] out in [widthDp]: whole words at the largest size from [maxSp] down to [minSp], else long compounds broken before a known tail, else one line that ends in an ellipsis. */
+fun fitTitle(context: Context, title: String, widthDp: Float, maxSp: Int, minSp: Int, bold: Boolean = true): Fitted {
+    val scale = context.resources.configuration.fontScale
+    val paint = android.graphics.Paint().apply { typeface = android.graphics.Typeface.create("sans-serif-medium", if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL) }
+    fun width(text: String, sp: Int): Float { paint.textSize = sp * scale; return paint.measureText(text) }
+    fun size(words: List<String>, from: Int, to: Int) = (from downTo to).firstOrNull { sp -> words.all { width(it, sp) <= widthDp - 1 } }
+    val words = title.split(' ')
+    // A slightly smaller title in whole words reads better than a broken one.
+    size(words, maxSp, (maxSp * 0.8f).toInt().coerceAtLeast(minSp))?.let { return Fitted(title, it, 2) }
+    val parts = words.map(::splitCompound)
+    size(parts.flatten(), maxSp, minSp)?.let { sp ->
+        return Fitted(words.zip(parts).joinToString(" ") { (word, p) -> if (p.size == 2 && width(word, sp) > widthDp - 1) p[0] + "\n" + p[1] else word }, sp, 2)
     }
-    w
+    return Fitted(title, minSp, 1)
 }
 
-private fun longestPart(text: String) = text.split(' ', '-', '/', '\u200B').maxOfOrNull { it.length } ?: 1
-
-/** The largest size, up to [maxSp], at which the longest part of [text] still fits [widthDp]; a part is never broken in the middle. */
-fun fitSize(text: String, widthDp: Float, maxSp: Int, minSp: Int = 11): Int = (widthDp / (longestPart(text).coerceAtLeast(1) * 0.6f)).toInt().coerceIn(minSp, maxSp)
-
-/** Whether the longest part fits [widthDp] even at [minSp]; when not, the text is cut with an ellipsis on one line instead. */
-fun fitsWord(text: String, widthDp: Float, minSp: Int) = longestPart(text) * 0.6f * minSp <= widthDp
+/** "Weihnachtsferien" as "Weihnachts-" and "ferien"; a word without a known tail stays whole. */
+fun splitCompound(word: String): List<String> {
+    val at = TAILS.map { word.lowercase().lastIndexOf(it) }.filter { it > 2 && word.length > 8 }.maxOrNull() ?: return listOf(word)
+    return listOf(word.substring(0, at).trimEnd('-') + "-", word.substring(at))
+}

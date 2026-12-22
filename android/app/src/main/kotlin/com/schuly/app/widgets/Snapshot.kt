@@ -25,6 +25,9 @@ data class Subject(val name: String, val grade: Double?, val exact: Double?, val
 data class NewGrade(val title: String, val subject: String, val score: Double, val date: Long?)
 data class Coming(val type: String, val title: String, val place: String?, val start: Long, val end: Long?)
 
+/** The app's kWidgetAgendaDaysAhead. */
+private const val DAYS_AHEAD = 42
+
 data class Snapshot(
     val signedIn: Boolean,
     val accentDark: Int,
@@ -40,7 +43,11 @@ data class Snapshot(
     val subjects: List<Subject>,
     val newest: List<NewGrade>,
     val upcoming: List<Coming>,
+    val generated: Long = 0,
 ) {
+    /** The saved days have run out: that nothing is found says nothing, only opening the app does. */
+    fun ranOut(now: Long) = generated > 0 && now > generated + DAYS_AHEAD * 86_400_000L
+
     companion object {
         /** What a widget shows without usable data: "Open Schuly". */
         val SIGNED_OUT = Snapshot(false, 0xFF4EA8FF.toInt(), 0xFF0A6FD0.toInt(), null, null, false, false, emptyList(), null, null, emptyList(), emptyList(), emptyList(), emptyList())
@@ -74,6 +81,7 @@ data class Snapshot(
                     },
                     newest = list(grades?.optJSONArray("newest")) { NewGrade(it.optString("title"), it.optString("subject"), it.getDouble("score"), if (it.isNull("date")) null else it.getLong("date")) },
                     upcoming = list(o.optJSONArray("upcoming")) { Coming(it.optString("type"), it.optString("title"), it.str("place"), it.getLong("start"), if (it.isNull("end")) null else it.getLong("end")) },
+                    generated = o.optLong("generated", 0),
                 )
             } catch (e: Exception) {
                 null

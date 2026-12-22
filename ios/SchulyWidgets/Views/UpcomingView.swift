@@ -35,7 +35,7 @@ struct UpcomingView: View {
             } else {
                 Text(c.str.get("test")).font(geist(12, .medium)).foregroundColor(t.secondary)
                 Spacer(minLength: 0)
-                Text(c.str.get("nothingComing")).tight(20).foregroundColor(t.text)
+                Text(c.nothing("nothingComing")).tight(20).foregroundColor(t.text)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -45,7 +45,7 @@ struct UpcomingView: View {
         VStack(alignment: .leading, spacing: 8) {
             if m.items.isEmpty {
                 Spacer(minLength: 0)
-                Text(c.str.get("nothingComing")).tight(20).foregroundColor(t.text)
+                Text(c.nothing("nothingComing")).tight(20).foregroundColor(t.text)
                 Spacer(minLength: 0)
             } else {
                 Spacer(minLength: 0)

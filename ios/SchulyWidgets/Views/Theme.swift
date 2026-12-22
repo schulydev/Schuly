@@ -136,6 +136,9 @@ struct Ctx {
     var fmt: Fmt { Fmt(calendar: cal, localeId: snapshot.locale) }
     var day: DayModel { DayModel.make(snapshot: snapshot, now: now, calendar: cal) }
 
+    /// What to say when nothing was found: the text for [key], or to open the app once the saved days have run out.
+    func nothing(_ key: String) -> String { str.get(snapshot.ranOut(at: now) ? "openSchuly" : key) }
+
     init(_ entry: SnapEntry) {
         snapshot = entry.snapshot
         now = entry.date

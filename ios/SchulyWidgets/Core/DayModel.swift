@@ -192,7 +192,7 @@ extension DayModel {
 public enum Wrap {
     static let tails = ["unterricht", "prüfung", "pruefung", "ferien", "woche", "stunde", "test", "tag"]
 
-    /// U+200B before common compound tails of long words, so a line may break between word parts only.
+    /// A soft hyphen before common compound tails of long words, so a line may break between word parts only, with a hyphen.
     public static func softBreaks(_ text: String) -> String {
         text.split(separator: " ", omittingEmptySubsequences: false).map { w -> String in
             let word = String(w)
@@ -200,15 +200,15 @@ public enum Wrap {
             let lower = word.lowercased()
             for tail in tails where lower.hasSuffix(tail) && word.count > tail.count {
                 let idx = word.index(word.endIndex, offsetBy: -tail.count)
-                return String(word[..<idx]) + "\u{200B}" + String(word[idx...])
+                return String(word[..<idx]) + "\u{AD}" + String(word[idx...])
             }
             return word
         }.joined(separator: " ")
     }
 
-    /// The longest unbreakable part (split on spaces and U+200B).
+    /// The longest unbreakable part (split on spaces and soft hyphens).
     public static func longestPart(_ text: String) -> Int {
-        text.components(separatedBy: CharacterSet(charactersIn: " \u{200B}")).map { $0.count }.max() ?? 0
+        text.components(separatedBy: CharacterSet(charactersIn: " \u{AD}")).map { $0.count }.max() ?? 0
     }
 
     /// A font size so that the longest part fits `width` (about 0.56 em per character), within min...max.

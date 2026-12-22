@@ -56,7 +56,7 @@ private fun Today(context: Context, s: Snapshot, v: TodayView, now: Long) {
             }
             Fit.LARGE -> when (v.kind) {
                 Kind.HOLIDAY -> HolidayLarge(context, s, v, now)
-                Kind.EMPTY -> T(context.getString(R.string.w_no_lessons), 16, Pal.sub.provider, FontWeight.Medium, modifier = GlanceModifier.padding(4.dp))
+                Kind.EMPTY -> T(context.getString(if (s.ranOut(now)) R.string.w_open_schuly else R.string.w_no_lessons), 16, Pal.sub.provider, FontWeight.Medium, modifier = GlanceModifier.padding(4.dp))
                 else -> DayColumn(context, s, v, now)
             }
         }
@@ -74,12 +74,12 @@ private fun Focus(context: Context, s: Snapshot, v: TodayView, now: Long, big: B
     Column(GlanceModifier.fillMaxSize()) {
         when (v.kind) {
             Kind.HOLIDAY -> {
-                val name = softBreaks(holidayName(context, v))
-                T(name, fitSize(name, room, 22, 14), Pal.text.provider, FontWeight.Bold, 2)
+                val name = fitTitle(context, holidayName(context, v), room, 22, 14)
+                T(name.text, name.sp, Pal.text.provider, FontWeight.Bold, name.lines)
                 VSpace(3)
                 v.holidayUntil?.let { T(context.getString(R.string.w_holiday_until, Fmt.dayMonth(it)), 13, Pal.sub.provider) }
             }
-            Kind.EMPTY -> T(context.getString(R.string.w_no_lessons), 16, Pal.text.provider, FontWeight.Bold, 2)
+            Kind.EMPTY -> T(context.getString(if (s.ranOut(now)) R.string.w_open_schuly else R.string.w_no_lessons), 16, Pal.text.provider, FontWeight.Bold, 2)
             else -> {
                 val e = v.focus!!
                 Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
@@ -96,8 +96,8 @@ private fun Focus(context: Context, s: Snapshot, v: TodayView, now: Long, big: B
                     }
                 }
                 VSpace(3)
-                val title = softBreaks(e.title)
-                T(title, fitSize(title, room, if (big) 19 else 17, 13), Pal.text.provider, FontWeight.Bold, 2)
+                val title = fitTitle(context, e.title, room, if (big) 19 else 17, 13)
+                T(title.text, title.sp, Pal.text.provider, FontWeight.Bold, title.lines)
                 val line = listOfNotNull(e.place, if (big) e.teacher else null).joinToString(", ")
                 e.testName?.let { if (big) T(it, 12, Pal.test.provider, FontWeight.Medium) }
                 if (line.isNotEmpty()) T(line, 12, Pal.sub.provider, lines = if (big) 2 else 1)
@@ -118,7 +118,7 @@ private fun Focus(context: Context, s: Snapshot, v: TodayView, now: Long, big: B
 @Composable
 private fun Following(context: Context, v: TodayView) {
     Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Vertical.CenterVertically) {
-        val more = v.following.take(3)
+        val more = v.following.take(((LocalSize.current.height.value - 28 + 9) / 45).toInt().coerceIn(1, 3))
         if (more.isEmpty()) T(context.getString(R.string.w_done), 13, Pal.sub.provider, FontWeight.Medium)
         more.forEachIndexed { i, e ->
             if (i > 0) VSpace(9)
@@ -137,9 +137,9 @@ private fun Following(context: Context, v: TodayView) {
 @Composable
 private fun HolidayMedium(context: Context, s: Snapshot, v: TodayView) {
     val room = LocalSize.current.width.value - 28
-    val name = softBreaks(holidayName(context, v))
+    val name = fitTitle(context, holidayName(context, v), room, 22, 14)
     Column(GlanceModifier.fillMaxSize()) {
-        T(name, fitSize(name, room, 22, 14), Pal.text.provider, FontWeight.Bold, 2)
+        T(name.text, name.sp, Pal.text.provider, FontWeight.Bold, name.lines)
         VSpace(2)
         v.holidayUntil?.let { T(context.getString(R.string.w_holiday_until, Fmt.dayMonth(it)), 13, Pal.sub.provider) }
         Box(GlanceModifier.defaultWeight().fillMaxWidth()) {}
@@ -161,10 +161,10 @@ private fun HolidayMedium(context: Context, s: Snapshot, v: TodayView) {
 @Composable
 private fun HolidayLarge(context: Context, s: Snapshot, v: TodayView, now: Long) {
     val room = LocalSize.current.width.value - 32
-    val name = softBreaks(holidayName(context, v))
+    val name = fitTitle(context, holidayName(context, v), room, 24, 16)
     val today = LocalDate.now(zone())
     Column(GlanceModifier.fillMaxSize().padding(horizontal = 4.dp)) {
-        T(name, fitSize(name, room, 24, 16), Pal.text.provider, FontWeight.Bold, 2)
+        T(name.text, name.sp, Pal.text.provider, FontWeight.Bold, name.lines)
         VSpace(2)
         v.holidayUntil?.let { T(context.getString(R.string.w_holiday_until, Fmt.dayMonth(it)), 13, Pal.sub.provider) }
         VSpace(12)
@@ -185,8 +185,10 @@ private fun HolidayLarge(context: Context, s: Snapshot, v: TodayView, now: Long)
 }
 
 private const val LESSON_ROW = 54
-private const val NARROW_ROW = 66
+private const val NARROW_ROW = 62
+private const val NARROW_SHORT_ROW = 50
 private const val BREAK_ROW = 24
+private const val NARROW_BREAK_ROW = 18
 
 /** The day as the app's timeline draws it: time, rail with its markers, and a row per lesson, break and event. Over rows are dimmed and use the free room. */
 @Composable
@@ -194,9 +196,13 @@ private fun DayColumn(context: Context, s: Snapshot, v: TodayView, now: Long, he
     val accent = accentOf(s)
     val today = LocalDate.now(zone())
     val narrow = LocalSize.current.width < 200.dp
-    val rowH = if (narrow) NARROW_ROW else LESSON_ROW
+    // What the time or the rail and the paddings leave for a title on a narrow widget.
+    val titleRoom = LocalSize.current.width.value - 28 - 12 - 16 - 6
+    fun titleOf(e: Entry): Fitted = if (narrow) fitTitle(context, e.title, titleRoom, 13, 11, bold = false) else Fitted(e.title, 14, 1)
+    fun twoLines(e: Entry) = titleOf(e).let { t -> t.lines == 2 && ('\n' in t.text || t.text.length * t.sp * 0.54f > titleRoom) }
+    val breakH = if (narrow) NARROW_BREAK_ROW else BREAK_ROW
     val all = v.rows
-    fun h(r: Row) = if (r.isBreak) BREAK_ROW else rowH
+    fun h(r: Row) = if (r.isBreak) breakH else if (!narrow) LESSON_ROW else if (r.entry?.let(::twoLines) == true) NARROW_ROW else NARROW_SHORT_ROW
     val headerH = if (header) 38 else 0
     val cap = LocalSize.current.height.value - 24 - headerH - extraTop
     val focus = if (v.isToday) all.indexOfFirst { it.end > now }.coerceAtLeast(0) else 0
@@ -204,6 +210,8 @@ private fun DayColumn(context: Context, s: Snapshot, v: TodayView, now: Long, he
     var to = focus
     var total = 0f
     while (to < all.size && total + h(all[to]) <= cap) { total += h(all[to]); to++ }
+    // A break at the end leads nowhere.
+    while (to > focus + 1 && all[to - 1].isBreak) { to--; total -= h(all[to]) }
     var from = focus
     while (from > 0 && total + h(all[from - 1]) <= cap) { from--; total += h(all[from]) }
     // A break at the top without its lesson says nothing.
@@ -229,13 +237,14 @@ private fun DayColumn(context: Context, s: Snapshot, v: TodayView, now: Long, he
             if (e == null) {
                 val lunch = r.isLunch(zone())
                 val text = if (lunch && narrow) context.getString(R.string.w_lunch_name) else context.getString(if (lunch) R.string.w_lunch else R.string.w_break, r.minutes)
-                Row(GlanceModifier.fillMaxWidth().height(BREAK_ROW.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.Vertical.CenterVertically) {
+                Row(GlanceModifier.fillMaxWidth().height(breakH.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.Vertical.CenterVertically) {
                     if (!narrow) Box(GlanceModifier.width(40.dp)) { T(Fmt.hm(r.start), 11, if (over) Pal.dim.provider else Pal.sub.provider) }
-                    Pic(Charts.rail(context, BREAK_ROW.toFloat(), Charts.Marker.DIAMOND, BREAK_ROW / 2f, first, last, over, 0f), accent)
+                    Pic(Charts.rail(context, breakH.toFloat(), Charts.Marker.DIAMOND, breakH / 2f, first, last, over, 0f), accent)
                     HSpace(6)
                     T(text, 11, if (over) Pal.dim.provider else Pal.sub.provider)
                 }
             } else {
+                val rowH = h(r)
                 val running = v.isToday && e.isSlot && now >= e.start && now < e.endOrDefault
                 val progress = if (running) ((now - e.start).toFloat() / (e.endOrDefault - e.start)).coerceIn(0f, 1f) else 0f
                 val marker = if (running) Charts.Marker.RUNNING else Charts.Marker.RING
@@ -261,7 +270,8 @@ private fun DayColumn(context: Context, s: Snapshot, v: TodayView, now: Long, he
                             if (e.isEvent) {
                                 Dot(if (over) Pal.dim.provider else Pal.event.provider, 6); HSpace(5)
                             }
-                            T(softBreaks(e.title), if (narrow) 13 else 14, titleColor, FontWeight.Medium, if (narrow) 2 else 1)
+                            val title = titleOf(e)
+                            T(title.text, title.sp, titleColor, FontWeight.Medium, title.lines)
                             if (e.isTest && !narrow) {
                                 HSpace(6)
                                 T(context.getString(R.string.w_test), 11, if (over) Pal.dim.provider else Pal.test.provider, FontWeight.Medium)

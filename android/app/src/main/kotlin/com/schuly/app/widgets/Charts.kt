@@ -162,7 +162,9 @@ object Charts {
         val all = subjects.flatMap { s -> listOfNotNull(s.exact, s.grade) + s.dots.map { it.score } }
         val start = scaleStart(all)
         val axisH = 20 * d
-        val rowH = (if (compact) 46f else 52f) * d
+        // The count and average below a name only when every subject still fits.
+        val detailed = !compact && subjects.size * 52 * d <= l.h - axisH
+        val rowH = (if (detailed) 52f else 40f) * d
         val rows = min(subjects.size, max(1, ((l.h - axisH) / rowH).toInt()))
         // Few subjects spread out a little, without stretching a row beyond what looks right.
         val rh = min((l.h - axisH) / rows, 64 * d)
@@ -186,7 +188,7 @@ object Charts {
         for (i in 0 until rows) {
             val s = subjects[i]
             val top = top0 + i * rh
-            val ly = top + rh - 12 * d
+            val ly = top + rh - (if (detailed) 12 else 11) * d
             val g = s.grade ?: s.exact
             val pill = g?.let { pill(context, gradeLabel(it), tone(it), if (compact) 17f else 21f) }
             val maxName = l.w - padX - (pill?.w ?: 0) - 14 * d
@@ -194,7 +196,7 @@ object Charts {
             while (label.length > 1 && name.measureText(label) > maxName) label = label.dropLast(1)
             if (label != s.name) label = label.trimEnd() + "\u2026"
             val graded = s.dots.size
-            val sub = if (compact) null else context.resources.getQuantityString(com.schuly.app.R.plurals.w_grades_count, graded, graded) + (if (graded > 1 && s.exact != null) "  \u2300 " + String.format(java.util.Locale.ROOT, "%.2f", s.exact) else "")
+            val sub = if (!detailed) null else context.resources.getQuantityString(com.schuly.app.R.plurals.w_grades_count, graded, graded) + (if (graded > 1 && s.exact != null) "  \u2300 " + String.format(java.util.Locale.ROOT, "%.2f", s.exact) else "")
             // The words sit on nothing but themselves: the line at 4 is taken out behind them.
             val nameY = top + 15 * d
             l.erase(RectF(padX - 1 * d, nameY - 14 * d, padX + name.measureText(label) + 6 * d, nameY + 5 * d), Pal.sub)

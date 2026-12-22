@@ -99,4 +99,18 @@ class LogicTest {
         assertNull(Snapshot.parse("""{"v":2,"state":"ready"}"""))
         assertNull(Snapshot.parse(null))
     }
+
+    @Test fun compoundsBreakBeforeAKnownTailWithAHyphen() {
+        assertEquals(listOf("Weihnachts-", "ferien"), splitCompound("Weihnachtsferien"))
+        assertEquals(listOf("Multi-", "Test"), splitCompound("Multi-Test"))
+        assertEquals(listOf("Mathematik"), splitCompound("Mathematik"))
+        assertEquals(listOf("Prüfung"), splitCompound("Prüfung"))
+    }
+
+    @Test fun aSnapshotRunsOutAfterItsLastDay() {
+        val s = Snapshot.SIGNED_OUT.copy(generated = ms(2026, 11, 6))
+        assertEquals(false, s.ranOut(ms(2026, 12, 17)))
+        assertEquals(true, s.ranOut(ms(2026, 12, 19)))
+        assertEquals(false, Snapshot.SIGNED_OUT.ranOut(ms(2026, 12, 19)))
+    }
 }

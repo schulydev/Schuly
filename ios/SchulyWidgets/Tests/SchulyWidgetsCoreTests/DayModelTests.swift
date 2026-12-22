@@ -274,9 +274,9 @@ final class RoundThreeTests: XCTestCase {
 
     func testSoftBreaks() {
         XCTAssertEqual(Wrap.softBreaks("Herbstferien"), "Herbstferien") // 12 characters stays whole
-        XCTAssertEqual(Wrap.softBreaks("Weihnachtsferien"), "Weihnachts\u{200B}ferien")
+        XCTAssertEqual(Wrap.softBreaks("Weihnachtsferien"), "Weihnachts\u{AD}ferien")
         XCTAssertEqual(Wrap.softBreaks("Projektwoche 2026"), "Projektwoche 2026")
-        XCTAssertEqual(Wrap.softBreaks("Sommerferienwoche"), "Sommerferien\u{200B}woche")
+        XCTAssertEqual(Wrap.softBreaks("Sommerferienwoche"), "Sommerferien\u{AD}woche")
         XCTAssertEqual(Wrap.softBreaks("Kurz"), "Kurz")
         XCTAssertEqual(Wrap.longestPart(Wrap.softBreaks("Weihnachtsferien")), 10)
         XCTAssertGreaterThan(Wrap.fontSize(for: "Weihnachtsferien", width: 120, min: 15, max: 26), Wrap.fontSize(for: "Weihnachtsferienzeit", width: 120, min: 15, max: 26) - 0.001)

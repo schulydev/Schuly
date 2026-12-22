@@ -52,7 +52,7 @@ struct LockLessonView: View {
             switch family {
             case .accessoryInline: Text(m.mode == .holiday ? c.str.get("holidays") : c.str.get("done"))
             case .accessoryCircular: ZStack { AccessoryWidgetBackground(); Text("Schuly").font(.system(size: 11, weight: .semibold)) }
-            default: Text(m.mode == .holiday ? c.str.get("holidays") : (m.mode == .empty ? c.str.get("noLessons") : c.str.get("done"))).font(.system(size: 15, weight: .semibold))
+            default: Text(m.mode == .holiday ? c.str.get("holidays") : (m.mode == .empty ? c.nothing("noLessons") : c.str.get("done"))).font(.system(size: 15, weight: .semibold))
             }
         }
     }
