@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../dates.dart';
 import '../theme/schuly_theme.dart';
+import 'month_calendar.dart';
 import 'motion.dart';
 
 /// Two fields side by side, such as from and until, whose picker unfolds below both and takes their whole width: the same
@@ -85,6 +87,43 @@ class _PairFieldState extends State<PairField> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A first and a last day. Either field opens the same calendar: a tap sets that field's day, and a drag over days sets
+/// both. A day on the wrong side of the other one takes that along.
+class DateRangeField extends StatelessWidget {
+  const DateRangeField({super.key, required this.labels, required this.from, required this.until, required this.first, required this.last, required this.onChanged});
+
+  final (String, String) labels;
+  final DateTime from;
+  final DateTime until;
+  final DateTime first;
+  final DateTime last;
+  final void Function(DateTime from, DateTime until) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final format = Dates(context).fieldFormat;
+    return PairField(
+      labels: labels,
+      values: (format.format(from), format.format(until)),
+      picker: (context, field, close) => MonthCalendar(
+        value: from,
+        until: until,
+        focus: field == 0 ? from : until,
+        first: first,
+        last: last,
+        onPick: (d) {
+          field == 0 ? onChanged(d, until.isBefore(d) ? d : until) : onChanged(from.isAfter(d) ? d : from, d);
+          close();
+        },
+        onRange: (a, b, {required done}) {
+          onChanged(a, b);
+          if (done) close();
+        },
+      ),
     );
   }
 }

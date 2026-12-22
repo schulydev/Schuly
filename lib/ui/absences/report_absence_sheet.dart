@@ -6,9 +6,7 @@ import '../../services/absence_reporting_service.dart';
 import '../../services/backbone/remote_target.dart';
 import '../../services/toast_service.dart';
 import '../../utils/time_format.dart';
-import '../core/dates.dart';
 import '../core/ui/motion.dart';
-import '../core/ui/month_calendar.dart';
 import '../core/ui/pair_field.dart';
 import '../core/ui/sheet.dart';
 
@@ -133,7 +131,6 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
     final today = DateTime.now();
     final first = DateTime(today.year - 1);
     final last = DateTime(today.year + 1, 12, 31);
-    final format = Dates(context).fieldFormat;
     return SchulySheet(
       title: t.absenceReportTitle,
       subtitle: t.absenceReportSubtitle,
@@ -144,25 +141,16 @@ class _ReportAbsenceSheetState extends State<ReportAbsenceSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          PairField(
+          DateRangeField(
             labels: (t.absenceFrom, t.absenceTo),
-            values: (format.format(_from), format.format(_to)),
-            picker: (context, field, close) => MonthCalendar(
-              value: field == 0 ? _from : _to,
-              first: field == 0 ? first : _from,
-              last: last,
-              onPick: (d) {
-                setState(() {
-                  if (field == 1) {
-                    _to = d;
-                  } else {
-                    _from = d;
-                    if (_to.isBefore(d)) _to = d;
-                  }
-                });
-                close();
-              },
-            ),
+            from: _from,
+            until: _to,
+            first: first,
+            last: last,
+            onChanged: (from, until) => setState(() {
+              _from = from;
+              _to = until;
+            }),
           ),
           Row(
             children: [

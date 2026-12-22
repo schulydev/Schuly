@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
@@ -11,8 +12,11 @@ import 'motion.dart';
 /// A month to pick a day from: the ISO weeks down the side, the chosen day's week marked, arrows and a swipe for the
 /// next month, and the month and the year as dropdowns for the way further. As wide as the room it has, and always six
 /// weeks tall, so nothing below it moves.
+///
+/// With [until] and [onRange] it shows the days from [value] to [until], and dragging over days chooses them in one go.
+/// A drag then never turns the month, which the arrows and the dropdowns still do.
 class MonthCalendar extends StatefulWidget {
-  const MonthCalendar({super.key, required this.value, required this.first, required this.last, required this.onPick, this.marks});
+  const MonthCalendar({super.key, required this.value, required this.first, required this.last, required this.onPick, this.marks, this.until, this.focus, this.onRange});
 
   final DateTime value;
   final DateTime first;
@@ -21,6 +25,15 @@ class MonthCalendar extends StatefulWidget {
 
   /// The colour of the dot under a day, or null.
   final Color? Function(DateTime day)? marks;
+
+  /// The last chosen day, when [value] is only the first of several.
+  final DateTime? until;
+
+  /// The day whose month is shown first; [value] when null.
+  final DateTime? focus;
+
+  /// The days a drag spans, earlier one first, on every change; [done] when the finger lifts.
+  final void Function(DateTime from, DateTime until, {required bool done})? onRange;
 
   @override
   State<MonthCalendar> createState() => _MonthCalendarState();
@@ -40,8 +53,8 @@ class _MonthCalendarState extends State<MonthCalendar> {
   static const double _row = 38;
   static const double _weekWidth = 30;
 
-  late final PageController _pages = PageController(initialPage: _index(widget.value));
-  late int _page = _index(widget.value);
+  late final PageController _pages = PageController(initialPage: _index(widget.focus ?? widget.value));
+  late int _page = _index(widget.focus ?? widget.value);
   _Menu? _menu;
 
   int _index(DateTime d) => (d.year - widget.first.year) * 12 + d.month - widget.first.month;
@@ -53,6 +66,53 @@ class _MonthCalendarState extends State<MonthCalendar> {
     _pages.dispose();
     super.dispose();
   }
+
+  DateTime get _until => widget.until ?? widget.value;
+
+  DateTime? _dragFrom;
+  DateTime? _dragTo;
+
+  /// The day under [position] in a grid [width] wide, kept inside the days that may be chosen.
+  DateTime _dayAt(Offset position, double width) {
+    final column = ((position.dx - _weekWidth) / ((width - _weekWidth) / 7)).floor().clamp(0, 6);
+    final monday = weeksOfMonth(_month(_page))[(position.dy / _row).floor().clamp(0, 5)];
+    final day = DateTime(monday.year, monday.month, monday.day + column);
+    final first = dayOf(widget.first), last = dayOf(widget.last);
+    return day.isBefore(first) ? first : (day.isAfter(last) ? last : day);
+  }
+
+  void _dragged(DateTime day) {
+    if (_dragTo != null && sameDay(day, _dragTo!)) return;
+    HapticFeedback.selectionClick();
+    _dragTo = day;
+    _report(done: false);
+  }
+
+  void _report({required bool done}) {
+    final a = _dragFrom!, b = _dragTo!;
+    a.isAfter(b) ? widget.onRange!(b, a, done: done) : widget.onRange!(a, b, done: done);
+  }
+
+  /// Dragging over the days, ahead of the sheet around them, which would scroll or close.
+  Widget _draggable(Widget grid) => LayoutBuilder(
+        builder: (context, box) => RawGestureDetector(
+          gestures: {
+            _DayDrag: GestureRecognizerFactoryWithHandlers<_DayDrag>(
+              () => _DayDrag(debugOwner: this),
+              (drag) => drag
+                ..dragStartBehavior = DragStartBehavior.down
+                ..onStart = (d) {
+                  _dragTo = null;
+                  _dragFrom = _dayAt(d.localPosition, box.maxWidth);
+                  _dragged(_dragFrom!);
+                }
+                ..onUpdate = ((d) => _dragged(_dayAt(d.localPosition, box.maxWidth)))
+                ..onEnd = (_) => _report(done: true),
+            ),
+          },
+          child: grid,
+        ),
+      );
 
   void _step(int by) {
     setState(() => _menu = null);
@@ -139,12 +199,13 @@ class _MonthCalendarState extends State<MonthCalendar> {
                 ),
               ),
               Expanded(
-                child: PageView.builder(
+                child: (widget.onRange == null ? (Widget grid) => grid : _draggable)(PageView.builder(
                   controller: _pages,
+                  physics: widget.onRange == null ? null : const NeverScrollableScrollPhysics(),
                   itemCount: _count,
                   onPageChanged: (p) => setState(() => _page = p),
                   itemBuilder: (context, i) => Column(children: [for (final week in weeksOfMonth(_month(i))) _week(context, week, _month(i))]),
-                ),
+                )),
               ),
             ],
           ),
@@ -182,7 +243,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
 
   Widget _week(BuildContext context, DateTime monday, DateTime month) {
     final colors = context.theme.colors;
-    final chosen = sameDay(monday, mondayOf(widget.value));
+    final chosen = widget.onRange == null && sameDay(monday, mondayOf(widget.value));
     return Container(
       height: _row,
       padding: const EdgeInsets.symmetric(vertical: 1),
@@ -205,12 +266,14 @@ class _MonthCalendarState extends State<MonthCalendar> {
   Widget _day(BuildContext context, DateTime day, DateTime month) {
     final colors = context.theme.colors;
     final now = DateTime.now();
-    final chosen = sameDay(day, widget.value);
+    final from = sameDay(day, widget.value), until = sameDay(day, _until);
+    final chosen = from || until;
+    final within = !day.isBefore(dayOf(widget.value)) && !day.isAfter(dayOf(_until)) && !(from && until);
     final today = sameDay(day, now);
     final allowed = !day.isBefore(dayOf(widget.first)) && !day.isAfter(dayOf(widget.last));
     final mark = widget.marks?.call(day);
     final faint = !allowed || day.month != month.month;
-    final color = chosen ? colors.primaryForeground : (today ? context.tokens.ink : (faint ? colors.mutedForeground.withValues(alpha: 0.45) : (day.weekday > 5 ? colors.mutedForeground : colors.foreground)));
+    final color = chosen ? colors.primaryForeground : (today ? context.tokens.ink : (faint && !within ? colors.mutedForeground.withValues(alpha: 0.45) : (day.weekday > 5 ? colors.mutedForeground : colors.foreground)));
     return FTappable(
       onPress: allowed
           ? () {
@@ -223,10 +286,15 @@ class _MonthCalendarState extends State<MonthCalendar> {
       excludeSemantics: true,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        decoration: BoxDecoration(color: chosen ? colors.primary : null, borderRadius: BorderRadius.circular(SchulyRadii.base)),
+        // The band under a range, round where it begins, ends, or meets the edge of the week.
+        decoration: BoxDecoration(
+          color: within ? colors.foreground.withValues(alpha: 0.12) : null,
+          borderRadius: BorderRadius.horizontal(left: Radius.circular(from || day.weekday == DateTime.monday ? SchulyRadii.base : 0), right: Radius.circular(until || day.weekday == DateTime.sunday ? SchulyRadii.base : 0)),
+        ),
         child: Stack(
           alignment: Alignment.center,
           children: [
+            if (chosen) Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: colors.primary, borderRadius: BorderRadius.circular(SchulyRadii.base)))),
             Text('${day.day}', style: context.theme.typography.body.sm.copyWith(height: 1.2, color: color, fontWeight: chosen || today ? FontWeight.w600 : FontWeight.w500)),
             if (mark != null && !faint) Positioned(bottom: 4, child: Container(width: 4, height: 4, decoration: BoxDecoration(shape: BoxShape.circle, color: chosen ? colors.primaryForeground : mark))),
           ],
@@ -234,6 +302,14 @@ class _MonthCalendarState extends State<MonthCalendar> {
       ),
     );
   }
+}
+
+/// A drag in any direction that starts sooner than a scroll does, so it wins over one.
+class _DayDrag extends PanGestureRecognizer {
+  _DayDrag({super.debugOwner});
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(PointerDeviceKind pointerDeviceKind, double? deviceTouchSlop) => globalDistanceMoved.abs() > 10;
 }
 
 /// The dropdown's list, opened on the chosen entry.

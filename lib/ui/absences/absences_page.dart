@@ -16,7 +16,6 @@ import '../../services/toast_service.dart';
 import '../core/dates.dart';
 import '../core/ui/kit.dart';
 import '../core/ui/motion.dart';
-import '../core/ui/month_calendar.dart';
 import '../core/ui/pair_field.dart';
 import '../core/ui/sheet.dart';
 import '../grades/grade_data.dart';
@@ -355,7 +354,6 @@ class _AbsenceFormState extends State<_AbsenceForm> {
     final t = AppLocalizations.of(context)!;
     final colors = context.theme.colors;
     final today = DateTime.now();
-    final format = Dates(context).fieldFormat;
     return SchulySheet(
       title: widget.existing == null ? t.absenceReportTitle : t.absenceEdit,
       action: t.absenceCancel,
@@ -374,25 +372,16 @@ class _AbsenceFormState extends State<_AbsenceForm> {
             onChange: (v) => setState(() => _type = v),
             segments: [(AbsenceType.absence, t.absenceTypeAbsence), (AbsenceType.delay, t.absenceTypeDelay)],
           ),
-          PairField(
+          DateRangeField(
             labels: (t.absenceFrom, t.absenceTo),
-            values: (format.format(_from), format.format(_until)),
-            picker: (context, field, close) => MonthCalendar(
-              value: field == 0 ? _from : _until,
-              first: field == 0 ? DateTime(today.year - 1) : _from,
-              last: DateTime(today.year + 1, 12, 31),
-              onPick: (d) {
-                setState(() {
-                  if (field == 1) {
-                    _until = d;
-                  } else {
-                    _from = d;
-                    if (_until.isBefore(d)) _until = d;
-                  }
-                });
-                close();
-              },
-            ),
+            from: _from,
+            until: _until,
+            first: DateTime(today.year - 1),
+            last: DateTime(today.year + 1, 12, 31),
+            onChanged: (from, until) => setState(() {
+              _from = from;
+              _until = until;
+            }),
           ),
           FTextField(control: FTextFieldControl.managed(controller: _reason), label: Text(t.absenceReasonLabel)),
           if (_error != null) Text(_error!, style: context.theme.typography.body.xs.copyWith(color: colors.destructive)),
