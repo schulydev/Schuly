@@ -162,12 +162,11 @@ class PageList extends StatelessWidget {
 /// The page's headline in the website's two lines: the title in white, and below it, just as large but dimmed, what the
 /// page is showing. With [onSecond] the second line is a picker and carries a chevron.
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.title, {super.key, this.second, this.onSecond, this.trailing, this.bottom = 24});
+  const PageTitle(this.title, {super.key, this.second, this.onSecond, this.bottom = 24});
 
   final String title;
   final String? second;
   final VoidCallback? onSecond;
-  final Widget? trailing;
   final double bottom;
 
   @override
@@ -189,20 +188,12 @@ class PageTitle extends StatelessWidget {
           );
     return Padding(
       padding: EdgeInsets.fromLTRB(0, 10, 0, bottom),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(title, style: style),
-                if (line != null) onSecond == null ? line : FTappable(onPress: onSecond, child: line),
-              ],
-            ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+          Text(title, style: style),
+          if (line != null) onSecond == null ? line : FTappable(onPress: onSecond, child: line),
         ],
       ),
     );
@@ -608,8 +599,7 @@ class Callout extends StatelessWidget {
   }
 }
 
-/// A pushed page: a round way back at the top, the headline with an optional action, then the content, which scrolls
-/// under the top bar.
+/// A pushed page: a top bar with a round way back and an optional action, and the headline and content scrolling under it.
 class SubPage extends StatelessWidget {
   const SubPage({super.key, required this.backLabel, required this.title, this.action, required this.children, this.onRefresh});
 
@@ -632,12 +622,13 @@ class SubPage extends StatelessWidget {
             child: MediaQuery(
               data: media.copyWith(padding: media.padding.copyWith(top: top + kTopBar)),
               child: PageList(onRefresh: onRefresh ?? () async {}, bottom: 24, children: [
-                PageTitle(title, trailing: action),
+                PageTitle(title),
                 for (final (i, child) in children.indexed) RiseIn(order: i, child: child),
               ]),
             ),
           ),
           Positioned(top: top + 8, left: kGutter, child: BarButton(icon: FLucideIcons.arrowLeft, semanticsLabel: backLabel, onPress: () => Navigator.of(context).maybePop())),
+          if (action != null) Positioned(top: top + 9, right: kGutter, child: action!),
         ],
       ),
     );

@@ -379,6 +379,7 @@ FThemeData buildSchulyTheme(Brightness brightness, AppAccent accent) {
       .all(.delta([.all(_button(const StadiumBorder())), .exact({.lg}, const .delta(contentStyle: .delta(constraints: BoxConstraints(minHeight: 52), padding: .value(EdgeInsets.symmetric(horizontal: 18)))))])),
       .exact({.outline}, .delta([.all(.delta(decoration: .delta([.all(.shapeDelta(shape: StadiumBorder(side: BorderSide(color: tokens.input))))])))])),
     ]),
+    scaffoldStyle: const .delta(childPadding: .value(EdgeInsets.symmetric(horizontal: 18))),
     switchStyle: .delta(
       focusColor: tokens.ink,
       trackColor: FVariants(offTrack, variants: {

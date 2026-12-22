@@ -46,10 +46,9 @@ class UpdateException implements Exception {
 /// verifies and installs the APK. Mirrors the legacy updater (latest release ->
 /// compare -> download APK -> system installer), with verification and throttling.
 class UpdateService extends ChangeNotifier with WidgetsBindingObserver {
-  UpdateService({http.Client? client, Dio? dio, ApkInstaller installer = const ApkInstaller(), DateTime Function()? clock, bool? supported, bool? androidInstall})
+  UpdateService({http.Client? client, Dio? dio, this._installer = const ApkInstaller(), DateTime Function()? clock, bool? supported, bool? androidInstall})
       : _client = client ?? http.Client(),
         _dio = dio ?? Dio(),
-        _installer = installer,
         _now = clock ?? DateTime.now,
         _supported = supported ?? (!storeBuild && !kIsWeb && (Platform.isAndroid || Platform.isIOS)),
         _androidInstall = androidInstall ?? (!kIsWeb && Platform.isAndroid);

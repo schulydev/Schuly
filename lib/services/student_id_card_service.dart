@@ -153,9 +153,7 @@ class StudentIdCardService {
   static final StudentIdCardService instance = StudentIdCardService._();
 
   @visibleForTesting
-  StudentIdCardService.withDeps({required Future<Map<String, dynamic>?> Function(RemoteTarget target) get, required StudentIdCardCache cache})
-      : _get = get,
-        _cache = cache;
+  StudentIdCardService.withDeps({required Future<Map<String, dynamic>?> Function(RemoteTarget target) this._get, required this._cache});
 
   final Future<Map<String, dynamic>?> Function(RemoteTarget target)? _get;
   final StudentIdCardCache _cache;

@@ -24,10 +24,8 @@ class PushService extends ChangeNotifier {
   static final PushService instance = PushService._();
 
   @visibleForTesting
-  PushService.forTest({required PushMessaging messaging, required NotificationApi api, bool supported = true, void Function(String title, String? body, VoidCallback onTap)? showForeground})
-    : _api = api,
-      _supported = supported,
-      _showForeground = showForeground ?? ToastService.notice;
+  PushService.forTest({required PushMessaging messaging, required this._api, this._supported = true, void Function(String title, String? body, VoidCallback onTap)? showForeground})
+    : _showForeground = showForeground ?? ToastService.notice;
 
   final NotificationApi _api;
   final bool _supported;
