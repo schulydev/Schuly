@@ -100,7 +100,7 @@ private fun Focus(context: Context, s: Snapshot, v: TodayView, now: Long, big: B
                     VSpace(5)
                     Progress(v.progress(now), LocalSize.current.width.value.let { if (big) (it - 42) / 2 else it - 28 }, accent)
                 } else {
-                    Img(Charts.number(context, Fmt.hm(e.start), if (big) 30f else 26f, Ink.of(context, s).text))
+                    Img(Charts.number(context, Fmt.hm(e.start), if (big) 22f else 24f, Ink.of(context, s).text))
                 }
             }
         }
