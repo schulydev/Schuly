@@ -1,0 +1,88 @@
+package com.schuly.app.widgets
+
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class LogicTest {
+    private val zone = ZoneId.of("Europe/Zurich")
+    private fun ms(y: Int, m: Int, d: Int, h: Int = 0, min: Int = 0) = LocalDateTime.of(y, m, d, h, min).atZone(zone).toInstant().toEpochMilli()
+    private fun lesson(title: String, d: Int, from: Int, fromMin: Int, to: Int, toMin: Int, type: String = "lesson") = Entry(title + d + from, type, title, null, null, ms(2026, 11, d, from, fromMin), ms(2026, 11, d, to, toMin))
+
+    private val friday = listOf(lesson("Maths", 6, 8, 15, 9, 0), lesson("English", 6, 10, 10, 11, 45), lesson("Maths", 10, 8, 15, 9, 0))
+
+    @Test fun runningLessonLeadsTheDay() {
+        val v = resolveToday(friday, ms(2026, 11, 6, 8, 30), zone)
+        assertEquals(Kind.RUNNING, v.kind)
+        assertEquals("Maths", v.current?.title)
+        assertEquals(listOf("English"), v.following.map { it.title })
+        assertEquals(0.33f, v.progress(ms(2026, 11, 6, 8, 30)), 0.01f)
+    }
+
+    @Test fun betweenLessonsTheNextOneIsShown() {
+        val v = resolveToday(friday, ms(2026, 11, 6, 9, 30), zone)
+        assertEquals(Kind.NEXT, v.kind)
+        assertEquals("English", v.next?.title)
+        assertEquals(true, v.isToday)
+        // lesson, a 70 minute break, lesson
+        assertEquals(listOf(false, true, false), v.rows.map { it.isBreak })
+    }
+
+    @Test fun afterTheLastLessonTheNextSchoolDayComes() {
+        val v = resolveToday(friday, ms(2026, 11, 6, 12, 0), zone)
+        assertEquals(Kind.NEXT, v.kind)
+        assertEquals(LocalDate.of(2026, 11, 10), v.day)
+        assertEquals(false, v.isToday)
+    }
+
+    @Test fun aHolidayCoveringTodaySaysSo() {
+        val holiday = Entry("h", "holiday", "Herbstferien", null, null, ms(2026, 11, 2), ms(2026, 11, 6, 23, 59))
+        val v = resolveToday(friday.drop(2) + holiday, ms(2026, 11, 6, 10, 0), zone)
+        assertEquals(Kind.HOLIDAY, v.kind)
+        assertEquals("Herbstferien", v.holidayTitle)
+        assertEquals(LocalDate.of(2026, 11, 6), v.holidayUntil)
+    }
+
+    @Test fun nothingAtAllIsEmpty() {
+        assertEquals(Kind.EMPTY, resolveToday(emptyList(), ms(2026, 11, 6, 10, 0), zone).kind)
+    }
+
+    @Test fun aTestFillsItsSlot() {
+        val v = resolveToday(listOf(lesson("Maths", 6, 8, 15, 9, 0, "test")), ms(2026, 11, 6, 8, 30), zone)
+        assertEquals(Kind.RUNNING, v.kind)
+        assertEquals(true, v.current?.isTest)
+    }
+
+    @Test fun anEventIsNoSlotAndMakesNoBreak() {
+        val rows = dayRows(listOf(lesson("Maths", 6, 8, 15, 9, 0), lesson("Trip", 6, 9, 20, 9, 50, "event"), lesson("English", 6, 10, 10, 11, 0)), LocalDate.of(2026, 11, 6), zone)
+        assertEquals(listOf(false, false, true, false), rows.map { it.isBreak })
+    }
+
+    @Test fun theNextBoundaryIsTheNextStartOrEnd() {
+        assertEquals(ms(2026, 11, 6, 9, 0), nextBoundary(friday, ms(2026, 11, 6, 8, 50), zone))
+        // a running lesson is redrawn every ten minutes
+        assertEquals(ms(2026, 11, 6, 8, 25), nextBoundary(friday, ms(2026, 11, 6, 8, 15), zone))
+        // with nothing near, the day ends at midnight
+        assertEquals(ms(2026, 11, 7), nextBoundary(listOf(), ms(2026, 11, 6, 15, 0), zone))
+    }
+
+    @Test fun gradeToneScaleAndDots() {
+        assertEquals(Tone.BAD, tone(3.75))
+        assertEquals(Tone.WARN, tone(4.25))
+        assertEquals(Tone.OK, tone(4.5))
+        assertEquals(Tone.GOOD, tone(5.0))
+        assertEquals(3, scaleStart(listOf(4.0, 5.5)))
+        assertEquals(2, scaleStart(listOf(2.5, 5.5)))
+        assertEquals("5.3", oneDecimal(5.25))
+        assertEquals("3.75", gradeLabel(3.75))
+        assertEquals("4.5", gradeLabel(4.5))
+    }
+
+    @Test fun anUnknownSnapshotVersionReadsAsNothing() {
+        assertNull(Snapshot.parse("""{"v":2,"state":"ready"}"""))
+        assertNull(Snapshot.parse(null))
+    }
+}

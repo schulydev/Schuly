@@ -48,7 +48,7 @@ private fun Today(context: Context, s: Snapshot, v: TodayView, now: Long) {
     Frame(tapDay(context, v), padding = if (fit() == Fit.LARGE) 12 else 14) {
         when (fit()) {
             Fit.SMALL -> Focus(context, s, v, now, big = false)
-            Fit.MEDIUM -> Row(GlanceModifier.fillMaxSize()) {
+            Fit.MEDIUM -> if (v.kind == Kind.HOLIDAY || v.kind == Kind.EMPTY) Focus(context, s, v, now, big = true) else Row(GlanceModifier.fillMaxSize()) {
                 Box(GlanceModifier.defaultWeight().fillMaxHeight()) { Focus(context, s, v, now, big = true) }
                 HSpace(14)
                 Box(GlanceModifier.defaultWeight().fillMaxHeight()) { Following(context, v) }
@@ -66,27 +66,33 @@ private fun Focus(context: Context, s: Snapshot, v: TodayView, now: Long, big: B
     Column(GlanceModifier.fillMaxSize()) {
         when (v.kind) {
             Kind.HOLIDAY -> {
-                T(context.getString(R.string.w_holidays), 20, Pal.holiday.provider, FontWeight.Bold)
+                val name = v.holidayTitle?.ifBlank { null } ?: context.getString(R.string.w_holidays)
+                val room = LocalSize.current.width.value - 28
+                T(name, fitSize(name, if (big) room else room, if (big) 22 else 18, 12), Pal.text.provider, FontWeight.Bold, 2)
                 VSpace(2)
-                v.holidayTitle?.let { T(it, 13, Pal.text.provider, FontWeight.Medium, 2) }
                 v.holidayUntil?.let { T(context.getString(R.string.w_holiday_until, Fmt.dayMonth(it)), 13, Pal.sub.provider) }
             }
             Kind.EMPTY -> T(context.getString(R.string.w_no_lessons), 18, Pal.text.provider, FontWeight.Bold, 2)
             else -> {
                 val e = v.focus!!
-                if (v.kind == Kind.RUNNING) {
-                    Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    if (v.kind == Kind.RUNNING) {
                         Dot(accent, 7)
                         HSpace(5)
                         T(context.getString(R.string.w_now), 12, accent, FontWeight.Medium)
+                    } else {
+                        T(if (v.isToday) context.getString(R.string.w_next) else dayName(context, v.day, today), 12, Pal.sub.provider, FontWeight.Medium)
                     }
-                } else {
-                    T(if (v.isToday) context.getString(R.string.w_next) else dayName(context, v.day, today), 12, if (e.isTest) Pal.test.provider else Pal.sub.provider, FontWeight.Medium)
+                    if (e.isTest) {
+                        HSpace(8)
+                        T(context.getString(R.string.w_test), 12, Pal.test.provider, FontWeight.Medium)
+                    }
                 }
                 VSpace(3)
                 // A long title gets a smaller size instead of breaking in the middle of a word.
-                T(e.title, if (e.title.length > 14) (if (big) 17 else 15) else (if (big) 19 else 17), if (e.isTest) Pal.test.provider else Pal.text.provider, FontWeight.Bold, 2)
+                T(breakable(e.title), fitSize(e.title, LocalSize.current.width.value.let { if (big) (it - 42) / 2 else it - 28 }, if (big) 19 else 17, 13), Pal.text.provider, FontWeight.Bold, 2)
                 val line = listOfNotNull(e.place, if (big) e.teacher else null).joinToString(", ")
+                e.testName?.let { if (big) T(it, 12, Pal.test.provider, FontWeight.Medium) }
                 if (line.isNotEmpty()) T(line, 12, Pal.sub.provider, lines = if (big) 2 else 1)
                 Box(GlanceModifier.defaultWeight().fillMaxWidth()) {}
                 if (v.kind == Kind.RUNNING) {
@@ -110,9 +116,9 @@ private fun Following(context: Context, v: TodayView) {
         more.forEachIndexed { i, e ->
             if (i > 0) VSpace(9)
             Row(verticalAlignment = Alignment.Vertical.Top) {
-                Box(GlanceModifier.width(40.dp)) { T(Fmt.hm(e.start), 12, Pal.sub.provider, FontWeight.Medium) }
+                Box(GlanceModifier.width(40.dp)) { T(Fmt.hm(e.start), 12, if (e.isTest) Pal.test.provider else Pal.sub.provider, FontWeight.Medium) }
                 Column {
-                    T(e.title, 13, if (e.isTest) Pal.test.provider else Pal.text.provider, FontWeight.Medium)
+                    T(e.title, 13, Pal.text.provider, FontWeight.Medium)
                     e.place?.let { T(it, 11, Pal.sub.provider) }
                 }
             }
@@ -129,17 +135,21 @@ private fun DayList(context: Context, s: Snapshot, v: TodayView, now: Long) {
     val tap = tapDay(context, v)
     val narrow = LocalSize.current.width < 200.dp
     Column(GlanceModifier.fillMaxSize()) {
-        Row(GlanceModifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.Vertical.Bottom) {
-            T(dayName(context, v.day, today), 20, Pal.text.provider, FontWeight.Bold)
-            HSpace(8)
-            T(Fmt.dayMonth(v.day), 13, Pal.sub.provider)
+        if (v.kind == Kind.RUNNING || v.kind == Kind.NEXT) {
+            Row(GlanceModifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.Vertical.Bottom) {
+                T(dayName(context, v.day, today), 20, Pal.text.provider, FontWeight.Bold)
+                if (!narrow) {
+                    HSpace(8)
+                    T(Fmt.dayMonth(v.day), 13, Pal.sub.provider)
+                }
+            }
+            VSpace(6)
         }
-        VSpace(6)
         when (v.kind) {
             Kind.HOLIDAY -> Box(GlanceModifier.padding(horizontal = 4.dp)) {
                 Column {
-                    T(context.getString(R.string.w_holidays), 18, Pal.holiday.provider, FontWeight.Bold)
-                    v.holidayTitle?.let { T(it, 13, Pal.text.provider, FontWeight.Medium, 2) }
+                    val name = v.holidayTitle?.ifBlank { null } ?: context.getString(R.string.w_holidays)
+                    T(name, fitSize(name, LocalSize.current.width.value - 32, 22, 12), Pal.text.provider, FontWeight.Bold, 2)
                     v.holidayUntil?.let { T(context.getString(R.string.w_holiday_until, Fmt.dayMonth(it)), 13, Pal.sub.provider) }
                 }
             }
@@ -150,23 +160,41 @@ private fun DayList(context: Context, s: Snapshot, v: TodayView, now: Long) {
                     val e = r.entry
                     if (e == null) {
                         Row(GlanceModifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp).clickable(tap), verticalAlignment = Alignment.Vertical.CenterVertically) {
-                            Box(GlanceModifier.width(if (narrow) 38.dp else 44.dp)) {}
+                            if (!narrow) Box(GlanceModifier.width(44.dp)) {}
                             T(context.getString(R.string.w_break, r.minutes), 11, Pal.sub.provider)
                         }
                     } else {
                         val running = v.current === e || (v.isToday && e.isSlot && now >= e.start && now < e.endOrDefault)
                         val base = GlanceModifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).clickable(tap)
-                        Row(if (running) base.background(Pal.muted.provider).cornerRadius(14.dp) else base, verticalAlignment = Alignment.Vertical.CenterVertically) {
-                            Box(GlanceModifier.width(if (narrow) 38.dp else 44.dp)) { T(Fmt.hm(e.start), 12, if (running) accent else Pal.sub.provider, FontWeight.Medium) }
+                        val surface = if (running) base.background(Pal.muted.provider).cornerRadius(14.dp) else base
+                        if (narrow) {
+                            // Narrow and tall: the time sits over the title, so the title gets the whole width.
+                            Column(surface) {
+                                Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                                    T(Fmt.hm(e.start), 11, if (running) accent else if (e.isTest) Pal.test.provider else Pal.sub.provider, FontWeight.Medium)
+                                    if (e.isTest) {
+                                        HSpace(6)
+                                        T(context.getString(R.string.w_test), 11, Pal.test.provider, FontWeight.Medium)
+                                    }
+                                }
+                                T(breakable(e.title), 13, Pal.text.provider, FontWeight.Medium, 2)
+                                e.testName?.let { T(it, 11, Pal.test.provider) }
+                                e.place?.let { T(it, 11, Pal.sub.provider) }
+                            }
+                        } else Row(surface, verticalAlignment = Alignment.Vertical.CenterVertically) {
+                            Box(GlanceModifier.width(44.dp)) { T(Fmt.hm(e.start), 12, if (running) accent else if (e.isTest) Pal.test.provider else Pal.sub.provider, FontWeight.Medium) }
                             Column(GlanceModifier.defaultWeight()) {
                                 Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
-                                    if (e.isTest) {
-                                        Dot(Pal.test.provider, 6); HSpace(5)
-                                    } else if (e.isEvent) {
+                                    if (e.isEvent) {
                                         Dot(Pal.event.provider, 6); HSpace(5)
                                     }
-                                    T(e.title, 14, if (e.isTest) Pal.test.provider else Pal.text.provider, FontWeight.Medium, if (narrow) 2 else 1)
+                                    T(breakable(e.title), 14, Pal.text.provider, FontWeight.Medium)
+                                    if (e.isTest) {
+                                        HSpace(6)
+                                        T(context.getString(R.string.w_test), 11, Pal.test.provider, FontWeight.Medium)
+                                    }
                                 }
+                                e.testName?.let { T(it, 11, Pal.test.provider) }
                                 val line = listOfNotNull(e.place, if (e.isSlot) e.teacher else null).joinToString(", ")
                                 if (line.isNotEmpty()) T(line, 11, Pal.sub.provider)
                             }
@@ -189,3 +217,6 @@ private fun Progress(done: Float, widthDp: Float, accent: androidx.glance.unit.C
         if (done > 0f) Box(GlanceModifier.width((widthDp * done).coerceAtLeast(4f).dp).height(4.dp).background(accent).cornerRadius(2.dp)) {}
     }
 }
+
+/** Lets a long title break after its hyphens and slashes, not in the middle of a word. */
+private fun breakable(title: String) = title.replace("-", "-\u200B").replace("/", "/\u200B")

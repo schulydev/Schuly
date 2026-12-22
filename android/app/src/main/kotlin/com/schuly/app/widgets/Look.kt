@@ -142,3 +142,9 @@ fun FullRow(modifier: GlanceModifier = GlanceModifier, vertical: Alignment.Verti
 
 @Composable
 fun localContext(): Context = LocalContext.current
+
+/** The largest size, up to [maxSp], at which the longest word of [text] still fits [widthDp]; a word is never broken in the middle. */
+fun fitSize(text: String, widthDp: Float, maxSp: Int, minSp: Int = 11): Int {
+    val longest = text.split(' ', '-', '/').maxOfOrNull { it.length } ?: 1
+    return (widthDp / (longest.coerceAtLeast(1) * 0.6f)).toInt().coerceIn(minSp, maxSp)
+}

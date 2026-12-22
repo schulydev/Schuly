@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_card" android:orientation="vertical" android:padding="14dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/w_now" android:textColor="@color/w_accent" android:textSize="12sp" android:textStyle="bold" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Mathematik" android:textColor="@color/w_text" android:textSize="17sp" android:textStyle="bold" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="B204, Keller Thomas" android:textColor="@color/w_sub" android:textSize="12sp" />
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10:00" android:textColor="@color/w_sub" android:textSize="12sp" />
-    <ProgressBar style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:max="100" android:progress="40" android:progressTint="@color/w_accent" android:progressBackgroundTint="@color/w_muted" />
-</LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter"
+        android:src="@drawable/preview_today" />
+</FrameLayout>

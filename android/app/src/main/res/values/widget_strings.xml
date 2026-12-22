@@ -7,9 +7,9 @@
     <string name="widget_upcoming_label">Coming up</string>
     <string name="widget_upcoming_description">The next test with the days left, and the tests, events and holidays after it.</string>
     <string name="widget_student_id_label">Student ID</string>
-    <string name="widget_student_id_description">One tap opens your Lernendenausweis in the app. The card itself never shows here.</string>
+    <string name="widget_student_id_description">One tap opens your Lernendenausweis in the app.</string>
     <string name="widget_actions_label">Quick actions</string>
-    <string name="widget_actions_description">Student ID, authenticator, report an absence and the timetable. Small: one action of your choice.</string>
+    <string name="widget_actions_description">Shortcuts to the student ID, the authenticator, an absence report and the timetable.</string>
 
     <string name="w_now">Now</string>
     <string name="w_next">Next</string>
@@ -21,7 +21,7 @@
     <string name="w_open_schuly">Open Schuly</string>
     <string name="w_until">until %1$s</string>
     <string name="w_done">Done for today</string>
-    <string name="w_semester_average">Semester average</string>
+    <string name="w_semester_average">Average</string>
     <string name="w_no_grades">No grades yet</string>
     <string name="w_nothing_coming">Nothing coming up</string>
     <string name="w_days_0">today</string>
@@ -32,6 +32,7 @@
     <string name="w_event">Event</string>
     <string name="w_holiday">Holiday</string>
     <string name="w_student_id">Student ID</string>
+    <string name="w_student_id_short">Student ID</string>
     <string name="w_authenticator">Authenticator</string>
     <string name="w_report_absence">Report absence</string>
     <string name="w_timetable">Timetable</string>

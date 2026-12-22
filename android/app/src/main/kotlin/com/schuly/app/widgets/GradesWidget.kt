@@ -80,14 +80,13 @@ private fun Grades(context: Context, s: Snapshot) {
                     s.average?.let { Img(Charts.number(context, oneDecimal(it), 36f, ink.text)) }
                     HSpace(10)
                     Column(GlanceModifier.defaultWeight()) {
-                        T(context.getString(R.string.w_semester_average), 12, Pal.sub.provider, FontWeight.Medium)
-                        s.gradeLabel?.let { T(it, 12, Pal.sub.provider) }
+                        T(context.getString(R.string.w_semester_average), 13, Pal.sub.provider, FontWeight.Medium)
                     }
                     if (s.trend.size > 1) Img(Charts.sparkline(context, s.trend, 70f, 30f, ink.accent))
                 }
                 VSpace(6)
                 val size = LocalSize.current
-                if (s.subjects.isNotEmpty()) Img(Charts.gradeChart(context, s.subjects, size.width.value - 28, size.height.value - 28 - 50, ink), GlanceModifier.fillMaxWidth().padding(top = 2.dp))
+                if (s.subjects.isNotEmpty()) Img(Charts.gradeChart(context, s.subjects, size.width.value - 28, size.height.value - 28 - 50, ink, compact = size.width < 200.dp), GlanceModifier.fillMaxWidth().padding(top = 2.dp))
             }
         }
     }

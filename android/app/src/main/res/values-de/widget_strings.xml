@@ -7,9 +7,9 @@
     <string name="widget_upcoming_label">Demnächst</string>
     <string name="widget_upcoming_description">Die nächste Prüfung mit den verbleibenden Tagen, danach Prüfungen, Termine und Ferien.</string>
     <string name="widget_student_id_label">Lernendenausweis</string>
-    <string name="widget_student_id_description">Ein Tipp öffnet deinen Lernendenausweis in der App. Der Ausweis selbst erscheint hier nie.</string>
+    <string name="widget_student_id_description">Ein Tipp öffnet deinen Lernendenausweis in der App.</string>
     <string name="widget_actions_label">Schnellzugriff</string>
-    <string name="widget_actions_description">Lernendenausweis, Authenticator, Absenz melden und Stundenplan. Klein: eine Aktion deiner Wahl.</string>
+    <string name="widget_actions_description">Kurzwahl zu Lernendenausweis, Authenticator, Absenz melden und Stundenplan.</string>
 
     <string name="w_now">Jetzt</string>
     <string name="w_next">Nächste</string>
@@ -21,7 +21,7 @@
     <string name="w_open_schuly">Schuly öffnen</string>
     <string name="w_until">bis %1$s</string>
     <string name="w_done">Schluss für heute</string>
-    <string name="w_semester_average">Semesterschnitt</string>
+    <string name="w_semester_average">Schnitt</string>
     <string name="w_no_grades">Noch keine Noten</string>
     <string name="w_nothing_coming">Nichts in Sicht</string>
     <string name="w_days_0">heute</string>
@@ -32,6 +32,7 @@
     <string name="w_event">Termin</string>
     <string name="w_holiday">Ferien</string>
     <string name="w_student_id">Lernendenausweis</string>
+    <string name="w_student_id_short">Ausweis</string>
     <string name="w_authenticator">Authenticator</string>
     <string name="w_report_absence">Absenz melden</string>
     <string name="w_timetable">Stundenplan</string>

@@ -3,6 +3,7 @@ package com.schuly.app.widgets
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.action.clickable
@@ -32,7 +33,7 @@ fun saveAction(context: Context, appWidgetId: Int, which: Shortcut) = context.ge
 
 fun shortcutLabel(context: Context, which: Shortcut): String = context.getString(
     when (which) {
-        Shortcut.STUDENT_ID -> R.string.w_student_id
+        Shortcut.STUDENT_ID -> R.string.w_student_id_short
         Shortcut.AUTHENTICATOR -> R.string.w_authenticator
         Shortcut.REPORT_ABSENCE -> R.string.w_report_absence
         Shortcut.TIMETABLE -> R.string.w_timetable
@@ -69,7 +70,7 @@ private fun StudentIdCard(context: Context, s: Snapshot) {
             Column(GlanceModifier.fillMaxSize()) {
                 Img(Glyphs.draw(context, Shortcut.STUDENT_ID, 28f, ink.text))
                 Box(GlanceModifier.defaultWeight().fillMaxWidth()) {}
-                T(context.getString(R.string.w_student_id), 15, Pal.text.provider, FontWeight.Bold, 2)
+                T(context.getString(R.string.w_student_id_short), 16, Pal.text.provider, FontWeight.Bold, 2)
                 s.studentName?.let { T(it, 12, Pal.sub.provider) }
             }
         } else {
@@ -102,12 +103,12 @@ class ActionsWidget : GlanceAppWidget() {
 @Composable
 private fun Round(context: Context, s: Snapshot, which: Shortcut, size: Int) {
     val ink = Ink.of(context, s)
-    Column(GlanceModifier.clickable(link(context, which.path)), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+    Column(GlanceModifier.width((size + 14).dp).clickable(link(context, which.path)), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
         Box(GlanceModifier.width(size.dp).height(size.dp).background(Pal.muted.provider).cornerRadius((size / 2).dp), contentAlignment = Alignment.Center) {
             Img(Glyphs.draw(context, which, size * 0.44f, ink.text))
         }
         VSpace(6)
-        T(shortcutLabel(context, which), 11, Pal.text.provider, FontWeight.Medium)
+        androidx.glance.text.Text(shortcutLabel(context, which), style = androidx.glance.text.TextStyle(color = Pal.text.provider, fontSize = 11.sp, fontWeight = FontWeight.Medium, textAlign = androidx.glance.text.TextAlign.Center), maxLines = 2)
     }
 }
 

@@ -8,7 +8,7 @@ const val SNAPSHOT_VERSION = 1
 const val PREFS_NAME = "HomeWidgetPreferences"
 const val SNAPSHOT_KEY = "snapshot"
 
-data class Entry(val id: String, val type: String, val title: String, val place: String?, val teacher: String?, val start: Long, val end: Long?) {
+data class Entry(val id: String, val type: String, val title: String, val place: String?, val teacher: String?, val start: Long, val end: Long?, val testName: String? = null) {
     val isHoliday get() = type == "holiday"
     val isEvent get() = type == "event"
     val isTest get() = type == "test"
@@ -64,7 +64,7 @@ data class Snapshot(
                     studentIdAvailable = caps?.optBoolean("studentId", true) ?: true,
                     absencesAvailable = caps?.optBoolean("absences", true) ?: true,
                     agenda = list(o.optJSONArray("agenda")) {
-                        Entry(it.optString("id"), it.optString("type"), it.optString("title"), it.str("place"), it.str("teacher"), it.getLong("start"), if (it.isNull("end")) null else it.getLong("end"))
+                        Entry(it.optString("id"), it.optString("type"), it.optString("title"), it.str("place"), it.str("teacher"), it.getLong("start"), if (it.isNull("end")) null else it.getLong("end"), it.str("testName"))
                     },
                     gradeLabel = grades?.str("label"),
                     average = grades?.dbl("average"),

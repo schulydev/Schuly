@@ -63,11 +63,12 @@ private fun Upcoming(context: Context, s: Snapshot, now: Long) {
                 if (first == null) Empty(context) else Next(context, s, first, today)
             }
             else -> {
-                val max = (((LocalSize.current.height.value - 28) / 56).toInt()).coerceIn(1, 6)
+                val max = if (fit() == Fit.MEDIUM) 2 else (((LocalSize.current.height.value - 28) / 56).toInt()).coerceIn(1, 6)
+                val narrow = LocalSize.current.width < 200.dp
                 if (list.isEmpty()) Empty(context) else Column(GlanceModifier.fillMaxSize()) {
                     list.take(max).forEachIndexed { i, c ->
                         if (i > 0) VSpace(12)
-                        ComingRow(context, c, today)
+                        ComingRow(context, c, today, narrow)
                     }
                 }
             }
@@ -89,9 +90,11 @@ private fun Next(context: Context, s: Snapshot, c: Coming, today: LocalDate) {
     Column(GlanceModifier.fillMaxSize()) {
         T(kindName(context, c.type), 12, kindColor(c.type), FontWeight.Medium)
         VSpace(3)
-        T(c.title, 16, Pal.text.provider, FontWeight.Bold, 2)
+        T(c.title, fitSize(c.title, LocalSize.current.width.value - 28, 16, 12), Pal.text.provider, FontWeight.Bold, 2)
         Box(GlanceModifier.defaultWeight().fillMaxWidth()) {}
-        if (days >= 2) {
+        if (c.type == "holiday" && days <= 0 && c.end != null) {
+            T(context.getString(R.string.w_holiday_until, Fmt.dayMonth(dayOf(c.end - 1, zone()))), 16, Pal.text.provider, FontWeight.Bold)
+        } else if (days >= 2) {
             Row(verticalAlignment = Alignment.Vertical.Bottom) {
                 Img(Charts.number(context, days.toString(), 40f, ink.text))
                 HSpace(6)
@@ -104,22 +107,29 @@ private fun Next(context: Context, s: Snapshot, c: Coming, today: LocalDate) {
 }
 
 @Composable
-private fun ComingRow(context: Context, c: Coming, today: LocalDate) {
+private fun ComingRow(context: Context, c: Coming, today: LocalDate, narrow: Boolean) {
     val day = dayOf(c.start, zone())
     val days = daysBetween(today, day)
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
-        Column(GlanceModifier.width(40.dp).height(44.dp).background(Pal.muted.provider).cornerRadius(12.dp), verticalAlignment = Alignment.Vertical.CenterVertically, horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+        Column(GlanceModifier.width(if (narrow) 34.dp else 40.dp).height(44.dp).background(Pal.muted.provider).cornerRadius(12.dp), verticalAlignment = Alignment.Vertical.CenterVertically, horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
             T(Fmt.weekdayShort(day).uppercase(), 9, Pal.sub.provider, FontWeight.Medium)
             T(day.dayOfMonth.toString(), 17, Pal.text.provider, FontWeight.Bold)
         }
-        HSpace(10)
+        HSpace(if (narrow) 7 else 10)
         Column(GlanceModifier.defaultWeight()) {
-            T(c.title.ifBlank { kindName(context, c.type) }, 14, Pal.text.provider, FontWeight.Medium)
+            Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                if (c.type == "holiday") {
+                    Dot(Pal.holiday.provider, 6)
+                    HSpace(5)
+                }
+                T(c.title.ifBlank { kindName(context, c.type) }, if (narrow) fitSize(c.title.ifBlank { "x" }, LocalSize.current.width.value - 28 - 34 - 7, 12, 10) else 14, Pal.text.provider, FontWeight.Medium, if (narrow) 2 else 1)
+            }
+            if (narrow) T(daysLeft(context, days), 11, kindColor(c.type))
             val sub = if (c.type == "holiday") c.end?.let { Fmt.dayMonth(dayOf(it - 1, zone())) }?.let { context.getString(R.string.w_holiday_until, it) } else listOfNotNull(Fmt.hm(c.start), c.place).joinToString(", ")
-            if (!sub.isNullOrEmpty()) T(sub, 11, Pal.sub.provider)
+            if (!sub.isNullOrEmpty() && !narrow) T(sub, 11, Pal.sub.provider)
         }
-        HSpace(6)
-        Column(horizontalAlignment = Alignment.Horizontal.End) {
+        if (!narrow) HSpace(6)
+        if (!narrow) Column(horizontalAlignment = Alignment.Horizontal.End) {
             T(kindName(context, c.type), 11, kindColor(c.type), FontWeight.Medium)
             T(daysLeft(context, days), 11, Pal.sub.provider)
         }

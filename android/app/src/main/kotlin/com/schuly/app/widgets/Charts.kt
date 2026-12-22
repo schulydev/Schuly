@@ -113,13 +113,13 @@ object Charts {
      * The app's signature chart: a row per subject with its name and grade pill, a line shared by all rows that runs from 3 (or lower) to 6
      * and is red below 4, a dot per grade sized by its weight, a tick for the average and the dashed line at 4 through everything.
      */
-    fun gradeChart(context: Context, subjects: List<Subject>, wDp: Float, hDp: Float, ink: Ink): Bitmap {
+    fun gradeChart(context: Context, subjects: List<Subject>, wDp: Float, hDp: Float, ink: Ink, compact: Boolean = false): Bitmap {
         val (bmp, d) = bitmap(context, wDp, hDp)
         val c = Canvas(bmp)
         val all = subjects.flatMap { s -> listOfNotNull(s.exact, s.grade) + s.dots.map { it.score } }
         val start = scaleStart(all)
         val axisH = 14 * d
-        val rowH = 40 * d
+        val rowH = (if (compact) 38 else 40) * d
         val rows = min(subjects.size, max(1, ((bmp.height - axisH) / rowH).toInt()))
         val rh = (bmp.height - axisH) / rows
         val padX = 2 * d
@@ -130,10 +130,10 @@ object Charts {
         val dashed = paint(ink.dash).apply { style = Paint.Style.STROKE; strokeWidth = 1 * d; pathEffect = DashPathEffect(floatArrayOf(3 * d, 3 * d), 0f) }
         c.drawLine(gx(4.0), 2 * d, gx(4.0), rows * rh, dashed)
 
-        val name = paint(ink.text, geist(context, "Medium"), 12.5f * d)
+        val name = paint(ink.text, geist(context, "Medium"), (if (compact) 11.5f else 12.5f) * d)
         val rail = paint(ink.line).apply { style = Paint.Style.STROKE; strokeWidth = 2 * d; strokeCap = Paint.Cap.ROUND }
         val fail = paint(ink.bad).apply { style = Paint.Style.STROKE; strokeWidth = 2 * d; strokeCap = Paint.Cap.ROUND }
-        val tick = paint(ink.accent).apply { style = Paint.Style.STROKE; strokeWidth = 2.4f * d; strokeCap = Paint.Cap.ROUND }
+        val tick = paint(ink.text).apply { style = Paint.Style.STROKE; strokeWidth = 3f * d; strokeCap = Paint.Cap.ROUND }
 
         for (i in 0 until rows) {
             val s = subjects[i]
@@ -141,7 +141,7 @@ object Charts {
             val ly = top + rh - 11 * d
             // The name makes room for the pill and is cut with an ellipsis where it would run into it.
             val g = s.grade ?: s.exact
-            val pillBmp = g?.let { pill(context, gradeLabel(it), tone(it), ink, 20f) }
+            val pillBmp = g?.let { pill(context, gradeLabel(it), tone(it), ink, if (compact) 17f else 20f) }
             val maxName = bmp.width - padX - (pillBmp?.width ?: 0) - 14 * d
             var label = s.name
             while (label.length > 1 && name.measureText(label) > maxName) label = label.dropLast(1)
@@ -152,13 +152,14 @@ object Charts {
             c.drawLine(x0, ly, x1, ly, rail)
             if (start < 4) c.drawLine(x0, ly, gx(4.0), ly, fail)
 
+            // The average stands behind the dots and looks out above and below them.
+            if (s.dots.size > 1) s.exact?.let { e -> c.drawLine(gx(e), ly - 12 * d, gx(e), ly + 12 * d, tick) }
             val xs = s.dots.map { gx(it.score) }
             val levels = dotLevels(xs, 9 * d)
             s.dots.forEachIndexed { k, dot ->
                 val r = dotRadius(dot.weight) * d * 0.8f
                 c.drawCircle(xs[k], ly + levels[k] * 5.5f * d, r, paint(ink.tone(tone(dot.score))))
             }
-            s.exact?.let { e -> c.drawLine(gx(e), ly - 7 * d, gx(e), ly + 7 * d, tick) }
         }
 
         val axis = paint(ink.sub, geist(context, "Medium"), 9.5f * d)
